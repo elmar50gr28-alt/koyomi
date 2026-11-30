@@ -13,14 +13,14 @@ class Element{
  replaceChildren(...elements){this.children=elements;}
  setAttribute(key,value){this.attributes[key]=value;}
 }
-const keys=['economicValuesLoad','economicValuesFrameHost','economicValuesStatus','economicValuesCountry','economicCalendarList','economicCalendarMore','economicCalendarRange','economicCalendarStatus','economicCalendarCoverage','economicCalendarCountry','economicCalendarDays','economicCalendarRefresh','stockDateDisplay','stockReferenceDateDisplay','stockQuery','stockSearchStatus','stockResults','stockManualCode','stockManualName',
+const keys=['stockOutlookResult','stockOutlookSource','stockOutlookStatus','stockOutlookRun','stockOutlookHorizon','stockOutlookHeading','stockOutlookDirection','stockOutlookReason','stockOutlookAnchor','stockOutlookIndicators','stockOutlookAnalogs','stockOutlookValidation','stockOutlookValidationDetail','stockOutlookCases','economicValuesLoad','economicValuesFrameHost','economicValuesStatus','economicValuesCountry','economicCalendarList','economicCalendarMore','economicCalendarRange','economicCalendarStatus','economicCalendarCoverage','economicCalendarCountry','economicCalendarDays','economicCalendarRefresh','stockDateDisplay','stockReferenceDateDisplay','stockQuery','stockSearchStatus','stockResults','stockManualCode','stockManualName',
  'stockManualSave','stockReading','selectedStockName','selectedStockCode','selectedStockSector',
  'selectedStockSource','stockFavorite','stockDate','stockReferenceType','stockReferenceDate',
  'stockRead','stockStatus','stockForecast','stockForecastHeading','stockBasis','stockMonths','stockReferenceExplanation',
  'stockNumerology','stockNumerologyText','stockNumerologyReason','stockTarotDraw','stockTarotResult',
  'stockCSV','stockPriceStatus','stockPriceResult','stockLastClose','stockPriceDate','stockPriceWarning'];
 const els=Object.fromEntries(keys.map(k=>[k,new Element()]));
-els.stockReferenceType.value='listing';
+els.stockReferenceType.value='listing';els.stockOutlookHorizon.value='5';
 els.economicValuesCountry.value='all';els.economicCalendarCountry.value='all';els.economicCalendarDays.value='30';
 const storage=new Map(),originals=Object.fromEntries(
  ['document','window','navigator','fetch','localStorage'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
@@ -102,10 +102,42 @@ try{
    '83 packaged equities remain accessible even after online catalog refresh');
  assert.ok(els.stockSearchStatus.textContent);
  assert.match(els.economicCalendarRange.textContent,/2019-05-01/,'calendar follows changed reading date');
+ const daily=[];let day=new Date('2026-11-20T00:00:00Z');
+ while(daily.length<500){if(![0,6].includes(day.getUTCDay()))daily.unshift(day.toISOString().slice(0,10));day=new Date(+day-86400000);}
+ const longCSV='Date,Close\n'+daily.map((date,i)=>date+','+(100+20*Math.sin(i/17)+i/20)).join('\n');
+ els.stockDate.value='2026-11-20';els.stockDate.listeners.change();
+ els.stockCSV.files=[{name:'555A.csv',size:longCSV.length,text:async()=>longCSV}];await els.stockCSV.listeners.change();
+ assert.equal(els.stockOutlookResult.hidden,false);assert.match(els.stockOutlookHeading.textContent,/555A/);
+ assert.equal(els.stockOutlookIndicators.children.length,6);
+ els.stockOutlookHorizon.value='20';els.stockOutlookHorizon.listeners.change();assert.match(els.stockOutlookHeading.textContent,/20取引日/);
+ const firstStockClose=els.stockLastClose.textContent;
+ els.stockQuery.value='6480';els.stockQuery.listeners.keydown({key:'Enter'});
+ assert.equal(els.stockOutlookResult.hidden,true,'short history cannot inherit another stock prediction');
+ let resolveCSV;const deferred=new Promise(r=>{resolveCSV=r;});
+ els.stockCSV.files=[{name:'6480-delayed.csv',size:csv.length,text:()=>deferred}];const importing=els.stockCSV.listeners.change();
+ els.stockQuery.value='555A';els.stockQuery.listeners.keydown({key:'Enter'});
+ assert.match(els.stockOutlookHeading.textContent,/555A/);
+ resolveCSV(csv.replace(',98',',333'));await importing;
+ assert.equal(els.stockLastClose.textContent,firstStockClose,'late file cannot replace the displayed stock close');
+ assert.equal(JSON.parse(storage.get('koyomi-stock-reading-close-v1-6480')).rows.at(-1)[1],333,'late file is saved only under its original stock');
+ assert.match(els.stockOutlookHeading.textContent,/555A/);
+ // Newer import for the same stock wins even if an older read finishes last.
+ let resolveOld;const oldRead=new Promise(r=>{resolveOld=r;});
+ els.stockCSV.files=[{name:'old.csv',size:csv.length,text:()=>oldRead}];const older=els.stockCSV.listeners.change();
+ els.stockCSV.files=[{name:'latest-555A.csv',size:longCSV.length,text:async()=>longCSV}];await els.stockCSV.listeners.change();
+ resolveOld(csv);await older;assert.match(JSON.parse(storage.get('koyomi-stock-reading-close-v1-555A')).source,/latest-555A/);
+ assert.equal(els.stockOutlookResult.hidden,false);
+ els.stockCSV.files=[{name:'bad.csv',size:5,text:async()=>'wrong'}];await els.stockCSV.listeners.change();
+ assert.equal(els.stockOutlookResult.hidden,true,'failed import clears displayed prediction');
+ els.stockOutlookRun.listeners.click();assert.equal(els.stockOutlookResult.hidden,true);
+ window.location.search='?code=555A';
  declare('fetch',async()=>{throw new Error('offline');});
  await import('../src/financial/stock-reading-page.js?test-offline');
  await new Promise(r=>setTimeout(r,20));
- assert.equal(els.selectedStockCode.textContent,'6480');
+ assert.equal(els.selectedStockCode.textContent,'555A');
+ els.stockDate.value='2026-11-20';els.stockDate.listeners.change();
+ assert.equal(els.stockOutlookResult.hidden,false,'saved stock CSV works offline');
+ assert.match(els.stockOutlookHeading.textContent,/555A/);
  assert.equal(els.stockPriceDate.textContent,'2026-11-20（令和8年11月20日） 終値');
  assert.match(els.stockDateDisplay.textContent,/令和/);
  assert.match(els.economicCalendarStatus.textContent,/保存済みデータ/,'offline calendar restores validated local snapshot');
