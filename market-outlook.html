@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091522"><title>複合指標で市場を予測 | こよみ</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./src/financial/stock-reading.css">
+<link rel="stylesheet" href="./src/financial/market-outlook.css">
+</head>
+<body><main class="stock-app">
+<header class="stock-hero"><a class="back" href="./financial-astrology.html">‹ 金融占星術へ戻る</a>
+<div class="eyebrow">MULTI-INDICATOR MARKET OUTLOOK</div><h1>複数の指標で、市場の先を読む。</h1>
+<p>日経平均・NASDAQ100の実際の終値から、今後5・20取引日先の方向性を推定します。</p></header>
+<section class="panel" aria-labelledby="outlookSettings"><h2 id="outlookSettings">どの市場を予測する？</h2>
+<div class="outlook-controls"><label>対象市場<select id="outlookMarket"><option value="nikkei">日経平均（225）</option><option value="nasdaq">NASDAQ100</option></select></label>
+<label>予測期間<select id="outlookHorizon"><option value="5">5取引日先</option><option value="20">20取引日先</option></select></label>
+<label>基準日<input id="outlookDate" type="date" required aria-describedby="outlookDateLabel"></label></div>
+<p id="outlookDateLabel" class="subnote"></p>
+<div class="outlook-actions"><button id="outlookRefresh" type="button" class="secondary-action">実市場データを取得・更新</button><button id="outlookRun" type="button" class="primary-action">この条件で予測・検証</button></div>
+<p id="outlookStatus" class="subnote" role="status" aria-live="polite"></p><p id="outlookSource" class="subnote"></p>
+<details><summary>日次終値CSVを使う</summary><p class="subnote">選択した市場の日付（Date）・終値（Close）のCSVを指定してください。最低約200件、過去検証には400件以上を推奨します。株式分割等で不連続な価格や週次・月次データは使用しないでください。銘柄の一致はご自身で確認してください。</p>
+<label class="outlook-file">日次終値CSV<input id="outlookCSV" type="file" accept=".csv,text/csv"></label></details></section>
+<section id="outlookResult" class="panel" hidden aria-labelledby="outlookHeading"><div class="eyebrow">EXPERIMENTAL · PRICE DATA</div>
+<h2 id="outlookHeading">市場の方向性</h2><p id="outlookDirection" class="outlook-verdict"></p><p id="outlookReason"></p><p id="outlookAnchor" class="subnote"></p>
+<h3>複合判断に使った6つの指標</h3><div id="outlookIndicators" class="outlook-indicators"></div>
+<h3>指標が似た過去30局面の結果</h3><p class="subnote">以下は似た過去の局面での実績です。比較期間が重なる局面も含み、独立した30例ではありません。将来の上昇確率・予想リターンではありません。</p><div id="outlookAnalogs" class="outlook-analogs"></div>
+<h3>将来のデータを見ずに予測できたか</h3><p id="outlookValidation"></p><p id="outlookValidationDetail" class="subnote"></p>
+<details><summary>検証期間と判定を確認</summary><ul id="outlookCases" class="outlook-cases"></ul></details></section>
+<section class="panel"><h2>この予測の見方</h2><p>移動平均、騰落率、RSI、変動率、高値からの下落率を組み合わせ、指標が似ていた過去の局面を探します。各検証時点より前に結果まで判明していたデータだけを比較に使います。</p>
+<p>5取引日先は±0.5%、20取引日先は±1%を横ばいの範囲とします。単純な基準予測を過去検証で上回れない場合や検証が少ない場合は、方向を断定せず「判定保留」とします。</p>
+<p class="subnote">取引日はCSVに収録された終値の件数で数えます。欠測や価格の改定で結果は変わります。公表予定・TradingViewの数値・占星術は、この価格モデルには入力していません。為替・金利・企業業績などは未反映です。</p>
+<p class="subnote">研究段階の予測です。過去の成績は将来を保証せず、手数料・売買コストを含む収益検証ではありません。</p>
+<a class="back" href="./stock-reading.html">個別銘柄・経済カレンダーへ ›</a></section>
+</main><script type="module" src="./src/financial/market-outlook-page.js"></script></body></html>
