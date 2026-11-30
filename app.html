@@ -159,6 +159,7 @@ input,select,textarea{scroll-margin-top:calc(92px + env(safe-area-inset-top));sc
 <style>.koyomi-main-action:disabled{opacity:.65;cursor:wait}.koyomi-home-profile{margin:0;color:#fff3d5;font-weight:900}body.koyomi-profile-ready #personalForm .personal-actions{display:none}</style>
 <link rel="stylesheet" href="./src/ui/lifetime-chart.css">
 <link rel="stylesheet" href="./src/ui/reading-date-navigation.css">
+<link rel="stylesheet" href="./src/ui/shared-navigation.css">
 </head>
 <body class="read-standard">
 <div class="koyomi-foundation-banner" role="note"><a href="index.html">← ホーム</a><span>端末内で利用</span><label class="top-reading-mode">表示<select id="readingModeQuick" aria-label="表示モード" onchange="setReadingMode(this.value);saveState(false)"><option value="beginner">初心者</option><option value="standard">標準</option><option value="detail">詳細</option></select></label></div>
@@ -581,7 +582,7 @@ function scrollKeyboardInputIntoView(el){const adjust=()=>{try{if(!isKeyboardInp
 function bindInputViewport(){setViewportUnit();const update=()=>setViewportUnit();if(window.visualViewport){window.visualViewport.addEventListener('resize',update);window.visualViewport.addEventListener('scroll',update)}window.addEventListener('resize',update);document.addEventListener('focusin',e=>{if(!isKeyboardInput(e.target))return;document.body.classList.add('keyboard-open');setViewportUnit();scrollKeyboardInputIntoView(e.target)});document.addEventListener('focusout',e=>{if(!isKeyboardInput(e.target))return;setTimeout(()=>{if(!isKeyboardInput(document.activeElement)){document.body.classList.remove('keyboard-open');setViewportUnit()}},180)})}
 function toast(msg){const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
 const {startOfLocalDay:startOfDay,formatLocalDate:fmtIso,parseLocalDate:safeDate,formatCalendarDate:calendarFormat}=window.KOYOMI_CALENDAR_TIME_CORE;selectedDate=startOfDay(new Date());function hash(s){let h=2166136261;for(const c of String(s||'')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}function mod(n,m){return((n%m)+m)%m}function jd(d){return d.getTime()/DAY+2440587.5}function jdn(d){return Math.floor(jd(d)+.5)}
-function setPage(page,{updateHash=true,replaceHash=false}={}){const routing=window.KOYOMI_MENU_ROUTING_CORE,safePage=routing.resolvePage(page);$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+safePage));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===safePage));if(updateHash)routing.writeHash(safePage,{replace:replaceHash});if(safePage==='history')refreshHistory()}
+function setPage(page,{updateHash=true,replaceHash=false}={}){const routing=window.KOYOMI_MENU_ROUTING_CORE,safePage=routing.resolvePage(page);$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+safePage));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===safePage));if(updateHash)routing.writeHash(safePage,{replace:replaceHash});if(safePage==='history')refreshHistory();window.dispatchEvent(new CustomEvent('koyomi:page-change',{detail:{page:safePage}}))}
 function applyHashPage({replaceUnknown=false}={}){const routing=window.KOYOMI_MENU_ROUTING_CORE,page=routing.resolveHash(location.hash),known=routing.isKnownHash(location.hash);setPage(page,{updateHash:false});if(replaceUnknown&&!known)routing.writeHash(page,{replace:true})}
 window.addEventListener('hashchange',()=>applyHashPage());
 applyHashPage({replaceUnknown:true});
@@ -1963,7 +1964,7 @@ ledgerStartupProfile=async function(){await koyomiLedgerStartupProfileBase();awa
 const koyomiLedgerSavePrivacyBase=ledgerSavePrivacy;
 ledgerSavePrivacy=async function(){await koyomiLedgerSavePrivacyBase();if($('koyomiAppMode')){LedgerState.settings.appMode=$('koyomiAppMode').value;await ledgerSaveAppSettings()}koyomiApplyMode()}
 const koyomiInitBase=init;
-init=async function(){await koyomiInitBase();await initStep('koyomiUiUx',()=>koyomiFinalizeUi())}
+init=async function(){await koyomiInitBase();await initStep('koyomiUiUx',()=>koyomiFinalizeUi());window.KOYOMI_APP_NAVIGATION.ready=true;window.dispatchEvent(new Event('koyomi:app-ready'))}
 function v201Answer(input,target){const engine=window.KOYOMI_UNIVERSAL_READING;if(!engine)return null;const answer=engine.build(input);engine.renderBefore(target,answer);return answer}
 const v201RenderCompatBase=renderCompat;
 renderCompat=function(r){const result=v201RenderCompatBase(r);if(r)v201Answer({type:'compatibility',question:$('relationQuestion')?.value||'',subject:'二人の関係',score:r.score,evidence:[`相性素質 ${r.symbolic}`,`現実運用 ${r.operation}`,`摩擦警報 ${r.axes?.摩擦??'未算出'}`],actions:r.danger?['一人で抱えず、信頼できる人や相談窓口へ状況を共有する','安全な距離と連絡方法を決める']:['事実・希望・お願いを一つずつ伝える','次に話す日時を二人で決める'],caution:r.danger?'暴言・脅し・監視・金銭支配・強要を我慢しないこと':'相手の気持ちを推測だけで決めつけないこと'},$('compatReading'));return result};
@@ -1988,6 +1989,7 @@ window.KOYOMI_PROFILE_SCHEMA_LEGACY=Object.freeze({normalizeProfile:ledgerNormal
 window.KOYOMI_CRYPTO_LEGACY=Object.freeze({deriveKey:ledgerDeriveKey,encryptObject:ledgerEncryptObject,decryptObject:ledgerDecryptObject});
 window.KOYOMI_INDEXEDDB_LEGACY=Object.freeze({list:ledgerList,get:ledgerGet,put:ledgerPut,delete:ledgerRawDelete,clear:ledgerRawClear});
 window.KOYOMI_BACKUP_LEGACY=Object.freeze({createEnvelope:ledgerEnvelope,exportJson:ledgerExportJson,exportCsv:ledgerExportCsv,exportEncrypted:ledgerExportEncrypted,exportProfile:ledgerExportOne,parseCsv:ledgerParseCsv,importBackup:ledgerImport});
+window.KOYOMI_APP_NAVIGATION={ready:false,hasReading:()=>Boolean(lastPersonal),open({page,target,panel}){setPage(page,{updateHash:false});if(page==='ledger'&&panel==='readings')ledgerSetPanel('readings');if(target&&lastPersonal){const element=document.getElementById(target);if(element?.tagName==='DETAILS')element.open=true}}};
 window.V191={setPage,renderCalendar,buildPersonal,compatibility,generateTimeline,diagnostics,openGuide,refreshHistory,setOracleMode:v191zSetMode};window.V192={mesopotamianDate:v192MesopotamianDate,onkanProfile:v192OnkanProfile,runOracle:v192RunOracle};window.V193={qimenChart:qmdjChart,qimenEvaluate:qmdjEvaluate,qimenGenerate:qmdjGenerate,diagnostics:qmdjDiagnostics};Promise.resolve().then(()=>initStep('persona',()=>v195Init())).then(()=>initStep('lifeTranslator',()=>v196Init())).then(()=>initStep('universalReading',()=>v201Init())).then(()=>init()).catch(e=>console.error('[KOYOMI] boot failed',e));
 })();
 </script>
@@ -2426,4 +2428,5 @@ document.addEventListener('click',event=>{
   if(event.target?.closest?.('[data-koyomi-shortcut="personal"]'))setTimeout(koyomiRenderBaziReading,250);
 },true);
 </script>
+<script type="module" src="./src/ui/shared-navigation.js"></script>
 </body></html>
