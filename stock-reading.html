@@ -7,6 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>銘柄の運勢 | こよみ</title>
 <link rel="stylesheet" href="./src/financial/stock-reading.css">
+<link rel="stylesheet" href="./src/financial/market-outlook.css">
 </head>
 <body>
 <main class="stock-app">
@@ -14,7 +15,7 @@
   <a class="back" href="./financial-astrology.html">‹ 金融占星術へ戻る</a>
   <div class="eyebrow">KOYOMI · STOCK READING</div>
   <h1>銘柄の運勢を読む。</h1>
-  <p>証券コードまたは企業名から、90日先までの占術上のテーマを読み解きます。</p>
+  <p>証券コードまたは企業名から、90日先までの占術上のテーマを読み解きます。日次終値CSVがあれば、5・20取引日先の実価格による方向推定もできます。</p>
 </header>
 <section class="panel stock-search" aria-labelledby="stockSearchHeading">
   <h2 id="stockSearchHeading">どの銘柄を占う？</h2>
@@ -154,9 +155,28 @@
     </div>
     <p class="subnote">CSVは日付列とClose列がある形式に対応。銘柄コードの証明がないCSVは、選んだ銘柄のデータか必ず確認してください。データは端末内のみで保存します。</p>
   </section>
+  <section class="panel stock-price-outlook" aria-labelledby="stockPriceOutlookHeading">
+    <div class="eyebrow">STOCK PRICE · MULTI-INDICATOR OUTLOOK</div>
+    <h2 id="stockPriceOutlookHeading">この銘柄の価格指標で予測する</h2>
+    <p>上の終値CSVを使い、移動平均・騰落率・RSI・変動率など6つの指標から、5・20取引日先の方向性を推定します。占いの吉凶とは別の実験的な価格モデルです。</p>
+    <p class="subnote">鑑定基準日までの終値を使用します。日次終値が最低約200件、過去検証には400件以上あるCSVを推奨します。個別銘柄の価格は自動取得しません。株式分割等の調整を含め、選択した銘柄の正しい日次データか確認してください。</p>
+    <label for="stockOutlookHorizon">方向推定の期間</label>
+    <select id="stockOutlookHorizon"><option value="5">5取引日先</option><option value="20">20取引日先</option></select>
+    <button id="stockOutlookRun" type="button" class="primary-action">この銘柄の価格で予測・検証</button>
+    <p id="stockOutlookStatus" class="subnote" role="status" aria-live="polite"></p>
+    <p id="stockOutlookSource" class="subnote"></p>
+    <div id="stockOutlookResult" hidden>
+      <h3 id="stockOutlookHeading"></h3><p id="stockOutlookDirection" class="outlook-verdict"></p><p id="stockOutlookReason"></p><p id="stockOutlookAnchor" class="subnote"></p>
+      <h3>複合判断に使った6つの指標</h3><div id="stockOutlookIndicators" class="outlook-indicators"></div>
+      <h3>似た過去30局面の実績</h3><p class="subnote">比較期間が重なる局面も含み、独立した30例ではありません。将来の上昇確率・予想リターンではありません。</p><div id="stockOutlookAnalogs" class="outlook-analogs"></div>
+      <h3>過去検証と単純基準との比較</h3><p id="stockOutlookValidation"></p><p id="stockOutlookValidationDetail" class="subnote"></p>
+      <details><summary>検証期間と各回の判定を確認</summary><ul id="stockOutlookCases" class="outlook-cases"></ul></details>
+    </div>
+    <p class="subnote">5取引日先は±0.5%、20取引日先は±1%を横ばいとします。検証8回未満または単純基準を上回れない場合は判定保留です。取引日は収録終値の件数で数え、欠測や改定により結果は変わります。業績・決算・経済指標の発表値は未反映で、将来成績や売買収益を保証しません。</p>
+  </section>
 </section>
 <footer class="stock-footer">
-  <p><strong>これは株価予想ではありません。</strong> 個別企業の占星術・数秘術・タロットは娯楽上の象徴です。上昇率・暴落確率・売買時期を保証しません。</p>
+  <p><strong>占術の結果は株価予想ではありません。</strong> 個別企業の占星術・数秘術・タロットは娯楽上の象徴です。実価格による方向推定も研究段階で、上昇率・暴落確率・売買時期を保証しません。</p>
   <a href="https://www.jpx.co.jp/markets/statistics-equities/misc/01.html" rel="noopener noreferrer" target="_blank">JPXで銘柄情報を確認</a>
   <a href="./market-outlook.html">複合指標で市場全体を予測</a>
   <a href="./financial-astrology.html">市場全体の金融占星術</a>

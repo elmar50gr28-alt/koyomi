@@ -1,3 +1,4 @@
+import {setupStockPriceOutlook} from './stock-price-outlook.js';
 import {setupEconomicValues} from './economic-values.js';
 import {setupEconomicCalendar} from './economic-calendar-view.js';
 import {formatJapaneseDate,formatDatesInText} from '../shared/japanese-date-display.js';
@@ -17,7 +18,8 @@ const SAVED_KEY='koyomi-stock-reading-saved-v1';
 const REFERENCE_KEY='koyomi-stock-reading-reference-v1-';
 const PRICE_KEY='koyomi-stock-reading-close-v1-';
 const USER_KEY='koyomi-stock-reading-user-v1-';
-let catalog=BUILTIN_STOCKS,selected=null,economicCalendar=null;
+let catalog=BUILTIN_STOCKS,selected=null,economicCalendar=null,stockOutlook=null;
+const priceImports=new Map();
 function readStorage(key){
   try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}
 }
@@ -64,6 +66,7 @@ function loadReference(code){
 function loadPrice(code){
   const host=get('stockPriceResult');
   host.hidden=true;
+  stockOutlook?.clear();
   const stored=readStorage(PRICE_KEY+code);
   if(!Array.isArray(stored?.rows)||stored.rows.length<2){
     get('stockPriceStatus').textContent='この銘柄の価格は未取得です。実際の株価は推測しません。';return;
@@ -76,6 +79,7 @@ function loadPrice(code){
 }
 function displayPrices(rows,source){
   const last=rows.at(-1);
+  stockOutlook?.setData(selected,rows,source);
   get('stockPriceResult').hidden=false;
   get('stockLastClose').textContent=last.close.toLocaleString('ja-JP',{maximumFractionDigits:4});
   get('stockPriceDate').textContent=formatJapaneseDate(last.date)+' 終値';
@@ -131,6 +135,7 @@ function updateDateLabels(){
 function renderStock(){
   updateDateLabels();
   economicCalendar?.render();
+  stockOutlook?.run();
   if(!selected)return;
   try{
     const date=get('stockDate').value,referenceDate=get('stockReferenceDate').value||null;
@@ -178,19 +183,26 @@ function renderStock(){
 }
 async function importPriceFile(){
   if(!selected)return;
+  const stock={...selected},code=stock.code;
   const input=get('stockCSV'),file=input.files?.[0];
   if(!file)return;
+  const token=(priceImports.get(code)||0)+1;priceImports.set(code,token);
+  stockOutlook?.clear('終値CSVを読み込んでいます。');
   try{
     if(file.size>3500000)throw new Error('CSVファイルの上限は3.5MBです。');
     const rows=parseMarketCSV(await file.text());
-    // Source identity is supplied by the person and cannot be verified from a generic CSV.
-    writeStorage(PRICE_KEY+selected.code,{rows:rows.slice(-15000).map(r=>[r.date,r.close]),
-      source:'手動取込：'+file.name.slice(0,80)});
-    displayPrices(rows,'手動取込：'+file.name.slice(0,80));
+    if(priceImports.get(code)!==token)return;
+    // Associate the file with its ORIGINAL selection, even when the person switches stocks while reading.
+    const source='手動取込：'+file.name.slice(0,80);
+    writeStorage(PRICE_KEY+code,{rows:rows.slice(-15000).map(r=>[r.date,r.close]),source});
+    if(selected?.code===code)displayPrices(rows,source);
   }catch(e){
-    get('stockPriceResult').hidden=true;
-    get('stockPriceStatus').textContent='終値CSVを読めません：'+e.message;
-  }finally{input.value='';}
+    if(priceImports.get(code)===token&&selected?.code===code){
+      get('stockPriceResult').hidden=true;
+      get('stockPriceStatus').textContent='終値CSVを読めません：'+e.message;
+      stockOutlook?.clear('終値CSVを読み込めないため、方向推定を表示しません。正しい日次終値CSVを選び直してください。');
+    }
+  }finally{if(priceImports.get(code)===token&&selected?.code===code)input.value='';}
 }
 function drawTarot(){
   if(!selected)return;
@@ -220,6 +232,7 @@ function setup(){
   let calendarStore;try{calendarStore=localStorage;}catch{}
   economicCalendar=setupEconomicCalendar({document,store:calendarStore});
   setupEconomicValues({document});
+  stockOutlook=setupStockPriceOutlook({document});
   get('stockDate').addEventListener('input',updateDateLabels);
   get('stockReferenceDate').addEventListener('input',updateDateLabels);
   get('stockQuery').addEventListener('input',renderResults);
