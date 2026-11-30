@@ -25,9 +25,17 @@ const goldJson=JSON.stringify({schema:'xaudaily.readings/v1',readings:{gold:{
 }}});
 const marketCSV='Date,Close\n2026-11-19,100\n2026-11-20,101\n';
 const fxJSON=JSON.stringify({base:'USD',rates:{'2026-11-19':{JPY:155},'2026-11-20':{JPY:155.5}}});
-const originals=Object.fromEntries(['document','window','navigator','fetch','localStorage']
+const originals=Object.fromEntries(['document','window','navigator','fetch','localStorage','Date']
  .map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));
 const declare=(name,value)=>Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
+// Keep the fixture's 2026-11-20 prices recent regardless of the test execution day.
+const NativeDate=Date;
+class FixtureDate extends NativeDate{
+ constructor(...args){super(...(args.length?args:['2026-11-23T12:00:00Z']));}
+ static now(){return NativeDate.parse('2026-11-23T12:00:00Z');}
+}
+declare('Date',FixtureDate);
+
 declare('document',{hidden:false,getElementById:id=>elements[id],
  createElement:()=>new Element(),createElementNS:()=>new Element(),
  addEventListener:(event,fn)=>{events['document:'+event]=fn;}});

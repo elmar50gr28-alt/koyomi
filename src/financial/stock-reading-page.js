@@ -1,3 +1,4 @@
+import {setupEconomicValues} from './economic-values.js';
 import {setupEconomicCalendar} from './economic-calendar-view.js';
 import {formatJapaneseDate,formatDatesInText} from '../shared/japanese-date-display.js';
 import {
@@ -218,6 +219,7 @@ function setup(){
   updateDateLabels();
   let calendarStore;try{calendarStore=localStorage;}catch{}
   economicCalendar=setupEconomicCalendar({document,store:calendarStore});
+  setupEconomicValues({document});
   get('stockDate').addEventListener('input',updateDateLabels);
   get('stockReferenceDate').addEventListener('input',updateDateLabels);
   get('stockQuery').addEventListener('input',renderResults);

@@ -52,3 +52,13 @@ input::placeholder{color:#8d9fac}button{border-radius:11px;min-height:48px}
 .economic-event a,.economic-calendar-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.82rem}
 .economic-calendar-links{display:flex;flex-wrap:wrap;gap:0 18px}
 #economicCalendarStatus[data-stale="true"]{color:#f3d092}
+
+.economic-values{margin:18px 0 24px;border-block:1px solid var(--line);padding:12px 0 16px}
+.economic-values h3{margin:4px 0 8px}.economic-values p{font-size:.85rem}
+.economic-values-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:.8rem}
+.economic-values-legend div{background:#182e40;padding:10px;border-radius:8px}.economic-values-legend dt{font-weight:800;color:var(--gold)}
+.economic-values-legend dd{margin:4px 0 0}.economic-values-frame{overflow:auto;width:100%;border:1px solid var(--line);border-radius:8px}
+.economic-values-frame iframe{display:block;border:0;width:100%;min-width:640px;height:600px}
+.economic-values-frame:focus-visible{outline:3px solid #fff4b6;outline-offset:3px}
+.economic-values-source{display:inline-flex;align-items:center;min-height:44px;font-size:.82rem}
+@media(max-width:570px){.economic-values-legend{grid-template-columns:1fr}.economic-values .economic-calendar-controls{align-items:center}}
