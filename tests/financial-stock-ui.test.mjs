@@ -13,7 +13,7 @@ class Element{
  replaceChildren(...elements){this.children=elements;}
  setAttribute(key,value){this.attributes[key]=value;}
 }
-const keys=['economicCalendarList','economicCalendarMore','economicCalendarRange','economicCalendarStatus','economicCalendarCoverage','economicCalendarCountry','economicCalendarDays','economicCalendarRefresh','stockDateDisplay','stockReferenceDateDisplay','stockQuery','stockSearchStatus','stockResults','stockManualCode','stockManualName',
+const keys=['economicValuesLoad','economicValuesFrameHost','economicValuesStatus','economicValuesCountry','economicCalendarList','economicCalendarMore','economicCalendarRange','economicCalendarStatus','economicCalendarCoverage','economicCalendarCountry','economicCalendarDays','economicCalendarRefresh','stockDateDisplay','stockReferenceDateDisplay','stockQuery','stockSearchStatus','stockResults','stockManualCode','stockManualName',
  'stockManualSave','stockReading','selectedStockName','selectedStockCode','selectedStockSector',
  'selectedStockSource','stockFavorite','stockDate','stockReferenceType','stockReferenceDate',
  'stockRead','stockStatus','stockForecast','stockForecastHeading','stockBasis','stockMonths','stockReferenceExplanation',
@@ -21,7 +21,7 @@ const keys=['economicCalendarList','economicCalendarMore','economicCalendarRange
  'stockCSV','stockPriceStatus','stockPriceResult','stockLastClose','stockPriceDate','stockPriceWarning'];
 const els=Object.fromEntries(keys.map(k=>[k,new Element()]));
 els.stockReferenceType.value='listing';
-els.economicCalendarCountry.value='all';els.economicCalendarDays.value='30';
+els.economicValuesCountry.value='all';els.economicCalendarCountry.value='all';els.economicCalendarDays.value='30';
 const storage=new Map(),originals=Object.fromEntries(
  ['document','window','navigator','fetch','localStorage'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
 const declare=(name,value)=>Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
