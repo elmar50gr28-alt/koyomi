@@ -1,3 +1,4 @@
+import {readMarketMomentum,renderMarketMomentum} from './market-momentum.js';
 import {renderOutlookResult} from './outlook-result-view.js';
 import {forecastMarketOutlook} from './market-outlook-core.js';
 import {fetchAutomaticMarket,reconcileMarketHistory} from './market-auto-import.js';
@@ -9,7 +10,7 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 export function setupMarketOutlook({document,fetchMarket=fetchAutomaticMarket,store,navigator=globalThis.navigator}={}){
  const get=id=>document.getElementById(id),datasets=new Map();let busy=false;
  function status(text){get('outlookStatus').textContent=text;}
- function hide(){get('outlookResult').hidden=true;}
+ function hide(){get('outlookResult').hidden=true;if(get('momentumResult'))get('momentumResult').hidden=true;}
  function source(){
   const market=get('outlookMarket').value,data=datasets.get(market);
   get('outlookSource').textContent=data?'対象：'+MARKETS[market]+' ／ 取得元：'+data.source+' ／ '+data.rows.length+'件 ／ 最終終値日 '+formatJapaneseDate(data.rows.at(-1).date):'この市場の実データは未取得です。';
@@ -26,6 +27,7 @@ export function setupMarketOutlook({document,fetchMarket=fetchAutomaticMarket,st
   hide();get('outlookDateLabel').textContent=formatJapaneseDate(get('outlookDate').value);source();
   const market=get('outlookMarket').value,data=datasets.get(market);if(!data){status('実市場データを取得するか、日次終値CSVを読み込んでください。');return;}
   try{
+   renderMarketMomentum({document,result:readMarketMomentum({prices:data.rows,asOfDate:get('outlookDate').value})});
    const result=forecastMarketOutlook({prices:data.rows,asOfDate:get('outlookDate').value,horizon:Number(get('outlookHorizon').value)});
    if(!result.available){status(result.reason);return;}
    renderOutlookResult({document,title:MARKETS[market],result});

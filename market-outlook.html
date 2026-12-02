@@ -21,6 +21,7 @@
 <p id="outlookStatus" class="subnote" role="status" aria-live="polite"></p><p id="outlookSource" class="subnote"></p>
 <details><summary>日次終値CSVを使う</summary><p class="subnote">選択した市場の日付（Date）・終値（Close）のCSVを指定してください。最低約200件、過去検証には400件以上を推奨します。株式分割等で不連続な価格や週次・月次データは使用しないでください。銘柄の一致はご自身で確認してください。</p>
 <label class="outlook-file">日次終値CSV<input id="outlookCSV" type="file" accept=".csv,text/csv"></label></details></section>
+<section id="momentumResult" class="panel" hidden aria-labelledby="momentumTitle"><h2 id="momentumTitle">市場のモメンタムを7段階で読む</h2><p id="momentumHeading" class="outlook-verdict"></p><p id="momentumChange"></p><p id="momentumDate" class="subnote"></p><ol id="momentumScale" class="momentum-scale" aria-label="下落から上昇まで7段階"></ol><details><summary>段階の基準と根拠</summary><p>−100〜＋100の独自指数です。絶対値10点以内は中立、10点超〜30点は弱い勢い、30点超〜60点は通常、60点超は強い勢い。符号が上昇・下落を表します。5取引日前との差が5点以内なら、勢いはほぼ横ばいと表示します。</p><ul id="momentumFactors"></ul><p class="subnote">5日・20日の騰落率、20日移動平均からの乖離、RSIを各最大±25点で合算。騰落率と乖離は直近20日の変動率（下限0.2%）で調整します。点数は現在までの価格の勢いの説明で、上昇確率や将来の価格予測ではありません。出来高・先物の分足は含めず、寄り付き予測の判定にも使用していません。</p></details></section>
 <section id="outlookResult" class="panel" hidden aria-labelledby="outlookHeading"><div class="eyebrow">EXPERIMENTAL · PRICE DATA</div>
 <h2 id="outlookHeading">市場の方向性</h2><p id="outlookDirection" class="outlook-verdict"></p><p id="outlookReason"></p><p id="outlookAnchor" class="subnote"></p>
 <h3>複合判断に使った6つの指標</h3><div id="outlookIndicators" class="outlook-indicators"></div>
