@@ -1,0 +1,8 @@
+{
+  "schema": "koyomi-opening/v1",
+  "policy": "futures-change-v1",
+  "updatedAt": null,
+  "current": {"status": "hold", "reason": "自動更新は機能の公開後、現物営業日の朝8時台に開始します。"},
+  "history": [],
+  "source": "Yahoo Finance / CME 円建て日経225先物（遅延・非公式取得）"
+}

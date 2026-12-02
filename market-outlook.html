@@ -11,6 +11,7 @@
 <header class="stock-hero"><a class="back" href="./financial-astrology.html">‹ 金融占星術へ戻る</a>
 <div class="eyebrow">MULTI-INDICATOR MARKET OUTLOOK</div><h1>複数の指標で、市場の先を読む。</h1>
 <p>日経平均・NASDAQ100の実際の終値から、今後5・20取引日先の方向性を推定します。</p></header>
+<section class="panel" aria-labelledby="openingHeading"><div class="eyebrow">NIKKEI OPENING · CME JPY FUTURES</div><h2 id="openingHeading">日経平均、今朝は高く始まる？</h2><p>前営業日の現物終値より高く寄り付くか、円建てCME先物の変化から推定します。</p><p id="openingDirection" class="outlook-verdict">判定保留</p><p id="openingDetail">朝の予測は公開後に蓄積します。まだ精度は確認できていません。</p><p id="openingTiming" class="subnote"></p><p id="openingSource" class="subnote">Yahoo Finance / CME円建て先物の遅延データ。大阪先物とは異なります。</p><button id="openingRefresh" type="button" class="secondary-action">朝の予測記録を更新</button><p id="openingStatus" role="status" aria-live="polite"></p><h3>実際の寄り付きと照合</h3><p id="openingValidation">事前の予測記録を蓄積してから評価します。</p><details><summary>仕組み・更新時刻・無料取得について</summary><p>日本時間の営業日08:10・08:40・08:50ごろに自動処理します。実行が遅れる場合もあります。前営業日15:30直前から今朝までの同じ限月の先物変化幅を、前営業日の日経平均終値に対する比率で表示します。±0.1%以内は小幅として方向を保留します。</p><p>未来の値動きを保証する予測ではなく、先物の参考シグナルです。配当落ちや需給変化は未調整です。最新足が60分以上古い場合や休日・欠測では保留します。寄り付き後は事前の予測記録として表示します。</p><p>無料の非公式取得のため停止や遅延があります。価格系列は公開保存しません。画面の更新ボタンは定期処理の最新記録を読み込みます。</p><a href="https://finance.yahoo.com/quote/NIY%3DF/" target="_blank" rel="noopener noreferrer">取得元のCME円建て先物を確認</a> ／ <a href="https://www.cmegroup.com/markets/equities/international-indices/nikkei-225-yen.html" target="_blank" rel="noopener noreferrer">CMEの商品説明</a></details></section>
 <section class="panel" aria-labelledby="outlookSettings"><h2 id="outlookSettings">どの市場を予測する？</h2>
 <div class="outlook-controls"><label>対象市場<select id="outlookMarket"><option value="nikkei">日経平均（225）</option><option value="nasdaq">NASDAQ100</option></select></label>
 <label>予測期間<select id="outlookHorizon"><option value="5">5取引日先</option><option value="20">20取引日先</option></select></label>
@@ -31,5 +32,5 @@
 <p class="subnote">取引日はCSVに収録された終値の件数で数えます。欠測や価格の改定で結果は変わります。公表予定・TradingViewの数値・占星術は、この価格モデルには入力していません。為替・金利・企業業績などは未反映です。</p>
 <p class="subnote">研究段階の予測です。過去の成績は将来を保証せず、手数料・売買コストを含む収益検証ではありません。</p>
 <a class="back" href="./stock-reading.html">個別銘柄・経済カレンダーへ ›</a></section>
-</main><script type="module" src="./src/financial/market-outlook-page.js"></script><script type="module" src="./src/ui/shared-navigation.js"></script>
+</main><script type="module" src="./src/financial/nikkei-opening.js"></script><script type="module" src="./src/financial/market-outlook-page.js"></script><script type="module" src="./src/ui/shared-navigation.js"></script>
 </body></html>
