@@ -1,0 +1,27 @@
+name: Update Nikkei Opening Signal
+on:
+  schedule:
+    # 08:10 / 08:40 / 08:50 JST Monday-Friday. Scheduled execution may be delayed.
+    - cron: '10,40,50 23 * * 0-4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nikkei-opening-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "certifi>=2024.8.30"
+      - run: python tests/nikkei-opening.test.py
+      - run: python scripts/nikkei-opening.py
+        env:
+          GH_TOKEN: ${{ github.token }}

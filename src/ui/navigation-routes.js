@@ -13,7 +13,7 @@ export const NAV_ROUTES=Object.freeze([
  {id:'financial-tarot',label:'財運タロット',group:'お金・経済・株式',file:'financial.html',keywords:'金運'},
  {id:'financial-astrology',label:'金融占星術',group:'お金・経済・株式',file:'financial-astrology.html'},
  {id:'stock',label:'個別銘柄の占い・価格予測',group:'お金・経済・株式',file:'stock-reading.html',keywords:'株 経済カレンダー'},
- {id:'market',label:'市場全体の複合指標予測',group:'お金・経済・株式',file:'market-outlook.html',keywords:'日経平均 NASDAQ'},
+ {id:'market',label:'市場全体の複合指標予測',group:'お金・経済・株式',file:'market-outlook.html',keywords:'日経平均 NASDAQ 先物 寄り付き 朝 CME'},
  route('mundane','社会・世界の占星術','社会と世界','mundane','','マンデン'),
  route('history','世界の歴史を調べる','社会と世界','history','','タイムマシン'),
  route('records','鑑定記録・人物','記録と設定','ledger'),route('settings','設定・ことば案内','記録と設定','settings'),

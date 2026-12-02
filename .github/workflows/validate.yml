@@ -13,6 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/nikkei-opening.test.py
       - run: npm run test:financial-astrology
       - run: npm run test:financial-reading
       - run: npm run test:financial-tarot
