@@ -32,3 +32,11 @@ index / app / today / financial / financial-astrology / stock-reading / market-o
 - `npm run test:menu-routing`（関連ルーティング・鑑定回帰一式）、`node tests/menu-routing.test.mjs`、`node tests/mobile-regression.test.mjs`、`node tests/native-birth-date-picker-ui.test.mjs`、`npm run test:static`。
 - 実ブラウザ：ホームから検索して四柱推命へ、奇門→タロット→数秘術の直接移動で入力保持、記録パネル、お気に入り、別HTMLへの移動、Escとフォーカス復元。
 - 390px幅：一覧幅375px、ページ横幅375px、画面下に一覧を配置。
+
+## ホームの近道
+
+ホームは装飾を小さくし、今日の鑑定、前回使った機能、お気に入り、最近使った機能、目的別入口の順で案内する。お気に入りは共通メニューと同じ保存領域を使用し、一覧を開くたびに最新状態を読む。履歴消去は機能の移動履歴だけを消し、人物情報・鑑定記録・お気に入りには触れない。前回の機能へのリンクは未保存の鑑定結果の復元を保証しない。
+
+保存するのは機能IDだけで、ホームから人物データベースを開かない。保存が利用できない場合も通常のリンクを利用できる。ホーム専用の表示資材もオフラインキャッシュへ登録する。
+
+`node tests/home-dashboard.test.mjs`で不正な保存値、重複、保存拒否、お気に入り解除、前回の機能、履歴消去、キャッシュ登録を確認する。

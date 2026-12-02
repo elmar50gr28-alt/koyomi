@@ -29,7 +29,7 @@ export function setupSharedNavigation({document,window,store}={}){
   results.replaceChildren();const matches=searchRoutes(search.value);announce.textContent=matches.length+'件の占術・機能';
   function section(label,items,allowStar=true){if(!items.length)return;const group=make('section',undefined,'kn-group');group.append(make('h3',label));
    for(const r of items){const row=make('div',undefined,'kn-row'),link=make('a',r.label);link.href=routeURL(r.id,base);link.dataset.knRoute=r.id;if(r.id===current.id)link.setAttribute('aria-current','page');row.append(link);
-    if(allowStar){const star=make('button',favorites.includes(r.id)?'★':'☆','kn-star');star.type='button';star.setAttribute('aria-label',r.label+'をお気に入り'+(favorites.includes(r.id)?'から外す':'に追加'));star.setAttribute('aria-pressed',String(favorites.includes(r.id)));star.addEventListener('click',()=>{favorites=favorites.includes(r.id)?favorites.filter(id=>id!==r.id):[r.id,...favorites].slice(0,12);save(FAVORITES,favorites);render();const replacement=[...results.querySelectorAll('.kn-star')].find(b=>b.getAttribute('aria-label')?.startsWith(r.label+'を'));replacement?.focus();});row.append(star);}
+    if(allowStar){const star=make('button',favorites.includes(r.id)?'★':'☆','kn-star');star.type='button';star.setAttribute('aria-label',r.label+'をお気に入り'+(favorites.includes(r.id)?'から外す':'に追加'));star.setAttribute('aria-pressed',String(favorites.includes(r.id)));star.addEventListener('click',()=>{favorites=favorites.includes(r.id)?favorites.filter(id=>id!==r.id):[r.id,...favorites].slice(0,12);save(FAVORITES,favorites);window.dispatchEvent?.(new Event("koyomi:navigation-change"));render();const replacement=[...results.querySelectorAll('.kn-star')].find(b=>b.getAttribute('aria-label')?.startsWith(r.label+'を'));replacement?.focus();});row.append(star);}
     group.append(row);
    }results.append(group);
   }
@@ -39,7 +39,7 @@ export function setupSharedNavigation({document,window,store}={}){
   for(const group of [...new Set(matches.map(r=>r.group))])section(group,matches.filter(r=>r.group===group));
   if(!matches.length)results.append(make('p','一致する機能がありません。別の名前や目的で検索してください。','kn-hint'));
  }
- function openPicker(){opener=document.activeElement;search.value='';render();dialog.showModal();search.focus();}
+ function openPicker(){favorites=readRouteList(store,FAVORITES);recent=readRouteList(store,RECENT);opener=document.activeElement;search.value='';render();dialog.showModal();search.focus();}
  function closePicker(restore=true){if(dialog.open)dialog.close();if(restore)opener?.focus();}
  function applyRoute(r,{restoreScroll=true}={}){
   const bridge=window.KOYOMI_APP_NAVIGATION;
