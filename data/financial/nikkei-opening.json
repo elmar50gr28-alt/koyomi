@@ -1,8 +1,12 @@
 {
   "schema": "koyomi-opening/v1",
+  "updatedAt": "2026-12-04T07:04:54.783496+09:00",
   "policy": "futures-change-v1",
-  "updatedAt": null,
-  "current": {"status": "hold", "reason": "自動更新は機能の公開後、現物営業日の朝8時台に開始します。"},
+  "current": {
+    "status": "hold",
+    "targetDate": "2026-12-04",
+    "reason": "更新条件外、欠測、または取得先の応答を確認できないため判定保留です。次の朝の更新をお待ちください。"
+  },
   "history": [],
   "source": "Yahoo Finance / CME 円建て日経225先物（遅延・非公式取得）"
 }
