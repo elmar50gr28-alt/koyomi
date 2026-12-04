@@ -5,7 +5,7 @@ import {marketDaySignal} from './market-direction.js';
 import {normalizeStockCode} from './stock-directory.js';
 
 export const STOCK_READING_META=Object.freeze({
-  id:'koyomi-stock-symbolic-v3-method-audit',status:'symbolic-unvalidated',
+  id:'koyomi-stock-symbolic-v4-consistent-evidence',status:'symbolic-unvalidated',
   warning:'占い上の象徴であり、株価の上昇・下落や暴落発生確率の予測ではありません。売買判断には使わないでください。',
   dateBasis:'設立日・上場日のどちらかを自分で確認して入力。時刻・場所が不明な場合は天体のハウス、ASC、月を個別企業の根拠として使用しない。',
   dataBasis:'個別株の実価格・業績は使用しない。企業基準日がなければコードの数秘周期のみを銘柄別に算出し、共通天体の占いと分離する。',
@@ -82,17 +82,18 @@ export function codeCycleAt(code,anchorDate,periodIndex=0){
   const base=codeNumerology(ticker).number;
   const positionRoot=rootOf(values.reduce((sum,v,i)=>sum+v*(i+1),0));
   const dateRoot=rootOf([...keyOf(date).replaceAll('-','')].reduce((sum,ch)=>sum+Number(ch),0));
-  const number=rootOf(base+positionRoot+dateRoot+periodIndex);
+  const sum=base+positionRoot+dateRoot+periodIndex;
+  const number=rootOf(sum);
   const item=CYCLE_THEMES[number];
   const core=codeNumerology(ticker);
   return {
     number,title:item.title,mood:item.mood,
-    coreNumber:base,coreMeaning:core.meaning,positionRoot,
+    coreNumber:base,coreMeaning:core.meaning,positionRoot,dateRoot,periodOffset:periodIndex,sum,
     message:'コードの基礎数'+base+'「'+core.meaning+'」と、今期の数'+
       number+'「'+item.title+'」がテーマ。'+item.theme+'。株価の騰落を示すものではありません。',
     focus:item.focus,caution:item.caution,
-    basis:'証券コード '+ticker+' → 基礎数'+base+'・加重数'+positionRoot+
-      '・期間日付数'+dateRoot+'・区間'+(periodIndex+1)+' → '+number,
+    basis:'証券コード '+ticker+' → 基礎数'+base+' ＋ 加重数'+positionRoot+
+      ' ＋ 基準日数'+dateRoot+' ＋ 区間補正'+periodIndex+'（'+(periodIndex+1)+'区間目） = '+sum+' → '+number,
     method:'KOYOMI独自の証券コード数秘周期。位置の加重数・日付数・30日区間の加算は独自ルールで、一般の個人年・個人月ではありません。企業の日付・業績・市場価格の代わりにはなりません。'
   };
 }
@@ -176,19 +177,31 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
     // Fix the anchor across the three 30-day buckets; month index advances
     // the symbolic cycle rather than accidentally cancelling the date-root.
     const codeCycle=codeCycleAt(stock.code,asOfDate,index);
-    // Prefer evidence involving the company's dated Sun to generic slow-planet
-    // coincidences. Show distinct pairs, not 18 near-identical daily statements.
-    findings.sort((a,b)=>(a.natalBody==='Sun'?-1:0)-(b.natalBody==='Sun'?-1:0)
-      ||Math.abs(b.score)-Math.abs(a.score)||a.orb-b.orb||a.date.localeCompare(b.date));
-    const unique=new Set(),main=[];
+    const summary=labels(avg);
+    // Aggregate the same daily contributions used by the period score, so an
+    // isolated tight aspect cannot displace the sign of the whole period.
+    const grouped=new Map();
     for(const finding of findings){
       const key=finding.transitBody+':'+finding.natalBody+':'+finding.aspect;
-      if(unique.has(key))continue;
-      unique.add(key);
-      main.push(finding.date+'：'+finding.label+'（ずれ'+finding.orb+'°）／'+finding.description);
-      if(main.length===3)break;
+      const old=grouped.get(key);
+      if(!old)grouped.set(key,{...finding,days:1,totalScore:finding.score});
+      else{
+        old.days++;old.totalScore+=finding.score;
+        if(finding.orb<old.orb){old.orb=finding.orb;old.date=finding.date;}
+      }
     }
-    const summary=labels(avg);
+    const sign=summary.mood==='吉'?1:summary.mood==='慎重'?-1:0;
+    const evidence=[...grouped.values()].sort((a,b)=>
+      (sign?Number(Math.sign(b.totalScore)===sign)-Number(Math.sign(a.totalScore)===sign):0)||
+      Math.abs(b.totalScore)-Math.abs(a.totalScore)||a.orb-b.orb||a.date.localeCompare(b.date));
+    const describe=f=>f.date+'：'+f.label+'（ずれ'+f.orb+'°）／'+f.description+'・該当'+f.days+'日';
+    const matching=sign?evidence.filter(f=>Math.sign(f.totalScore)===sign):evidence;
+    const opposing=sign?evidence.filter(f=>Math.sign(f.totalScore)===-sign):[];
+    const positive=evidence.find(f=>f.totalScore>0),negative=evidence.find(f=>f.totalScore<0);
+    const selected=!sign&&positive&&negative?[positive,negative,...evidence.filter(f=>f!==positive&&f!==negative).slice(0,1)]:matching.slice(0,3);
+    const main=selected.map(describe);
+    // Keep both sides visible. The heading is not permission to hide opposing evidence.
+    if(opposing.length)main.push('反対の象徴：'+describe(opposing[0]));
     return {
       label:bucket.label,from:keyOf(addDays(start,bucket.from)),
       to:keyOf(addDays(start,bucket.to)),
@@ -200,7 +213,7 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
         (main.length?main:['入力された企業基準日と対象天体の主要な角度関係は見られませんでした。']):
         [codeCycle.basis],
       symbolicBasis:hasReference?'company-date-astrology':'ticker-code-numerology',
-      codeCycle,
+      codeCycle,astrologyScore:hasReference?avg:null,astrologyEvidence:hasReference?evidence:[],
       marketContext:hasReference?null:
         '共通の市場天体象徴：'+summary.mood+'。すべての銘柄に共通し、銘柄固有の根拠ではありません。',
       companySpecific:hasReference,scanDays:totals.length

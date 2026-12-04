@@ -180,11 +180,15 @@ export function interpretEconomy(aspects, retrogrades, phase) {
     }
   };
   const verdict = statements[mode];
-  const dominant = [...factors].sort((a,b) => b.strength - a.strength)[0];
+  const direction=mode==='good'?1:mode==='caution'?-1:0;
+  const dominant=[...factors].filter(item=>!direction||item.direction===direction).sort((a,b)=>b.strength-a.strength)[0];
+  const supportScore=supports.reduce((sum,item)=>sum+item.strength,0),cautionScore=cautions.reduce((sum,item)=>sum+item.strength,0);
   const reason = factors.length
-    ? '根拠：' + (dominant?.explanation || '') + 'など。吉の要素' + supports.length + '件、注意の要素' + cautions.length + '件。月相は' + phase.label + '。'
-    : '根拠：対象とする主要な吉凶アスペクト・水星／金星逆行の該当がなく、月相は' + phase.label + '。';
-  return { ...verdict, mode, reason, supportCount: supports.length, cautionCount: cautions.length, symbolicOnly: true };
+    ? '根拠：' + (dominant?.explanation || '') + 'など。吉の要素' + supports.length + '件（計'+supportScore+'点）、注意の要素' + cautions.length + '件（計'+cautionScore+'点）。月相は参考情報：' + phase.label + '（吉凶の配点には不使用）。'
+    : '根拠：対象とする主要な吉凶アスペクト・水星／金星逆行の該当がなく、月相は参考情報：' + phase.label + '（吉凶の配点には不使用）。';
+  const evidenceState=!factors.length?'none':supports.length&&cautions.length?'opposed':'one-sided';
+  const conclusion=mode==='mixed'&&!factors.length?'占術上の吉凶を強く判断する材料がありません。月相は参考として別に示します。':mode==='mixed'?'吉凶を強くまとめる基準に届いていません。根拠ごとの象徴を確認する時期です。':verdict.conclusion;
+  return { ...verdict,conclusion, mode,score:total,supportScore,cautionScore,factors,phaseRole:'context-only',dominant:dominant||null,evidenceState, reason, supportCount: supports.length, cautionCount: cautions.length, symbolicOnly: true };
 }
 export function readFinancialSky(date, astronomy) {
   const positions = positionsAt(date, astronomy);

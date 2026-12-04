@@ -1,3 +1,5 @@
+import {readStockSymbolic} from '../src/financial/stock-reading-core.js';
+import {formatDatesInText} from '../src/shared/japanese-date-display.js';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -66,6 +68,13 @@ try{
  els.stockReferenceDate.value='2020-01-01';
  els.stockReferenceDate.listeners.change();
  assert.match(els.stockBasis.textContent,/企業の上場日/);
+ const currentReading=readStockSymbolic({stock:{code:'6480',name:'日本トムソン'},asOfDate:els.stockDate.value,referenceDate:'2020-01-01',astronomy:astrology});
+ for(const [i,period]of currentReading.periods.entries()){
+  const card=els.stockMonths.children[i];
+  assert.match(card.children[1].textContent,/企業占星術：/);
+  assert.ok(card.children[3].textContent.includes('数秘の見立て：'+period.codeCycle.mood));
+  for(const ground of period.grounds)assert.ok(card.children.some(child=>child.textContent===formatDatesInText(ground)),'all calculated grounds are displayed');
+ }
  assert.equal(els.stockReferenceDateDisplay.textContent,'2020-01-01（令和2年1月1日）');
  els.stockReferenceDate.value='1989-01-08';
  els.stockDate.value='2019-04-29';els.stockDate.listeners.change();

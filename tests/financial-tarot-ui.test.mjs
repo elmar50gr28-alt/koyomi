@@ -16,7 +16,7 @@ const registered=[];
 const originalNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
 globalThis.document={getElementById:id=>ids[id],querySelectorAll:()=>buttons,createElement:()=>new Element()};
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{serviceWorker:{register:url=>{registered.push(url);return Promise.resolve();}}}});
-globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+globalThis.localStorage={getItem:()=>JSON.stringify([{id:"minor-2-9",reversed:true}]),setItem:()=>{}};
 try {
   const {SPREADS}=await import('../src/financial/tarot.js?ui');
   assert.equal(registered.length,1,'direct entry registers the offline worker');
@@ -40,7 +40,12 @@ try {
     assert.equal(new Set(ids.cards.children.map(c=>c.children[2].textContent)).size,spread.positions.length);
     for(const position of spread.positions)assert.ok(ids.reading.textContent.includes(position));
     assert.ok(!ids.reading.textContent.includes('undefined'));
-    if(type==='daily')daily=ids.reading.textContent;
+    if(type==='daily'){
+      daily=ids.reading.textContent;
+      assert.match(ids.evidence.children[0].textContent,/一時的な好転/);
+      assert.doesNotMatch(ids.evidence.children[0].textContent,/痛みを伴う終わり/);
+      assert.ok(ids.reading.textContent.includes('一時的な好転'));
+    }
   }
   buttons[0].click();ids.draw.click();
   assert.equal(ids.reading.textContent,daily,'daily result remains stable across spread changes');

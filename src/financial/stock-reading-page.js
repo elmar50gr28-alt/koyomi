@@ -155,14 +155,15 @@ function renderStock(){
       '90日間の企業占星術とコード数秘':'90日間の銘柄コード数秘（独自方式）';
     for(const period of reading.periods){
       const card=elt('article',undefined,'month');card.dataset.mood=period.mood;
-      const number=elt('div','基礎数 '+period.codeCycle.coreNumber+' ／ 今期 '+
-        period.codeCycle.number+' · '+period.codeCycle.title,'period-number');
-      const action=elt('p','確認する視点：'+period.codeCycle.focus+
+      const number=elt('div','コード数秘 · 基礎数 '+period.codeCycle.coreNumber+' ／ 今期 '+
+        period.codeCycle.number+' · '+period.codeCycle.title+' ／ 数秘の見立て：'+period.codeCycle.mood,'period-number');
+      const action=elt('p','コード数秘で確認する視点：'+period.codeCycle.focus+
         ' ／ 注意：'+period.codeCycle.caution,'period-focus');
       const codeBasis=elt('small',period.codeCycle.basis,'period-code-basis');
       card.append(elt('small',period.label+' / '+formatJapaneseDate(period.from)+'〜'+formatJapaneseDate(period.to)),
-        elt('strong',period.mood),elt('span',period.message),number,
+        elt('strong',(period.companySpecific?'企業占星術：':'コード数秘：')+period.mood),elt('span',period.message),number,
         action,elt('p',formatDatesInText(period.grounds[0])),codeBasis);
+      for(const ground of period.grounds.slice(1))card.append(elt('p',formatDatesInText(ground)));
       if(period.marketContext)card.append(elt('p',period.marketContext,'market-context'));
       months.append(card);
     }
