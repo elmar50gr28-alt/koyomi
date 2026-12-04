@@ -23,7 +23,7 @@ assert.equal(tarotVerdict('daily',[{id:'major-16',reversed:false}]).label,'凶')
 assert.equal(tarotVerdict('daily',[{id:'major-0',reversed:false}]).label,'半吉半凶');
 assert.match(tarotVerdict('world',[
  {id:'major-16',reversed:false},{id:'major-3',reversed:false},{id:'major-4',reversed:false},
- {id:'major-16',reversed:true},{id:'minor-0-1',reversed:false}
+ {id:'major-15',reversed:true},{id:'minor-0-1',reversed:false}
  ]).headline,/世界経済運は凶/);
 assert.throws(()=>tarotVerdict('world',[]),/Invalid tarot spread/);
 for (const invalid of [0,79,-1,1.5]) assert.throws(()=>drawCards(invalid),RangeError);

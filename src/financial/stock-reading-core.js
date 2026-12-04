@@ -5,10 +5,11 @@ import {marketDaySignal} from './market-direction.js';
 import {normalizeStockCode} from './stock-directory.js';
 
 export const STOCK_READING_META=Object.freeze({
-  id:'koyomi-stock-symbolic-v2-distinct-bases',status:'symbolic-unvalidated',
+  id:'koyomi-stock-symbolic-v3-method-audit',status:'symbolic-unvalidated',
   warning:'占い上の象徴であり、株価の上昇・下落や暴落発生確率の予測ではありません。売買判断には使わないでください。',
   dateBasis:'設立日・上場日のどちらかを自分で確認して入力。時刻・場所が不明な場合は天体のハウス、ASC、月を個別企業の根拠として使用しない。',
   dataBasis:'個別株の実価格・業績は使用しない。企業基準日がなければコードの数秘周期のみを銘柄別に算出し、共通天体の占いと分離する。',
+  numerologyMethod:'KOYOMI独自の識別子数秘。生年月日のライフパス・個人年とは別方式。マスターナンバーを保持しない。',
   differentiation:'証券コードの数秘周期は識別子の象徴計算。類似コード・数秘の一致はあり、株価との因果関係や予測力はない。'
 });
 const DAY=86400000;
@@ -31,7 +32,7 @@ const absAngle=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d);};
 function strToDate(key){
   if(typeof key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(key))throw new RangeError('日付が不正です。');
   const date=new Date(key+'T12:00:00Z');
-  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==key||key<'1900-01-01'||key>'2099-09-30'){
+  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==key||key<'1900-01-01'||key>'2099-12-31'){
     throw new RangeError('実在する1900〜2099年の日付を入力してください。');
   }
   return date;
@@ -40,16 +41,17 @@ const addDays=(date,days)=>new Date(date.getTime()+days*DAY);
 const keyOf=date=>date.toISOString().slice(0,10);
 export function codeNumerology(code){
   const ticker=normalizeStockCode(code);
-  if(!ticker)throw new RangeError('証券コードを確認してください。');
+  if(!ticker||/^0+$/.test(ticker))throw new RangeError('証券コードを確認してください。');
   const values=[...ticker].map(ch=>/[0-9]/.test(ch)?Number(ch):ch.charCodeAt(0)-64);
-  let n=values.reduce((s,v)=>s+v,0);
-  while(n>9)n=[...String(n)].reduce((s,v)=>s+Number(v),0);
+  let n=values.reduce((s,v)=>s+v,0);const reduction=[n];
+  while(n>9){n=[...String(n)].reduce((s,v)=>s+Number(v),0);reduction.push(n);}
   const meanings={
     1:'始まり・独立',2:'協調と調整',3:'発想と創造',4:'継続と土台',
     5:'変化と自由',6:'責任と調和',7:'探求と分析',8:'管理と実行',9:'仕上げと循環'
   };
-  return {number:n,meaning:meanings[n],formula:values.join('＋')+' → '+n,
-    note:'証券コードに割り振られた数字・英文字の数秘術です。企業の業績や株価との因果関係はありません。'};
+  return {number:n,meaning:meanings[n],formula:values.join('＋')+' = '+reduction.join(' → '),
+    reduction,method:'identifier-digit-root',masterNumberPolicy:'reduce-all-to-1-through-9',
+    note:'KOYOMI独自の証券コード数秘です。英字はA=1〜Z=26、各桁を加算して1〜9へ還元します。生年月日・正式名称による数秘やマスターナンバー方式とは異なります。企業の業績や株価との因果関係はありません。'};
 }
 // Clearly defined ticker-number symbolism. It is NOT an enterprise ephemeris,
 // nor is its apparent differentiation evidence of forecast skill.
@@ -72,7 +74,7 @@ const rootOf=value=>{
 const codeValues=ticker=>[...ticker].map(ch=>/[0-9]/.test(ch)?Number(ch):ch.charCodeAt(0)-64);
 export function codeCycleAt(code,anchorDate,periodIndex=0){
   const ticker=normalizeStockCode(code);
-  if(!ticker)throw new RangeError('証券コードを確認してください。');
+  if(!ticker||/^0+$/.test(ticker))throw new RangeError('証券コードを確認してください。');
   const date=strToDate(anchorDate);
   if(!Number.isInteger(periodIndex)||periodIndex<0||periodIndex>2)
     throw new RangeError('占い期間を確認してください。');
@@ -91,7 +93,7 @@ export function codeCycleAt(code,anchorDate,periodIndex=0){
     focus:item.focus,caution:item.caution,
     basis:'証券コード '+ticker+' → 基礎数'+base+'・加重数'+positionRoot+
       '・期間日付数'+dateRoot+'・区間'+(periodIndex+1)+' → '+number,
-    method:'証券コードの数秘周期。企業の日付・業績・市場価格の代わりにはなりません。'
+    method:'KOYOMI独自の証券コード数秘周期。位置の加重数・日付数・30日区間の加算は独自ルールで、一般の個人年・個人月ではありません。企業の日付・業績・市場価格の代わりにはなりません。'
   };
 }
 function evaluateAspect(transit,natal,transitBody,natalBody){
@@ -120,8 +122,8 @@ function aspectsFromPositions(natal,transits){
 }
 export function companyDateAspects(referenceDate,transitDate,astronomy){
   return aspectsFromPositions(
-    positionsAt(strToDate(referenceDate),astronomy),
-    positionsAt(strToDate(transitDate),astronomy)
+    positionsAt(strToDate(referenceDate),astronomy,NATAL_BODIES),
+    positionsAt(strToDate(transitDate),astronomy,TRANSIT_BODIES)
   );
 }
 function sampleOffsets(bucket){
@@ -144,22 +146,23 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
     throw new Error('銘柄を正しく選択してください。');
   if(!['listing','established'].includes(referenceType))throw new Error('基準日の種類が不明です。');
   const start=strToDate(asOfDate);
+  if(asOfDate>'2099-09-30')throw new RangeError('90日間の鑑定は2099年9月30日までを基準日にしてください。');
   const hasReference=!!referenceDate;
   let natalPositions=null;
   if(hasReference){
     const ref=strToDate(referenceDate);
     if(ref.getTime()>start.getTime())throw new Error('企業の基準日が鑑定日より未来です。');
     // The natal chart is constant across 90 days. Calculate it once on mobile.
-    natalPositions=positionsAt(ref,astronomy);
+    natalPositions=positionsAt(ref,astronomy,NATAL_BODIES);
   }
   // Strictly independent from market closes. Position computations are deterministic
   // and valid ahead of time; no later observations can change this result.
   const periods=PREDICTION_HORIZONS.map((bucket,index)=>{
     const findings=[];const totals=[];
-    for(const offset of sampleOffsets(bucket)){
+    for(const offset of (hasReference?Array.from({length:bucket.to-bucket.from+1},(_,i)=>bucket.from+i):sampleOffsets(bucket))){
       const date=keyOf(addDays(start,offset));
       if(hasReference){
-        const aspects=aspectsFromPositions(natalPositions,positionsAt(strToDate(date),astronomy));
+        const aspects=aspectsFromPositions(natalPositions,positionsAt(strToDate(date),astronomy,TRANSIT_BODIES));
         totals.push(aspects.reduce((sum,item)=>sum+item.score,0));
         aspects.forEach(item=>findings.push({...item,date}));
       }else{
@@ -208,7 +211,7 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
     basis:hasReference?'company-date':'code-numerology-only',
     referenceNote:hasReference?
       (referenceType==='listing'?'入力された上場日':'入力された設立日')+
-        'を12:00 UTCの仮時刻で計算しています。時刻不明のため月・ハウス・ASCは企業固有鑑定に使用しません。':
+        'を12:00 UTCの仮時刻で計算しています。同日の時刻差で天体角度が変わるため、厳密な出生時刻の占星術ではありません。時刻不明のため月・ハウス・ASCは企業固有鑑定に使用しません。':
       '設立日・上場日が未登録です。90日間の銘柄別表示はコードの数秘周期であり、企業固有の星回りは計算していません。',
     periods,numerology:codeNumerology(stock.code),meta:STOCK_READING_META};
 }
