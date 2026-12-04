@@ -1,7 +1,7 @@
 // Rider-Waite-Smith meanings, paraphrased for reflection about money.
 // Source: A. E. Waite, The Pictorial Key to the Tarot (1910), Part III §2.
 // Interpretive tones and financial applications are KOYOMI choices, not original scores.
-export const TAROT_METHOD=Object.freeze({id:'koyomi-rws-financial-v2',
+export const TAROT_METHOD=Object.freeze({id:'koyomi-rws-financial-v3-consistent-evidence',
  school:'Rider-Waite-Smithを基礎にした現代的な内省解釈',
  source:'https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3',
  reversalPolicy:'逆位置はカード別に解釈。正位置の単純な反対・一律の凶とはしない。',

@@ -20,7 +20,7 @@ for (const [key,spread] of Object.entries(SPREADS)) {
 assert.equal(drawCards(78).length,78);
 assert.equal(tarotVerdict('daily',[{id:'major-19',reversed:false}]).label,'吉');
 assert.equal(tarotVerdict('daily',[{id:'major-16',reversed:false}]).label,'凶');
-assert.equal(tarotVerdict('daily',[{id:'major-0',reversed:false}]).label,'半吉半凶');
+assert.equal(tarotVerdict('daily',[{id:'major-0',reversed:false}]).label,'平');
 assert.match(tarotVerdict('world',[
  {id:'major-16',reversed:false},{id:'major-3',reversed:false},{id:'major-4',reversed:false},
  {id:'major-15',reversed:true},{id:'minor-0-1',reversed:false}
