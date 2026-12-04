@@ -120,7 +120,9 @@ function renderDate() {
       : 'この日に逆行と計算された主要惑星はありません。';
     fillAspects(result.aspects);
     fillWindow(days);
-    status.textContent=result.date+'の天文計算結果を表示中。';
+    const stationary=result.motions.filter(item=>item.motion==='stationary');
+    if(stationary.length)byId('astroRetrogrades').textContent+=' ／ 留付近：'+stationary.map(x=>x.label).join('・')+'（数値上の低速判定）';
+    status.textContent=result.date+'の天文計算結果。計算時刻：'+new Date(result.calculatedAt).toLocaleString('ja-JP',{timeZoneName:'short'})+'。地心・トロピカル方式。吉凶の配点はこよみ独自です。';
     byId('astroResult').hidden=false;
   } catch (error) {
     latestSkyDays=[];

@@ -152,7 +152,7 @@ function renderStock(){
       '設立日・上場日が未登録です。下は'+selected.code+
         'のコード数秘による象徴で、企業固有の星回りではありません。市場共通の天体傾向は別記しています。';
     get('stockForecastHeading').textContent=referenceDate?
-      '90日間の企業占星術とコード数秘':'90日間の銘柄コード数秘';
+      '90日間の企業占星術とコード数秘':'90日間の銘柄コード数秘（独自方式）';
     for(const period of reading.periods){
       const card=elt('article',undefined,'month');card.dataset.mood=period.mood;
       const number=elt('div','基礎数 '+period.codeCycle.coreNumber+' ／ 今期 '+

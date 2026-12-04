@@ -20,9 +20,12 @@ const BODY_ORDER = Object.keys(LABELS);
 const PLANETS = BODY_ORDER.filter(name => !['Sun', 'Moon'].includes(name));
 const DAY_MS = 86400000;
 export const FINANCIAL_ASTROLOGY_META = Object.freeze({
-  schemaId: 'koyomi-financial-astrology-v1',
+  schemaId: 'koyomi-financial-astrology-v2-motion-audit',
   ephemerisId: 'astronomy-engine-2.1.19',
   ruleId: 'koyomi-financial-aspect-rules-v1',
+  zodiac: 'tropical', origin: 'geocentric',
+  coordinateBasis: 'apparent-ecliptic-of-date',
+  interpretationBasis: 'KOYOMI独自の金融象徴ルール。古典の係数や検証済み市場モデルではない。',
   reviewStatus: 'traditional-symbolism-not-market-validated',
   disclaimer: '占星術上の象徴を示す娯楽・内省機能です。株価・景気・為替の予測精度を実証したものではありません。投資判断には使用しないでください。'
 });
@@ -58,10 +61,11 @@ function longitudeOf(name, date, astronomy) {
   if (!Number.isFinite(result)) throw new Error('天体位置を取得できませんでした：' + LABELS[name]);
   return normalize(result);
 }
-export function positionsAt(date, astronomy) {
+export function positionsAt(date, astronomy, bodies=BODY_ORDER) {
   validDate(date);
   const api = apiCheck(astronomy);
-  return Object.fromEntries(BODY_ORDER.map(name => [name, longitudeOf(name, date, api)]));
+  if(!Array.isArray(bodies)||bodies.some(name=>!BODY_ORDER.includes(name)))throw new Error('対象天体が不正です。');
+  return Object.fromEntries(bodies.map(name => [name, longitudeOf(name, date, api)]));
 }
 export function lunarPhase(longitudes) {
   const elongation = normalize(longitudes.Moon - longitudes.Sun);
@@ -103,13 +107,21 @@ export function findAspects(positions) {
   }
   return list.sort((a,b) => a.orb - b.orb || a.label.localeCompare(b.label));
 }
+// A local derivative avoids averaging across a whole day near stations.
+// The dead band describes numerical/temporal resolution, not a traditional orb.
+export const MOTION_POLICY=Object.freeze({stepMinutes:30,stationaryDegreesPerDay:0.0001});
+export function planetaryMotionsAt(date, astronomy){
+  validDate(date);const api=apiCheck(astronomy);
+  const step=MOTION_POLICY.stepMinutes*60000;
+  const prev=new Date(date.getTime()-step),next=new Date(date.getTime()+step);
+  return PLANETS.map(name=>{
+    const speed=signedAngle(longitudeOf(name,next,api)-longitudeOf(name,prev,api))*DAY_MS/(2*step);
+    const motion=Math.abs(speed)<=MOTION_POLICY.stationaryDegreesPerDay?'stationary':speed<0?'retrograde':'direct';
+    return {body:name,label:LABELS[name],theme:FINANCE_THEMES[name],speedDegreesPerDay:speed,motion};
+  });
+}
 export function retrogradesAt(date, astronomy) {
-  validDate(date);
-  const api = apiCheck(astronomy);
-  const prev = new Date(date.getTime() - DAY_MS), next = new Date(date.getTime() + DAY_MS);
-  return PLANETS.filter(name =>
-    signedAngle(longitudeOf(name, next, api) - longitudeOf(name, prev, api)) < 0
-  ).map(name => ({ body: name, label: LABELS[name], theme: FINANCE_THEMES[name] }));
+  return planetaryMotionsAt(date,astronomy).filter(item=>item.motion==='retrograde');
 }
 function addCalendarDays(base, amount) {
   const copy = new Date(base.getTime());
@@ -178,12 +190,13 @@ export function readFinancialSky(date, astronomy) {
   const positions = positionsAt(date, astronomy);
   const phase = lunarPhase(positions);
   const aspects = findAspects(positions);
-  const retrogrades = retrogradesAt(date, astronomy);
+  const motions=planetaryMotionsAt(date,astronomy);
+  const retrogrades=motions.filter(item=>item.motion==='retrograde');
   const verdict = interpretEconomy(aspects, retrogrades, phase);
   const headline = verdict.headline;
   const overview = verdict.conclusion;
   return {
-    date: localDateKey(date), phase, aspects, retrogrades, verdict, headline, overview,
+    date: localDateKey(date),calculatedAt:date.toISOString(), phase, aspects, motions, retrogrades, verdict, headline, overview,
     // This is an astronomical event count, NOT a price or bullish/bearish index.
     tightAspectCount: aspects.filter(item => item.orb <= 2).length,
     meta: FINANCIAL_ASTROLOGY_META

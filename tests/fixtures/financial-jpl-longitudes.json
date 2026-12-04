@@ -1,0 +1,408 @@
+{
+  "source": "NASA/JPL Horizons",
+  "retrievedAt": "2026-12-04T12:46:39.819Z",
+  "frame": "Geocentric apparent ecliptic-of-date IAU76/80, quantity 31, UT; no topocentric parallax",
+  "toleranceDegrees": 0.02,
+  "observations": [
+    {
+      "body": "Sun",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'10'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "3bc25bafc2be1c970b39c2511c9518fba5f8391e0b7eae9ce451c37462a61075",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 280.1532941
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 279.8592049
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 280.5685772
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 359.3883245
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 280.8526547
+        }
+      ]
+    },
+    {
+      "body": "Moon",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'301'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "8bee176494cedd96d7b75cf124cb085ed0da7ce14466a86bb8efd112b6386d15",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 272.4162663
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 217.2933209
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 66.7156363
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 11.7297728
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 24.1788995
+        }
+      ]
+    },
+    {
+      "body": "Mercury",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'199'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "b778dde510ac98bf9addef723db8f20a780249cd693046997909836973ca701d",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 258.9977026
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 271.1117994
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 268.6516112
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 338.5238553
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 276.2801848
+        }
+      ]
+    },
+    {
+      "body": "Venus",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27299%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'299'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "c244564e3a706d2f9f88cf9703b1c12057400c4e96ffd24831e6fe5977a9c55c",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 306.3743725
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 240.9614017
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 279.2064734
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 16.8230099
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 235.0591913
+        }
+      ]
+    },
+    {
+      "body": "Mars",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27499%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'499'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "e70ed864d8e8f808e0f91bab88454641a2294637e3fc0c51d32c38cc094c6f34",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 283.8676754
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 327.5754592
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 282.6881475
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 343.7054544
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 240.0107053
+        }
+      ]
+    },
+    {
+      "body": "Jupiter",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27599%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'599'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "40cf535d0be6e3e1e72c9d9db7541f9ae8db0e325a1861b4c11d7e4eb371f201",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 241.135883
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 25.2331086
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 111.3575894
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 105.2143214
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 173.1868171
+        }
+      ]
+    },
+    {
+      "body": "Saturn",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27699%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'699'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "23feeb1958943457ad5e48e6798fbc6fa1ffb1e0de8b6309444ae7e7bc6a4bda",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 267.7167387
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 40.4058374
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 356.1672313
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 4.0507103
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 193.8300836
+        }
+      ]
+    },
+    {
+      "body": "Uranus",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27799%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'799'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "beb6d4ebfd13ea7170a540b2feb598ab744820546744b61997b9c7d725459b14",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 250.1391591
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 314.7840519
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 57.9492508
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 58.2827919
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 13.777631
+        }
+      ]
+    },
+    {
+      "body": "Neptune",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27899%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'899'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "d3f8da30d5c634620e60ae37ed07266b920ab55d689d4188341b45ec79b510a4",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 85.2186599
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 303.1752432
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 359.5068386
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 1.7501831
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 165.0726474
+        }
+      ]
+    },
+    {
+      "body": "Pluto",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27999%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272415020.5+2451544.5+2461041.5+2461119.5+2487704.5%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'999'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2415020.5 2451544.5 2461041.5 2461119.5 2487704.5'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "113cd8f62f2a9f64c771547e5e4bc6e94e8a91a93ba6b9278f1f78df035808d2",
+      "positions": [
+        {
+          "instant": "1900-01-01T00:00:00Z",
+          "longitude": 75.2513936
+        },
+        {
+          "instant": "2000-01-01T00:00:00Z",
+          "longitude": 251.43715
+        },
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 302.7186024
+        },
+        {
+          "instant": "2026-03-20T00:00:00Z",
+          "longitude": 304.9926722
+        },
+        {
+          "instant": "2099-01-01T00:00:00Z",
+          "longitude": 31.4241652
+        }
+      ]
+    }
+  ]
+}

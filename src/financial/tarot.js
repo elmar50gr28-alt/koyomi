@@ -1,6 +1,8 @@
+import {MINOR_MEANINGS,TAROT_METHOD} from './tarot-card-meanings.js';
+export {TAROT_METHOD};
 // KOYOMI financial tarot: offline, non-predictive interpretive module.
 const majors=[
-["愚者","新しい可能性","見通しのない飛び込み"],["魔術師","手持ちの技能","能力の過信"],["女教皇","静かな観察","情報の抱え込み"],["女帝","豊かさを育てる","過剰な消費"],["皇帝","計画と管理","頑固な統制"],["法王","信頼できる助言","慣習への依存"],["恋人","価値観に沿う選択","迷いと迎合"],["戦車","目的へ進む力","焦りと暴走"],["力","忍耐と節度","無理な強行"],["隠者","調査と熟考","孤立と先延ばし"],["運命の輪","状況の変化","偶然への依存"],["正義","公平な判断","偏った評価"],["吊るされた男","視点の切替","停滞への固執"],["死神","手放しと転換","変化への抵抗"],["節制","調整と配分","バランスの欠如"],["悪魔","執着に気づく","誘惑と依存"],["塔","前提を見直す","衝動的な破壊"],["星","長期の希望","根拠のない期待"],["月","不確実性の認識","不安と錯覚"],["太陽","成果の共有","楽観しすぎ"],["審判","再評価と再出発","過去への拘束"],["世界","一区切りと完成","達成後の停滞"]
+["愚者","新しい可能性","見通しのない飛び込み"],["魔術師","手持ちの技能","落ち着かない状況や技能の使い方を点検する"],["女教皇","静かな観察","表面的な知識や思い込みを点検する"],["女帝","豊かさを育てる","込み入った事情を明らかにし、判断の揺れも点検する"],["皇帝","計画と管理","思いやりと未熟な管理の両面を確かめる"],["法王","信頼できる助言","協調を保ち、親切の行き過ぎや弱さを点検する"],["恋人","価値観に沿う選択","無理のある計画や合意の不成立を見直す"],["戦車","目的へ進む力","争いや対立で進め方が崩れないか確かめる"],["力","忍耐と節度","権限の乱用や力の不足を点検する"],["隠者","調査と熟考","隠し事や根拠のない警戒を見直す"],["運命の輪","状況の変化","増加や余剰の使い方を点検する"],["正義","公平な判断","偏見や厳し過ぎる判断、複雑な手続を点検する"],["吊るされた男","視点の切替","自己都合や周囲への迎合を見直す"],["死神","手放しと転換","惰性や停滞から抜ける条件を考える"],["節制","調整と配分","利害の衝突やかみ合わない組合せを見直す"],["悪魔","執着に気づく","弱さや盲点に気づき、狭い判断を見直す"],["塔","前提を見直す","抑圧や制約を含む混乱を丁寧に扱う"],["星","長期の希望","尊大さや力の出ない状態を点検する"],["月","不確実性の認識","揺らぐ状況や小さな誤りを一つずつ確かめる"],["太陽","成果の共有","喜びや満足を小さく受け取り、成果を分かち合う"],["審判","再評価と再出発","決断を検討し、弱気や単純化にも注意する"],["世界","一区切りと完成","固定化や停滞している条件を点検する"]
 ];
 const suits=[
 {name:"ワンド",symbol:"♜",theme:"行動・挑戦",positive:"意欲を具体的な一歩につなげる",caution:"勢いに任せて資金を動かさない"},
@@ -8,10 +10,9 @@ const suits=[
 {name:"ソード",symbol:"⚔",theme:"情報・判断",positive:"条件と数字を確かめる",caution:"考え過ぎや早合点に注意する"},
 {name:"ペンタクル",symbol:"◈",theme:"資産・実務",positive:"収支や資源を着実に整える",caution:"目先の損得だけに縛られない"}];
 const ranks=["エース","2","3","4","5","6","7","8","9","10","ペイジ","ナイト","クイーン","キング"];
-const rankThemes=["始まり","二つの選択","協力と発展","安定と保持","不足と摩擦","分配と調和","再検討","継続と鍛錬","積み重ね","節目と負荷","学びと知らせ","行動と推進","成熟した配慮","責任ある管理"];
 export const DECK=[
 ...majors.map(([name,positive,caution],number)=>({id:"major-"+number,name,group:"大アルカナ",symbol:"✦",positive,caution,theme:"人生の節目と選択"})),
-...suits.flatMap((s,si)=>ranks.map((rank,ri)=>({id:"minor-"+si+"-"+ri,name:s.name+" "+rank,group:"小アルカナ",symbol:s.symbol,theme:s.theme+"／"+rankThemes[ri],positive:s.positive,caution:s.caution})))
+...suits.flatMap((s,si)=>ranks.map((rank,ri)=>({id:"minor-"+si+"-"+ri,name:s.name+" "+rank,group:"小アルカナ",symbol:s.symbol,theme:s.theme+"／"+MINOR_MEANINGS[si][ri][0],positive:MINOR_MEANINGS[si][ri][0],caution:MINOR_MEANINGS[si][ri][1],uprightTone:MINOR_MEANINGS[si][ri][2],reversedTone:MINOR_MEANINGS[si][ri][3]})))
 ];
 if(DECK.length!==78||new Set(DECK.map(x=>x.id)).size!==78)throw new Error("Invalid tarot deck");
 export const SPREADS={
@@ -32,28 +33,41 @@ if(!cards){cards=drawCards(1);try{localStorage.setItem(key,JSON.stringify(cards)
 dailyMemory={key,cards};
 return cards.map(c=>({...c}));
 }
-export function interpret(item,position){const c=DECK.find(x=>x.id===item.id);if(!c)throw new Error("Unknown card");return {card:c,position,orientation:item.reversed?"逆位置":"正位置",message:item.reversed?c.caution:c.positive}}
+function validateCard(item){
+ const c=DECK.find(x=>x.id===item?.id);
+ if(!c||typeof item.reversed!=='boolean')throw new Error('Invalid tarot card');
+ return c;
+}
+const POSITION_CONTEXT={
+ '今日のメッセージ':'今日のお金との向き合い方として',
+ 'いまの状況':'現在の状況を点検する視点として',
+ '向き合う課題':'向き合う課題として',
+ '今日の一手':'次の行動を検討する材料として',
+ '現状':'現状を点検する象徴として',
+ '成長の象徴':'育てる条件を考える象徴として',
+ '注意点':'注意して扱う象徴として',
+ '転換の象徴':'転換を検討する視点として',
+ '長期の視点':'長く保つ姿勢を考える視点として'
+};
+export function interpret(item,position){
+ const c=validateCard(item),meaning=item.reversed?c.caution:c.positive;
+ return {card:c,position,orientation:item.reversed?'逆位置':'正位置',meaning,
+  message:POSITION_CONTEXT[position]?POSITION_CONTEXT[position]+'、'+meaning:meaning,method:TAROT_METHOD.id};
+}
 // A tarot verdict is computed only from drawn cards and their spread positions.
 const BRIGHT_MAJORS = new Set([1,3,4,6,7,8,11,14,17,19,20,21]);
 const CHALLENGE_MAJORS = new Set([12,13,15,16,18]);
+const REVERSED_MAJOR_TONES=[-1,-1,-1,0,0,0,-1,-1,-1,-1,1,-1,-1,-1,-1,-1,-1,-1,0,1,0,0];
 function cardDirection(item){
-  const major=Number(item.id.startsWith('major-')?item.id.slice(6):NaN);
-  if(item.reversed)return -1;
-  if(Number.isInteger(major)){
-    if(BRIGHT_MAJORS.has(major))return 1;
-    if(CHALLENGE_MAJORS.has(major))return -1;
-    return 0;
-  }
-  const [,suitId,rankId]=item.id.split('-');
-  const suit=Number(suitId), rank=Number(rankId);
-  // All Fives are difficult in the selected interpretive school. Ten of Cups and
-  // Ten of Pentacles remain auspicious; Ten of Wands is a burden.
-  const difficult=rank===4 || (suit===0&&rank===9) ||
-    (suit===2&&[6,7,8,9].includes(rank));
-  return difficult?-1:1;
+ const c=validateCard(item);
+ if(c.group==='小アルカナ')return item.reversed?c.reversedTone:c.uprightTone;
+ const major=Number(item.id.slice(6));
+ if(item.reversed)return REVERSED_MAJOR_TONES[major];
+ return BRIGHT_MAJORS.has(major)?1:CHALLENGE_MAJORS.has(major)?-1:0;
 }
 export function tarotVerdict(type,items){
   if(!Object.hasOwn(SPREADS,type)||!Array.isArray(items)||items.length!==SPREADS[type].positions.length)throw new Error('Invalid tarot spread');
+  if(new Set(items.map(item=>item?.id)).size!==items.length)throw new Error('Duplicate tarot card');
   const weights={daily:[2],personal:[2,0,1],world:[2,0,0,1,1]}[type];
   const total=items.reduce((sum,item,index)=>{
     if(!DECK.some(card=>card.id===item.id)||typeof item.reversed!=='boolean')throw new Error('Invalid tarot card');
@@ -68,8 +82,9 @@ export function tarotVerdict(type,items){
   };
   const [label,headline,action]=phrases[mode];
   const card=DECK.find(x=>x.id===items[0].id);
-  return {mode,label,headline,action,reason:'主な象徴：'+card.name+'（'+(items[0].reversed?'逆位置':'正位置')+'）。'+
-    (items.length>1?'ほかの展開も含めて総合しました。':'このカードの意味を中心に鑑定しました。')};
+  const contributions=items.map((item,index)=>({position:SPREADS[type].positions[index],card:validateCard(item).name,weight:weights[index],tone:cardDirection(item)}));
+  return {mode,label,headline,action,method:TAROT_METHOD.id,contributions,reason:'主な象徴：'+card.name+'（'+(items[0].reversed?'逆位置':'正位置')+'）。'+
+    (items.length>1?'吉凶の集計位置：'+contributions.filter(x=>x.weight).map(x=>x.position).join('・')+'。課題・注意の位置は助言として別に読みます。':'このカードの意味を中心に鑑定しました。')+' '+TAROT_METHOD.scoringPolicy};
 }
 function node(tag,content,className){const e=document.createElement(tag);if(content!==undefined)e.textContent=content;if(className)e.className=className;return e}
 function render(type,items){const spread=SPREADS[type],readings=items.map((item,i)=>interpret(item,spread.positions[i]));
@@ -81,7 +96,7 @@ document.getElementById("tarotVerdict").textContent=verdict.headline;
 document.getElementById("tarotVerdict").dataset.mode=verdict.mode;
 document.getElementById("reading").textContent=verdict.action+"\n"+verdict.reason+"\n\n"+
   readings.map(r=>r.position+"：「"+r.card.name+"」"+r.orientation+"。"+r.message+"。").join("\n")+
-  "\n\nカードが示す占術上の吉凶です。実際の売買や家計の判断は、数字と契約条件で確かめてください。";
+  "\n\n解釈基準："+TAROT_METHOD.school+"。ウェイト『タロット図解』を参考に、金融向けに読み替えています。\nRWS系の象徴を金融の内省向けに読み替えた吉凶です。逆位置は一律に凶ではありません。実際の売買や家計の判断は、数字と契約条件で確かめてください。";
 const evidence=document.getElementById("evidence");evidence.replaceChildren();readings.forEach(r=>evidence.append(node("p",r.position+"："+r.card.name+"／"+r.orientation+"／"+r.card.theme+"。採用した象意："+r.message)));
 document.getElementById("results").scrollIntoView({behavior:"smooth",block:"start"});
 }
