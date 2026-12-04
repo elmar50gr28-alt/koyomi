@@ -10,7 +10,7 @@ const prices=series(900),asOfDate=prices[650].date;
 for(const horizon of OUTLOOK_POLICY.horizons){
  const r=forecastMarketOutlook({prices,asOfDate,horizon});assert.equal(r.available,true);assert.equal(r.indicators.length,6);
  assert.equal(r.analog.neighbors,30);assert.equal(Object.values(r.analog.counts).reduce((a,b)=>a+b),30);
- assert.ok(r.validation.n>=8);assert.ok(r.validation.n<=24);
+ assert.ok(r.validation.n>=8);assert.ok(r.validation.n<=OUTLOOK_POLICY.maxValidation);
  assert.ok(r.validation.cases.every(c=>c.trainEnd<c.date&&c.end<=asOfDate));
  for(let i=1;i<r.validation.cases.length;i++)assert.ok(r.validation.cases[i-1].end<=r.validation.cases[i].date,'validation windows never overlap');
  const truncated=forecastMarketOutlook({prices:prices.filter(r=>r.date<=asOfDate),asOfDate,horizon});assert.deepEqual(r,truncated,'future rows never affect prediction or validation');

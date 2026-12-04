@@ -1,3 +1,4 @@
+import {ageOfLastClose} from './market-auto-import.js';
 import {setupStockPriceOutlook} from './stock-price-outlook.js';
 import {setupEconomicValues} from './economic-values.js';
 import {setupEconomicCalendar} from './economic-calendar-view.js';
@@ -74,16 +75,17 @@ function loadPrice(code){
   try{
     const rows=stored.rows.map(([date,close])=>({date,close}));
     validatePriceRows(rows);
-    displayPrices(rows,stored.source||'端末に保存されたCSV');
+    displayPrices(rows,stored.source||'端末に保存されたCSV',stored.importedAt);
   }catch{get('stockPriceStatus').textContent='保存された価格データが不正のため使用しません。';}
 }
-function displayPrices(rows,source){
+function displayPrices(rows,source,importedAt=null){
   const last=rows.at(-1);
   stockOutlook?.setData(selected,rows,source);
   get('stockPriceResult').hidden=false;
   get('stockLastClose').textContent=last.close.toLocaleString('ja-JP',{maximumFractionDigits:4});
   get('stockPriceDate').textContent=formatJapaneseDate(last.date)+' 終値';
-  get('stockPriceStatus').textContent='実市場データ：'+rows.length+'営業日分 ／ '+source;
+  const age=ageOfLastClose(rows);
+  get('stockPriceStatus').textContent='実市場データ：'+rows.length+'営業日分 ／ '+source+' ／ 端末取込：'+(importedAt||'不明（旧保存データ）')+' ／ '+(age.stale?'古い終値です。最新CSVを再取込してください。':'日次終値。リアルタイム価格ではありません。')+(globalThis.navigator?.onLine===false?' ／ オフライン：保存済みデータを表示中。':'');
   try{
     const risk=priceRiskAt(rows,get('stockDate').value);
     get('stockPriceWarning').textContent=risk.available?
@@ -194,8 +196,9 @@ async function importPriceFile(){
     if(priceImports.get(code)!==token)return;
     // Associate the file with its ORIGINAL selection, even when the person switches stocks while reading.
     const source='手動取込：'+file.name.slice(0,80);
-    writeStorage(PRICE_KEY+code,{rows:rows.slice(-15000).map(r=>[r.date,r.close]),source});
-    if(selected?.code===code)displayPrices(rows,source);
+    const importedAt=new Date().toISOString();
+    writeStorage(PRICE_KEY+code,{importedAt,rows:rows.slice(-15000).map(r=>[r.date,r.close]),source});
+    if(selected?.code===code)displayPrices(rows,source,importedAt);
   }catch(e){
     if(priceImports.get(code)===token&&selected?.code===code){
       get('stockPriceResult').hidden=true;

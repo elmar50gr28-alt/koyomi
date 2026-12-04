@@ -23,4 +23,16 @@ elements.outlookDate.value=rows.at(-1).date;
 const text='Date,Close\n'+rows.map(r=>r.date+','+r.close).join('\n');elements.outlookCSV.files=[{name:'nikkei.csv',size:text.length,text:async()=>text}];await elements.outlookCSV.listeners.change();
 assert.match(elements.outlookSource.textContent,/手動CSV/);assert.equal(elements.outlookResult.hidden,false);
 elements.outlookCSV.files=[{name:'bad.csv',size:5,text:async()=>'wrong'}];await elements.outlookCSV.listeners.change();assert.equal(elements.outlookResult.hidden,true);assert.match(elements.outlookStatus.textContent,/CSVを読み込めません/);
+assert.match(elements.outlookSource.textContent,/取得時刻/);
+nav.onLine=true;
+controller.refreshIfDue();
+await new Promise(r=>setTimeout(r,0));
+assert.equal(fetches,0,'recent CSV is not immediately replaced');
+// A separate online startup with old stored history must attempt refresh once.
+let refreshCount=0;
+const onlineController=setupMarketOutlook({document:{getElementById:id=>elements[id],createElement:()=>new Element()},store:{getItem:k=>k.endsWith('nikkei')?JSON.stringify(data):null,setItem(){}},navigator:{onLine:true},fetchMarket:async()=>{refreshCount++;throw new Error('provider offline');}});
+await new Promise(r=>setTimeout(r,0));
+assert.equal(refreshCount,1);
+onlineController.refreshIfDue();assert.equal(refreshCount,1,'failed requests are throttled');
+onlineController.destroy();controller.destroy();
 console.log('Market outlook UI: offline restored prices, market isolation, horizon/date changes, CSV import and invalidation passed');
