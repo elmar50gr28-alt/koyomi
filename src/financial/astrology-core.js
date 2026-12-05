@@ -149,12 +149,12 @@ export function interpretEconomy(aspects, retrogrades, phase) {
     }
     if (!direction) continue; // Conjunctions with ambiguous meaning never inflate a verdict.
     const strength = aspect.orb <= 1.5 ? 2 : 1;
-    factors.push({ direction, strength, explanation: aspect.label + 'の' + aspect.aspect });
+    factors.push({id:'aspect:'+aspect.bodies.join(':')+':'+aspect.type,kind:'aspect',bodies:[...aspect.bodies],aspect:aspect.type,orb:aspect.orb, direction, strength, explanation: aspect.label + 'の' + aspect.aspect });
   }
   // In this explicit v1 school rule, Mercury/Venus retrograde is cautionary, not a price forecast.
   for (const transit of retrogrades) {
     if (transit.body === 'Mercury' || transit.body === 'Venus') {
-      factors.push({ direction: -1, strength: 1, explanation: transit.label + 'の逆行' });
+      factors.push({id:'retrograde:'+transit.body,kind:'retrograde',bodies:[transit.body], direction: -1, strength: 1, explanation: transit.label + 'の逆行' });
     }
   }
   const total = factors.reduce((sum, item) => sum + item.direction * item.strength, 0);
