@@ -128,6 +128,8 @@ try {
   assert.ok(['吉','平','凶'].includes(ids.astroVerdict.textContent));
   assert.match(ids.astroHeadline.textContent,/経済運は/);
   assert.match(ids.astroAction.textContent,/今日の一手/);
+  assert.match(ids.astroSummary.textContent,/金融面|計算根拠が不足/);
+  assert.doesNotMatch(ids.astroSummary.textContent,/株価が上昇する|必ず/);
   assert.ok(ids.astroAspects.children.length);
   assert.ok(ids.astroCurve.children[0].children.length>0);
   tabs[1].click();

@@ -57,6 +57,7 @@ try{
  assert.equal(els.selectedStockName.textContent,'日本トムソン');
  assert.equal(els.stockForecast.hidden,false);
  assert.equal(els.stockMonths.children.length,3);
+ assert.ok(els.stockMonths.children.every(card=>card.children.some(child=>child.className==='financial-translation'&&child.children.some(part=>part.textContent.includes('金融面では')))));
  assert.match(els.stockBasis.textContent,/コード数秘/,'unknown founding date is not fabricated');
  assert.match(els.stockForecastHeading.textContent,/銘柄コード数秘/);
  assert.equal(els.stockMonths.children[0].children[3].className,'period-number');

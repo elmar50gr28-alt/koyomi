@@ -1,3 +1,4 @@
+import {translateSkyFinancialReading} from './financial-interpretation-adapters.js';
 import {financialInstant,financialDateKey,shiftFinancialDay,FINANCIAL_TIME_ZONES} from './financial-time.js';
 import {readFinancialSky, readFinancialWindow} from './astrology-core.js';
 import {forecastMarketDirection} from './market-direction.js';
@@ -108,9 +109,10 @@ function renderDate() {
     byId('astroVerdict').textContent=result.verdict.label;
     byId('astroVerdict').dataset.mode=result.verdict.mode;
     byId('astroHeadline').textContent=result.headline;
-    byId('astroSummary').textContent=result.overview;
-    byId('astroAction').textContent=result.verdict.action;
-    byId('astroReason').textContent=result.verdict.reason;
+    const financial=translateSkyFinancialReading(result,{period:{from:result.date,to:result.date}});
+    byId('astroSummary').textContent=financial.summary+' '+financial.body;
+    byId('astroAction').textContent='今日の一手：'+(financial.actions.length?financial.actions.map(c=>c.text).join(' '):'入力と計算の根拠を確認してください。');
+    byId('astroReason').textContent=financial.reason+(financial.checks.length?' ／ 確認する条件：'+financial.checks.map(c=>c.text).join('、'):'')+' ／ '+result.verdict.reason;
     byId('astroPhase').textContent=result.phase.label;
     byId('astroPhaseTheme').textContent='象徴：'+result.phase.theme+' ／ 太陽と月の黄経差 '+Math.round(result.phase.angle)+'°';
     byId('astroRetrogrades').textContent=result.retrogrades.length
