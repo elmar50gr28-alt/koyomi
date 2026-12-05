@@ -5,7 +5,7 @@ import {marketDaySignal} from './market-direction.js';
 import {normalizeStockCode} from './stock-directory.js';
 
 export const STOCK_READING_META=Object.freeze({
-  id:'koyomi-stock-symbolic-v4-consistent-evidence',status:'symbolic-unvalidated',
+  id:'koyomi-stock-symbolic-v5-exact-orb',status:'symbolic-unvalidated',
   warning:'占い上の象徴であり、株価の上昇・下落や暴落発生確率の予測ではありません。売買判断には使わないでください。',
   dateBasis:'設立日・上場日のどちらかを自分で確認して入力。時刻・場所が不明な場合は天体のハウス、ASC、月を個別企業の根拠として使用しない。',
   dataBasis:'個別株の実価格・業績は使用しない。企業基準日がなければコードの数秘周期のみを銘柄別に算出し、共通天体の占いと分離する。',
@@ -107,7 +107,7 @@ function evaluateAspect(transit,natal,transitBody,natalBody){
   else if(['Saturn','Mars','Uranus'].includes(transitBody)&&
     ['square','opposition','conjunction'].includes(aspect.kind))score=-1;
   const label=BODY_LABELS[transitBody]+'の'+BODY_LABELS[natalBody]+'への'+aspect.label;
-  return {transitBody,natalBody,aspect:aspect.kind,label,orb:Number(aspect.orb.toFixed(2)),
+  return {transitBody,natalBody,aspect:aspect.kind,label,orb:aspect.orb,
     score,description:score>0?'発展・組み合わせの象徴':score<0?'調整・再構築の象徴':'転換の象徴'};
 }
 function aspectsFromPositions(natal,transits){
@@ -194,7 +194,7 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
     const evidence=[...grouped.values()].sort((a,b)=>
       (sign?Number(Math.sign(b.totalScore)===sign)-Number(Math.sign(a.totalScore)===sign):0)||
       Math.abs(b.totalScore)-Math.abs(a.totalScore)||a.orb-b.orb||a.date.localeCompare(b.date));
-    const describe=f=>f.date+'：'+f.label+'（ずれ'+f.orb+'°）／'+f.description+'・該当'+f.days+'日';
+    const describe=f=>f.date+'：'+f.label+'（ずれ'+f.orb.toFixed(3)+'°）／'+f.description+'・該当'+f.days+'日';
     const matching=sign?evidence.filter(f=>Math.sign(f.totalScore)===sign):evidence;
     const opposing=sign?evidence.filter(f=>Math.sign(f.totalScore)===-sign):[];
     const positive=evidence.find(f=>f.totalScore>0),negative=evidence.find(f=>f.totalScore<0);

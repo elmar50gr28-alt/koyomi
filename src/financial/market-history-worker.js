@@ -1,3 +1,4 @@
+import {financialInstant} from './financial-time.js';
 // Dedicated module worker: historical ephemeris calculations must not freeze the phone UI.
 import '../../vendor/astronomy-engine/2.1.19/astronomy.browser.min.js';
 import {readFinancialSky} from './astrology-core.js';
@@ -27,8 +28,7 @@ self.addEventListener('message',event=>{
     if(mode==='lead-months'){
       const readSky=key=>{
         if(!cache.has(key)){
-          const [year,month,day]=key.split('-').map(Number);
-          const date=new Date(year,month-1,day,12);
+          const date=financialInstant(key);
           const reading=readFinancialSky(date,globalThis.Astronomy);
           cache.set(key,{...reading,date:key});
         }

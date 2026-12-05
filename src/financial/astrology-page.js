@@ -1,4 +1,5 @@
-import {readFinancialSky, readFinancialWindow, localDateKey} from './astrology-core.js';
+import {financialInstant,financialDateKey,shiftFinancialDay,FINANCIAL_TIME_ZONES} from './financial-time.js';
+import {readFinancialSky, readFinancialWindow} from './astrology-core.js';
 import {forecastMarketDirection} from './market-direction.js';
 
 let latestSkyDays=[];
@@ -10,13 +11,10 @@ function el(tag, text, className) {
   return node;
 }
 function byId(id) { return document.getElementById(id); }
-function fromInput(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new RangeError('日付を確認してください。');
-  const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(year, month-1, day, 12);
-  if (!Number.isFinite(date.getTime()) || localDateKey(date) !== value) throw new RangeError('実在する日付を選んでください。');
-  return date;
+function chartTime(){
+ return {time:byId('astroTime')?.value??'12:00',timeZone:byId('astroTimeZone')?.value??'Asia/Tokyo'};
 }
+function fromInput(value){const {time,timeZone}=chartTime();return financialInstant(value,time,timeZone);}
 function fillAspects(aspects) {
   const list = byId('astroAspects');
   list.replaceChildren();
@@ -29,7 +27,7 @@ function fillAspects(aspects) {
     box.append(
       el('strong',item.label + ' · ' + item.aspect),
       el('span',item.meaning + '。'),
-      el('small','象徴：'+item.topic+' ／ 角度のずれ '+item.orb.toFixed(2)+'°')
+      el('small','象徴：'+item.topic+' ／ 角度のずれ '+item.orb.toFixed(3)+'°')
     );
     list.append(box);
   });
@@ -43,7 +41,7 @@ function renderMarketDirection() {
   byId('marketDirection').dataset.direction=result.direction;
   byId('marketHeadline').textContent=result.headline;
   byId('marketSummary').textContent=result.summary;
-  byId('marketPeriod').textContent=result.marketLabel+' ／ '+result.periodStart+' ～ '+result.periodEnd+'（暦日'+result.observedDays+'日）';
+  byId('marketPeriod').textContent=result.marketLabel+' ／ '+result.periodStart+' ～ '+result.periodEnd+'（暦日'+result.observedDays+'日） ／ 起点時刻：'+latestSkyDays[0].calculatedAt;
   byId('marketEvidence').textContent=result.reason;
   byId('marketCounter').textContent=result.counterEvidence;
   const list=byId('marketDaily');
@@ -100,10 +98,10 @@ function renderDate() {
   const status=byId('astroStatus');
   try {
     const day=fromInput(byId('astroDate').value);
-    if (day.getFullYear()<1900 || day.getFullYear()>2099) throw new RangeError('1900〜2099年の日付を指定してください。');
     const astronomy=window.Astronomy;
-    const result=readFinancialSky(day,astronomy);
-    const days=readFinancialWindow(day,astronomy,14);
+    const settings=chartTime();
+    const result=readFinancialSky(day,astronomy,settings);
+    const days=readFinancialWindow(day,astronomy,14,settings);
     latestSkyDays=days;
     renderMarketDirection();
     byId('marketForecast').hidden=false;
@@ -122,7 +120,7 @@ function renderDate() {
     fillWindow(days);
     const stationary=result.motions.filter(item=>item.motion==='stationary');
     if(stationary.length)byId('astroRetrogrades').textContent+=' ／ 留付近：'+stationary.map(x=>x.label).join('・')+'（数値上の低速判定）';
-    status.textContent=result.date+'の天文計算結果。計算時刻：'+new Date(result.calculatedAt).toLocaleString('ja-JP',{timeZoneName:'short'})+'。地心・トロピカル方式。吉凶の配点はこよみ独自です。';
+    status.textContent=result.date+'の天文計算結果。計算時刻：'+settings.time+' '+FINANCIAL_TIME_ZONES[settings.timeZone].label+'（'+result.calculatedAt+'）'+'。地心・トロピカル方式。吉凶の配点はこよみ独自です。';
     byId('astroResult').hidden=false;
   } catch (error) {
     latestSkyDays=[];
@@ -136,9 +134,7 @@ function renderDate() {
 }
 function updateDate(offset) {
   try{
-    const date=fromInput(byId('astroDate').value);
-    date.setDate(date.getDate()+offset);
-    const key=localDateKey(date);
+    const key=shiftFinancialDay(byId('astroDate').value,offset);
     if (key<'1900-01-01'||key>'2099-12-31')return;
     byId('astroDate').value=key;
     renderDate();
@@ -152,14 +148,16 @@ function setup() {
     byId('worldPanel').hidden=chosen!=='world';
     byId('personalPanel').hidden=chosen!=='personal';
   }));
-  byId('astroDate').value=localDateKey(new Date());
+  byId('astroDate').value=financialDateKey(new Date(),chartTime().timeZone);
   byId('astroDate').addEventListener('change',renderDate);
+  byId('astroTime')?.addEventListener('change',renderDate);
+  byId('astroTimeZone')?.addEventListener('change',renderDate);
   byId('marketInstrument').addEventListener('change',renderMarketDirection);
   byId('marketHorizon').addEventListener('change',renderMarketDirection);
   byId('astroPrev').addEventListener('click',()=>updateDate(-1));
   byId('astroNext').addEventListener('click',()=>updateDate(1));
   byId('astroToday').addEventListener('click',()=>{
-    byId('astroDate').value=localDateKey(new Date());renderDate();
+    byId('astroDate').value=financialDateKey(new Date(),chartTime().timeZone);renderDate();
   });
   renderDate();
   if ('serviceWorker' in navigator) {

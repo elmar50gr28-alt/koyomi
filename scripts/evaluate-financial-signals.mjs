@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {parseMarketCSV} from '../src/financial/market-history.js';
-import {readFinancialSky} from '../src/financial/astrology-core.js';
-import {marketDaySignal} from '../src/financial/market-direction.js';
-import {evaluateWalkForward} from '../src/financial/walk-forward-audit.js';
+import {readFinancialSky,FINANCIAL_ASTROLOGY_META} from '../src/financial/astrology-core.js';
+import {marketDaySignal,MARKET_DIRECTION_RULES} from '../src/financial/market-direction.js';
+import {evaluateWalkForward,summarizeSignals} from '../src/financial/walk-forward-audit.js';
 const arg=name=>process.argv.find(a=>a.startsWith('--'+name+'='))?.split('=').slice(1).join('=');
 const market=arg('market')||'nikkei';
 const sources={nikkei:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NIKKEI225',nasdaq:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQ100'};
@@ -22,11 +22,20 @@ const context={module:{exports:{}},exports:{},Date,Math};
 vm.runInNewContext(fs.readFileSync(new URL('../vendor/astronomy-engine/2.1.19/astronomy.browser.min.js',import.meta.url),'utf8'),context);
 const sky=new Map();
 const symbolicAt=date=>{
- if(!sky.has(date))sky.set(date,marketDaySignal(readFinancialSky(new Date(date+'T12:00:00Z'),context.module.exports)).direction);
- return sky.get(date);
+ if(!sky.has(date)){
+  const reading=readFinancialSky(new Date(date+'T12:00:00Z'),context.module.exports);
+  const rounded={...reading,aspects:reading.aspects.map(a=>({...a,orb:Number(a.orb.toFixed(2))}))};
+  sky.set(date,{current:marketDaySignal(reading).direction,rounded:marketDaySignal(rounded).direction});
+ }
+ return sky.get(date).current;
 };
 const reports=[5,20].map(horizon=>evaluateWalkForward({prices,horizon,symbolicAt}));
-const result={evaluatedAt:new Date().toISOString(),market,source:arg('csv')?'local CSV':sources[market],
+for(const report of reports){
+ const previous=report.cases.map(c=>({...c,roundedSymbolic:sky.get(c.date).rounded}));
+ report.roundedOrbComparison={changedSignals:previous.filter(c=>c.symbolic!==c.roundedSymbolic).length,
+  previous:summarizeSignals(previous,'roundedSymbolic',report.costBps),current:report.metrics.symbolic};
+}
+const result={evaluatedAt:new Date().toISOString(),market,astronomyMethod:FINANCIAL_ASTROLOGY_META.schemaId,symbolicRule:MARKET_DIRECTION_RULES.id,signalTimeUTC:'12:00',source:arg('csv')?'local CSV':sources[market],
  sha256:createHash('sha256').update(content).digest('hex'),sourceFrom:prices[0].date,sourceTo:prices.at(-1).date,rows:prices.length,
  caveats:['Retrospective development evaluation, not an untouched prospective holdout.',
  'Symbolic model is the fixed decision-day sky score, shared across instruments; not company-specific astrology.',

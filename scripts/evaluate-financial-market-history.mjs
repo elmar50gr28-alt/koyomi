@@ -1,3 +1,4 @@
+import {MARKET_DIRECTION_RULES} from '../src/financial/market-direction.js';
 // Run via Node 22+: npm run evaluate:market-history
 // Downloads public historical closes for research, without republishing. Astronomy rules remain fixed.
 import fs from 'node:fs';
@@ -47,7 +48,7 @@ const reports=[1,7,14].map(horizon=>
 const summary={
   evaluatedAt:new Date().toISOString(),
   market:selectedMarket,source,sourceStart:prices[0].date,sourceEnd:prices.at(-1).date,
-  sourceRows:prices.length,methodId:'koyomi-market-symbolic-direction-v1',
+  sourceRows:prices.length,methodId:MARKET_DIRECTION_RULES.id,
   horizons:reports.map(({horizon,evaluated,correct,modelAccuracy,baselineAccuracy,differencePoints,
    neutralOrFlat,upPredictions,downPredictions,testStatus})=>({
     horizon,evaluated,correct,modelAccuracy,baselineAccuracy,differencePoints,neutralOrFlat,

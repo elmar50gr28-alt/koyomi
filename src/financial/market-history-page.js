@@ -1,3 +1,4 @@
+import {financialInstant} from './financial-time.js';
 import {readFinancialWindow} from './astrology-core.js';
 import {priceRiskAt,studyHistoricalCrashes} from './market-crash-research.js';
 import {forecastLeadMonths} from './market-lead-forecast.js';
@@ -307,8 +308,7 @@ async function loadFile(){
 function evaluateLeadOffThread(prices,market,asOfDate){
   const fallback=()=>{
     const readSky=key=>{
-      const [y,m,d]=key.split('-').map(Number);
-      return readFinancialWindow(new Date(y,m-1,d,12),window.Astronomy,1)[0];
+      return readFinancialWindow(financialInstant(key),window.Astronomy,1)[0];
     };
     return forecastLeadMonths({prices,market,asOfDate,readSky});
   };

@@ -1,0 +1,700 @@
+[
+  {
+    "evaluatedAt": "2026-12-05T11:45:25.935Z",
+    "market": "nikkei",
+    "astronomyMethod": "koyomi-financial-astrology-v3-exact-orb-fixed-time",
+    "symbolicRule": "koyomi-market-symbolic-direction-v2-exact-orb",
+    "signalTimeUTC": "12:00",
+    "source": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NIKKEI225",
+    "sha256": "f49fb4aa64305d3a823b2acdfc0a61265177355ea638e8088e63f31ec844a37f",
+    "sourceFrom": "1949-05-16",
+    "sourceTo": "2026-12-04",
+    "rows": 19253,
+    "caveats": [
+      "Retrospective development evaluation, not an untouched prospective holdout.",
+      "Symbolic model is the fixed decision-day sky score, shared across instruments; not company-specific astrology.",
+      "Raw candidates plus old/new policy replay on earlier completed audit windows; UI rolling alignment differs.",
+      "Revised daily index closes, not point-in-time constituent data. Index trades are hypothetical.",
+      "Next-close entry, full liquidation, 10bp per side; no dividend, borrow, funding or tax.",
+      "Wilson intervals are descriptive; serial dependence and multiple comparisons prevent significance claims.",
+      "No calibrated probabilities or scientifically established astrology skill."
+    ],
+    "reports": [
+      {
+        "protocol": {
+          "id": "financial-walk-forward-v1",
+          "horizons": [
+            5,
+            20
+          ],
+          "roundTripCostBps": 20,
+          "entry": "next-close",
+          "minTrain": 120,
+          "maxTrain": 1200,
+          "stressYears": [
+            1987,
+            2000,
+            2001,
+            2002,
+            2008,
+            2011,
+            2020,
+            2022,
+            2024
+          ]
+        },
+        "horizon": 5,
+        "costBps": 20,
+        "from": "1950-02-08",
+        "to": "2026-11-27",
+        "metrics": {
+          "predicted": {
+            "n": 3177,
+            "classified": 3177,
+            "coverage": 0.9090336795719232,
+            "threeClassAccuracy": 0.40761724897702234,
+            "directionalN": 2888,
+            "directionalAccuracy": 0.5128116343490304,
+            "directionalWilsonLower95": 0.49457679533347226,
+            "trades": 2888,
+            "meanNetReturnPct": -0.12925585376529658,
+            "compoundedNetPct": -99.48456304528531,
+            "maxDrawdownPct": -99.75618751352464
+          },
+          "symbolic": {
+            "n": 3177,
+            "classified": 2214,
+            "coverage": 0.6968838526912181,
+            "threeClassAccuracy": 0.3780487804878049,
+            "directionalN": 2214,
+            "directionalAccuracy": 0.46160794941282746,
+            "directionalWilsonLower95": 0.44092631779156255,
+            "trades": 2214,
+            "meanNetReturnPct": -0.18108420782884593,
+            "compoundedNetPct": -99.86437960105778,
+            "maxDrawdownPct": -99.89035969223988
+          },
+          "legacyGated": {
+            "n": 3177,
+            "classified": 909,
+            "coverage": 0.2584198929807995,
+            "threeClassAccuracy": 0.40154015401540155,
+            "directionalN": 821,
+            "directionalAccuracy": 0.4884287454323995,
+            "directionalWilsonLower95": 0.4543692369126157,
+            "trades": 821,
+            "meanNetReturnPct": -0.0515692358742814,
+            "compoundedNetPct": -86.26663500900409,
+            "maxDrawdownPct": -90.88244843537359
+          },
+          "auditedGated": {
+            "n": 3177,
+            "classified": 15,
+            "coverage": 0.004721435316336166,
+            "threeClassAccuracy": 0.5333333333333333,
+            "directionalN": 15,
+            "directionalAccuracy": 0.5333333333333333,
+            "directionalWilsonLower95": 0.3011663015105079,
+            "trades": 15,
+            "meanNetReturnPct": -0.0009383589542202875,
+            "compoundedNetPct": -3.577346065335807,
+            "maxDrawdownPct": -7.8451356063283235
+          },
+          "majority": {
+            "n": 3177,
+            "classified": 3177,
+            "coverage": 1,
+            "threeClassAccuracy": 0.44979540446962546,
+            "directionalN": 3177,
+            "directionalAccuracy": 0.5417060119609695,
+            "directionalWilsonLower95": 0.5243399127302072,
+            "trades": 3177,
+            "meanNetReturnPct": -0.055759008999546916,
+            "compoundedNetPct": -95.08084577995973,
+            "maxDrawdownPct": -98.53852667392971
+          },
+          "alwaysUp": {
+            "n": 3177,
+            "classified": 3177,
+            "coverage": 1,
+            "threeClassAccuracy": 0.4680516210261253,
+            "directionalN": 3177,
+            "directionalAccuracy": 0.5637393767705382,
+            "directionalWilsonLower95": 0.5464277821950435,
+            "trades": 3177,
+            "meanNetReturnPct": 0.0037444077339467588,
+            "compoundedNetPct": -67.20020345137405,
+            "maxDrawdownPct": -97.75327654632734
+          },
+          "momentum": {
+            "n": 3177,
+            "classified": 3177,
+            "coverage": 1,
+            "threeClassAccuracy": 0.4444444444444444,
+            "directionalN": 3177,
+            "directionalAccuracy": 0.5347812401636765,
+            "directionalWilsonLower95": 0.5174050651723552,
+            "trades": 3177,
+            "meanNetReturnPct": -0.12550767716111913,
+            "compoundedNetPct": -99.46047616554817,
+            "maxDrawdownPct": -99.85576702159977
+          },
+          "cash": {
+            "n": 3177,
+            "classified": 3177,
+            "coverage": 0,
+            "threeClassAccuracy": 0.18256216556499844,
+            "directionalN": 0,
+            "directionalAccuracy": null,
+            "directionalWilsonLower95": 0,
+            "trades": 0,
+            "meanNetReturnPct": 0,
+            "compoundedNetPct": 0,
+            "maxDrawdownPct": 0
+          }
+        },
+        "roundedOrbComparison": {
+          "changedSignals": 2,
+          "previous": {
+            "n": 3177,
+            "classified": 2214,
+            "coverage": 0.6968838526912181,
+            "threeClassAccuracy": 0.37759710930442636,
+            "directionalN": 2214,
+            "directionalAccuracy": 0.46160794941282746,
+            "directionalWilsonLower95": 0.44092631779156255,
+            "trades": 2214,
+            "meanNetReturnPct": -0.1813813515411876,
+            "compoundedNetPct": -99.86565161295499,
+            "maxDrawdownPct": -99.89138803146446
+          },
+          "current": {
+            "n": 3177,
+            "classified": 2214,
+            "coverage": 0.6968838526912181,
+            "threeClassAccuracy": 0.3780487804878049,
+            "directionalN": 2214,
+            "directionalAccuracy": 0.46160794941282746,
+            "directionalWilsonLower95": 0.44092631779156255,
+            "trades": 2214,
+            "meanNetReturnPct": -0.18108420782884593,
+            "compoundedNetPct": -99.86437960105778,
+            "maxDrawdownPct": -99.89035969223988
+          }
+        }
+      },
+      {
+        "protocol": {
+          "id": "financial-walk-forward-v1",
+          "horizons": [
+            5,
+            20
+          ],
+          "roundTripCostBps": 20,
+          "entry": "next-close",
+          "minTrain": 120,
+          "maxTrain": 1200,
+          "stressYears": [
+            1987,
+            2000,
+            2001,
+            2002,
+            2008,
+            2011,
+            2020,
+            2022,
+            2024
+          ]
+        },
+        "horizon": 20,
+        "costBps": 20,
+        "from": "1950-03-01",
+        "to": "2026-11-27",
+        "metrics": {
+          "predicted": {
+            "n": 907,
+            "classified": 907,
+            "coverage": 0.9040793825799338,
+            "threeClassAccuracy": 0.46416758544652703,
+            "directionalN": 820,
+            "directionalAccuracy": 0.5597560975609757,
+            "directionalWilsonLower95": 0.5255778215943223,
+            "trades": 820,
+            "meanNetReturnPct": 0.16844854721181285,
+            "compoundedNetPct": 9.994367260979086,
+            "maxDrawdownPct": -90.0302898073519
+          },
+          "symbolic": {
+            "n": 907,
+            "classified": 637,
+            "coverage": 0.7023153252480706,
+            "threeClassAccuracy": 0.36891679748822603,
+            "directionalN": 637,
+            "directionalAccuracy": 0.45682888540031397,
+            "directionalWilsonLower95": 0.4185189254342399,
+            "trades": 637,
+            "meanNetReturnPct": -0.495081601158273,
+            "compoundedNetPct": -99.59714968971014,
+            "maxDrawdownPct": -99.65542300411872
+          },
+          "legacyGated": {
+            "n": 907,
+            "classified": 297,
+            "coverage": 0.3031973539140022,
+            "threeClassAccuracy": 0.45454545454545453,
+            "directionalN": 275,
+            "directionalAccuracy": 0.5709090909090909,
+            "directionalWilsonLower95": 0.5118294089370453,
+            "trades": 275,
+            "meanNetReturnPct": 0.12010000484358953,
+            "compoundedNetPct": 88.2283053574668,
+            "maxDrawdownPct": -53.66426787404686
+          },
+          "auditedGated": {
+            "n": 907,
+            "classified": 1,
+            "coverage": 0.0011025358324145535,
+            "threeClassAccuracy": 1,
+            "directionalN": 1,
+            "directionalAccuracy": 1,
+            "directionalWilsonLower95": 0.20654329147389294,
+            "trades": 1,
+            "meanNetReturnPct": 0.006966250093470659,
+            "compoundedNetPct": 6.318388834777888,
+            "maxDrawdownPct": 0
+          },
+          "majority": {
+            "n": 907,
+            "classified": 907,
+            "coverage": 1,
+            "threeClassAccuracy": 0.48180815876515987,
+            "directionalN": 907,
+            "directionalAccuracy": 0.5446527012127894,
+            "directionalWilsonLower95": 0.5121218997021928,
+            "trades": 907,
+            "meanNetReturnPct": 0.3134309589189366,
+            "compoundedNetPct": 287.0293569890694,
+            "maxDrawdownPct": -96.76210052814587
+          },
+          "alwaysUp": {
+            "n": 907,
+            "classified": 907,
+            "coverage": 1,
+            "threeClassAccuracy": 0.49834619625137816,
+            "directionalN": 907,
+            "directionalAccuracy": 0.5633958103638368,
+            "directionalWilsonLower95": 0.5309177150409148,
+            "trades": 907,
+            "meanNetReturnPct": 0.6649787126672161,
+            "compoundedNetPct": 9507.22368792807,
+            "maxDrawdownPct": -83.49535622389507
+          },
+          "momentum": {
+            "n": 907,
+            "classified": 907,
+            "coverage": 1,
+            "threeClassAccuracy": 0.4531422271223815,
+            "directionalN": 907,
+            "directionalAccuracy": 0.5203969128996693,
+            "directionalWilsonLower95": 0.48786613029028686,
+            "trades": 907,
+            "meanNetReturnPct": 0.251034775269097,
+            "compoundedNetPct": 126.19565146575424,
+            "maxDrawdownPct": -67.74552198194695
+          },
+          "cash": {
+            "n": 907,
+            "classified": 907,
+            "coverage": 0,
+            "threeClassAccuracy": 0.1543550165380375,
+            "directionalN": 0,
+            "directionalAccuracy": null,
+            "directionalWilsonLower95": 0,
+            "trades": 0,
+            "meanNetReturnPct": 0,
+            "compoundedNetPct": 0,
+            "maxDrawdownPct": 0
+          }
+        },
+        "roundedOrbComparison": {
+          "changedSignals": 0,
+          "previous": {
+            "n": 907,
+            "classified": 637,
+            "coverage": 0.7023153252480706,
+            "threeClassAccuracy": 0.36891679748822603,
+            "directionalN": 637,
+            "directionalAccuracy": 0.45682888540031397,
+            "directionalWilsonLower95": 0.4185189254342399,
+            "trades": 637,
+            "meanNetReturnPct": -0.495081601158273,
+            "compoundedNetPct": -99.59714968971014,
+            "maxDrawdownPct": -99.65542300411872
+          },
+          "current": {
+            "n": 907,
+            "classified": 637,
+            "coverage": 0.7023153252480706,
+            "threeClassAccuracy": 0.36891679748822603,
+            "directionalN": 637,
+            "directionalAccuracy": 0.45682888540031397,
+            "directionalWilsonLower95": 0.4185189254342399,
+            "trades": 637,
+            "meanNetReturnPct": -0.495081601158273,
+            "compoundedNetPct": -99.59714968971014,
+            "maxDrawdownPct": -99.65542300411872
+          }
+        }
+      }
+    ]
+  },
+  {
+    "evaluatedAt": "2026-12-05T11:44:41.031Z",
+    "market": "nasdaq",
+    "astronomyMethod": "koyomi-financial-astrology-v3-exact-orb-fixed-time",
+    "symbolicRule": "koyomi-market-symbolic-direction-v2-exact-orb",
+    "signalTimeUTC": "12:00",
+    "source": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQ100",
+    "sha256": "a9ba48ae2655ab5b6d8a7cd57c075a32eb328dc8b17b7d7c5ca595b1b8b134fe",
+    "sourceFrom": "1986-01-02",
+    "sourceTo": "2026-12-04",
+    "rows": 10313,
+    "caveats": [
+      "Retrospective development evaluation, not an untouched prospective holdout.",
+      "Symbolic model is the fixed decision-day sky score, shared across instruments; not company-specific astrology.",
+      "Raw candidates plus old/new policy replay on earlier completed audit windows; UI rolling alignment differs.",
+      "Revised daily index closes, not point-in-time constituent data. Index trades are hypothetical.",
+      "Next-close entry, full liquidation, 10bp per side; no dividend, borrow, funding or tax.",
+      "Wilson intervals are descriptive; serial dependence and multiple comparisons prevent significance claims.",
+      "No calibrated probabilities or scientifically established astrology skill."
+    ],
+    "reports": [
+      {
+        "protocol": {
+          "id": "financial-walk-forward-v1",
+          "horizons": [
+            5,
+            20
+          ],
+          "roundTripCostBps": 20,
+          "entry": "next-close",
+          "minTrain": 120,
+          "maxTrain": 1200,
+          "stressYears": [
+            1987,
+            2000,
+            2001,
+            2002,
+            2008,
+            2011,
+            2020,
+            2022,
+            2024
+          ]
+        },
+        "horizon": 5,
+        "costBps": 20,
+        "from": "1986-09-25",
+        "to": "2026-11-27",
+        "metrics": {
+          "predicted": {
+            "n": 1687,
+            "classified": 1687,
+            "coverage": 0.9312388855957321,
+            "threeClassAccuracy": 0.4315352697095436,
+            "directionalN": 1571,
+            "directionalAccuracy": 0.5385105028644176,
+            "directionalWilsonLower95": 0.5137948190703393,
+            "trades": 1571,
+            "meanNetReturnPct": -0.030641567819709507,
+            "compoundedNetPct": -76.67471681385443,
+            "maxDrawdownPct": -95.93762846849208
+          },
+          "symbolic": {
+            "n": 1687,
+            "classified": 1176,
+            "coverage": 0.6970954356846473,
+            "threeClassAccuracy": 0.3554421768707483,
+            "directionalN": 1176,
+            "directionalAccuracy": 0.43452380952380953,
+            "directionalWilsonLower95": 0.4064510691524965,
+            "trades": 1176,
+            "meanNetReturnPct": -0.3138891335001984,
+            "compoundedNetPct": -99.75459512510074,
+            "maxDrawdownPct": -99.79516791154298
+          },
+          "legacyGated": {
+            "n": 1687,
+            "classified": 338,
+            "coverage": 0.1896858328393598,
+            "threeClassAccuracy": 0.4378698224852071,
+            "directionalN": 320,
+            "directionalAccuracy": 0.5375,
+            "directionalWilsonLower95": 0.48274895135384255,
+            "trades": 320,
+            "meanNetReturnPct": -0.006394867667902573,
+            "compoundedNetPct": -32.02102731154691,
+            "maxDrawdownPct": -62.06485495055205
+          },
+          "auditedGated": {
+            "n": 1687,
+            "classified": 0,
+            "coverage": 0,
+            "threeClassAccuracy": null,
+            "directionalN": 0,
+            "directionalAccuracy": null,
+            "directionalWilsonLower95": 0,
+            "trades": 0,
+            "meanNetReturnPct": 0,
+            "compoundedNetPct": 0,
+            "maxDrawdownPct": 0
+          },
+          "majority": {
+            "n": 1687,
+            "classified": 1687,
+            "coverage": 1,
+            "threeClassAccuracy": 0.4902193242442205,
+            "directionalN": 1687,
+            "directionalAccuracy": 0.5743924125666864,
+            "directionalWilsonLower95": 0.5506552799891423,
+            "trades": 1687,
+            "meanNetReturnPct": 0.07460624105651785,
+            "compoundedNetPct": 30.212566013545626,
+            "maxDrawdownPct": -92.46093695911239
+          },
+          "alwaysUp": {
+            "n": 1687,
+            "classified": 1687,
+            "coverage": 1,
+            "threeClassAccuracy": 0.49318316538233553,
+            "directionalN": 1687,
+            "directionalAccuracy": 0.5791345583876705,
+            "directionalWilsonLower95": 0.5554216904238884,
+            "trades": 1687,
+            "meanNetReturnPct": 0.10722546162536926,
+            "compoundedNetPct": 126.0524262167269,
+            "maxDrawdownPct": -87.38236178304936
+          },
+          "momentum": {
+            "n": 1687,
+            "classified": 1687,
+            "coverage": 1,
+            "threeClassAccuracy": 0.45346769413159455,
+            "directionalN": 1687,
+            "directionalAccuracy": 0.5245998814463545,
+            "directionalWilsonLower95": 0.5007400122349571,
+            "trades": 1687,
+            "meanNetReturnPct": -0.08766643170809131,
+            "compoundedNetPct": -91.44320756895127,
+            "maxDrawdownPct": -92.82485372405706
+          },
+          "cash": {
+            "n": 1687,
+            "classified": 1687,
+            "coverage": 0,
+            "threeClassAccuracy": 0.15708358032009484,
+            "directionalN": 0,
+            "directionalAccuracy": null,
+            "directionalWilsonLower95": 0,
+            "trades": 0,
+            "meanNetReturnPct": 0,
+            "compoundedNetPct": 0,
+            "maxDrawdownPct": 0
+          }
+        },
+        "roundedOrbComparison": {
+          "changedSignals": 0,
+          "previous": {
+            "n": 1687,
+            "classified": 1176,
+            "coverage": 0.6970954356846473,
+            "threeClassAccuracy": 0.3554421768707483,
+            "directionalN": 1176,
+            "directionalAccuracy": 0.43452380952380953,
+            "directionalWilsonLower95": 0.4064510691524965,
+            "trades": 1176,
+            "meanNetReturnPct": -0.3138891335001984,
+            "compoundedNetPct": -99.75459512510074,
+            "maxDrawdownPct": -99.79516791154298
+          },
+          "current": {
+            "n": 1687,
+            "classified": 1176,
+            "coverage": 0.6970954356846473,
+            "threeClassAccuracy": 0.3554421768707483,
+            "directionalN": 1176,
+            "directionalAccuracy": 0.43452380952380953,
+            "directionalWilsonLower95": 0.4064510691524965,
+            "trades": 1176,
+            "meanNetReturnPct": -0.3138891335001984,
+            "compoundedNetPct": -99.75459512510074,
+            "maxDrawdownPct": -99.79516791154298
+          }
+        }
+      },
+      {
+        "protocol": {
+          "id": "financial-walk-forward-v1",
+          "horizons": [
+            5,
+            20
+          ],
+          "roundTripCostBps": 20,
+          "entry": "next-close",
+          "minTrain": 120,
+          "maxTrain": 1200,
+          "stressYears": [
+            1987,
+            2000,
+            2001,
+            2002,
+            2008,
+            2011,
+            2020,
+            2022,
+            2024
+          ]
+        },
+        "horizon": 20,
+        "costBps": 20,
+        "from": "1986-10-16",
+        "to": "2026-11-18",
+        "metrics": {
+          "predicted": {
+            "n": 481,
+            "classified": 481,
+            "coverage": 0.9397089397089398,
+            "threeClassAccuracy": 0.45114345114345117,
+            "directionalN": 452,
+            "directionalAccuracy": 0.5486725663716814,
+            "directionalWilsonLower95": 0.5025778564635017,
+            "trades": 452,
+            "meanNetReturnPct": 0.03673869448950557,
+            "compoundedNetPct": -58.43483479459244,
+            "maxDrawdownPct": -93.00806930307401
+          },
+          "symbolic": {
+            "n": 481,
+            "classified": 328,
+            "coverage": 0.681912681912682,
+            "threeClassAccuracy": 0.32621951219512196,
+            "directionalN": 328,
+            "directionalAccuracy": 0.4054878048780488,
+            "directionalWilsonLower95": 0.35374312071357605,
+            "trades": 328,
+            "meanNetReturnPct": -0.8357273141654787,
+            "compoundedNetPct": -99.23207595913614,
+            "maxDrawdownPct": -99.32076512281512
+          },
+          "legacyGated": {
+            "n": 481,
+            "classified": 73,
+            "coverage": 0.14553014553014554,
+            "threeClassAccuracy": 0.4520547945205479,
+            "directionalN": 70,
+            "directionalAccuracy": 0.5,
+            "directionalWilsonLower95": 0.3859551898733622,
+            "trades": 70,
+            "meanNetReturnPct": -0.07404897019626287,
+            "compoundedNetPct": -40.84456047706061,
+            "maxDrawdownPct": -50.34103173584632
+          },
+          "auditedGated": {
+            "n": 481,
+            "classified": 0,
+            "coverage": 0,
+            "threeClassAccuracy": null,
+            "directionalN": 0,
+            "directionalAccuracy": null,
+            "directionalWilsonLower95": 0,
+            "trades": 0,
+            "meanNetReturnPct": 0,
+            "compoundedNetPct": 0,
+            "maxDrawdownPct": 0
+          },
+          "majority": {
+            "n": 481,
+            "classified": 481,
+            "coverage": 1,
+            "threeClassAccuracy": 0.5343035343035343,
+            "directionalN": 481,
+            "directionalAccuracy": 0.6257796257796258,
+            "directionalWilsonLower95": 0.5816959718142869,
+            "trades": 481,
+            "meanNetReturnPct": 0.9598353394623101,
+            "compoundedNetPct": 3330.839726188401,
+            "maxDrawdownPct": -85.02556464799528
+          },
+          "alwaysUp": {
+            "n": 481,
+            "classified": 481,
+            "coverage": 1,
+            "threeClassAccuracy": 0.5405405405405406,
+            "directionalN": 481,
+            "directionalAccuracy": 0.6361746361746362,
+            "directionalWilsonLower95": 0.5922577266495928,
+            "trades": 481,
+            "meanNetReturnPct": 1.0679362980650153,
+            "compoundedNetPct": 5682.8564643706,
+            "maxDrawdownPct": -82.35471952270647
+          },
+          "momentum": {
+            "n": 481,
+            "classified": 481,
+            "coverage": 1,
+            "threeClassAccuracy": 0.46153846153846156,
+            "directionalN": 481,
+            "directionalAccuracy": 0.5509355509355509,
+            "directionalWilsonLower95": 0.5062548937372391,
+            "trades": 481,
+            "meanNetReturnPct": -0.04727686029288872,
+            "compoundedNetPct": -74.70133186849782,
+            "maxDrawdownPct": -92.0235574230713
+          },
+          "cash": {
+            "n": 481,
+            "classified": 481,
+            "coverage": 0,
+            "threeClassAccuracy": 0.15384615384615385,
+            "directionalN": 0,
+            "directionalAccuracy": null,
+            "directionalWilsonLower95": 0,
+            "trades": 0,
+            "meanNetReturnPct": 0,
+            "compoundedNetPct": 0,
+            "maxDrawdownPct": 0
+          }
+        },
+        "roundedOrbComparison": {
+          "changedSignals": 0,
+          "previous": {
+            "n": 481,
+            "classified": 328,
+            "coverage": 0.681912681912682,
+            "threeClassAccuracy": 0.32621951219512196,
+            "directionalN": 328,
+            "directionalAccuracy": 0.4054878048780488,
+            "directionalWilsonLower95": 0.35374312071357605,
+            "trades": 328,
+            "meanNetReturnPct": -0.8357273141654787,
+            "compoundedNetPct": -99.23207595913614,
+            "maxDrawdownPct": -99.32076512281512
+          },
+          "current": {
+            "n": 481,
+            "classified": 328,
+            "coverage": 0.681912681912682,
+            "threeClassAccuracy": 0.32621951219512196,
+            "directionalN": 328,
+            "directionalAccuracy": 0.4054878048780488,
+            "directionalWilsonLower95": 0.35374312071357605,
+            "trades": 328,
+            "meanNetReturnPct": -0.8357273141654787,
+            "compoundedNetPct": -99.23207595913614,
+            "maxDrawdownPct": -99.32076512281512
+          }
+        }
+      }
+    ]
+  }
+]
