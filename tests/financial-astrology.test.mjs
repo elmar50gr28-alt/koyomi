@@ -103,9 +103,10 @@ class Element {
   setAttribute(name,value){this.attributes[name]=value;}
   click(){this.listeners.click();}
 }
-const ids=Object.fromEntries(['astroStatus','astroDate','astroPrev','astroNext','astroToday','astroHeadline',
+const ids=Object.fromEntries(['astroStatus','astroDate','astroTime','astroTimeZone','astroPrev','astroNext','astroToday','astroHeadline',
   'astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
   'astroWindow','astroResult','worldPanel','personalPanel','marketForecast','marketDirection','marketInstrument','marketHorizon','marketHeadline','marketSummary','marketEvidence','marketCounter','marketPeriod','marketDaily'].map(key=>[key,new Element()]));
+ids.astroTime.value='12:00';ids.astroTimeZone.value='Asia/Tokyo';
 const tabs=['world','personal'].map(panel=>Object.assign(new Element(),{dataset:{panel}}));
 globalThis.document={getElementById:id=>ids[id],querySelectorAll:()=>tabs,
   createElement:()=>new Element(),createElementNS:()=>new Element()};
@@ -140,6 +141,15 @@ try {
   assert.equal(ids.astroDate.value,'2026-11-24');
   ids.astroPrev.click();
   assert.equal(ids.astroDate.value,'2026-11-23');
+  ids.astroTime.value='00:30';ids.astroTime.listeners.change();
+  assert.match(ids.astroStatus.textContent,/2026-11-22T15:30:00.000Z/);
+  assert.match(ids.astroStatus.textContent,/日本時間/);
+  ids.astroTimeZone.value='UTC';ids.astroTimeZone.listeners.change();
+  assert.match(ids.astroStatus.textContent,/2026-11-23T00:30:00.000Z/);
+  ids.astroTime.value='';ids.astroTime.listeners.change();
+  assert.equal(ids.astroResult.hidden,true,'blank time cannot silently become noon');
+  ids.astroTime.value='12:00';ids.astroTime.listeners.change();
+  assert.equal(ids.astroResult.hidden,false,'corrected time recovers the reading');
   ids.astroDate.value='2026-02-30';
   ids.astroDate.listeners.change();
   assert.equal(ids.astroResult.hidden,true,'invalid date hides stale interpretation');

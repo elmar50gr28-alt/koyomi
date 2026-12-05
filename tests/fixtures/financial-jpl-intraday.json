@@ -1,0 +1,140 @@
+{
+  "source": "NASA/JPL Horizons",
+  "retrievedAt": "2026-12-05T11:41:14.904Z",
+  "frame": "Geocentric apparent ecliptic-of-date IAU76/80, quantity 31, UT; no topocentric parallax",
+  "toleranceDegrees": 0.02,
+  "observations": [
+    {
+      "body": "Sun",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272461041.5+2461041.625+2461042+2461042.4993055556+2461379.625+2461380%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'10'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2461041.5 2461041.625 2461042 2461042.4993055556 2461379.625 2461380'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "467ca1705b38c5cb179d36da3b8a008f33ac1c240a0c9429a92964c6b68aea77",
+      "positions": [
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 280.5685772
+        },
+        {
+          "instant": "2026-01-01T03:00:00Z",
+          "longitude": 280.6959357
+        },
+        {
+          "instant": "2026-01-01T12:00:00Z",
+          "longitude": 281.0780104
+        },
+        {
+          "instant": "2026-01-01T23:59:00Z",
+          "longitude": 281.5867342
+        },
+        {
+          "instant": "2026-12-05T03:00:00Z",
+          "longitude": 252.9748109
+        },
+        {
+          "instant": "2026-12-05T12:00:00Z",
+          "longitude": 253.3554136
+        }
+      ]
+    },
+    {
+      "body": "Moon",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272461041.5+2461041.625+2461042+2461042.4993055556+2461379.625+2461380%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'301'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2461041.5 2461041.625 2461042 2461042.4993055556 2461379.625 2461380'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "5d1963212a4f1a506426fd54a29a5754894e75cb1a77261e056c3aa09929d6f0",
+      "positions": [
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 66.7156363
+        },
+        {
+          "instant": "2026-01-01T03:00:00Z",
+          "longitude": 68.5902397
+        },
+        {
+          "instant": "2026-01-01T12:00:00Z",
+          "longitude": 74.2252887
+        },
+        {
+          "instant": "2026-01-01T23:59:00Z",
+          "longitude": 81.7429715
+        },
+        {
+          "instant": "2026-12-05T03:00:00Z",
+          "longitude": 209.1749655
+        },
+        {
+          "instant": "2026-12-05T12:00:00Z",
+          "longitude": 213.8524807
+        }
+      ]
+    },
+    {
+      "body": "Mercury",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&CENTER=%27500%40399%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&TLIST=%272461041.5+2461041.625+2461042+2461042.4993055556+2461379.625+2461380%27&QUANTITIES=%2731%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&TIME_TYPE=%27UT%27",
+      "parameters": {
+        "format": "json",
+        "COMMAND": "'199'",
+        "CENTER": "'500@399'",
+        "MAKE_EPHEM": "'YES'",
+        "OBJ_DATA": "'NO'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "TLIST": "'2461041.5 2461041.625 2461042 2461042.4993055556 2461379.625 2461380'",
+        "QUANTITIES": "'31'",
+        "CSV_FORMAT": "'YES'",
+        "EXTRA_PREC": "'YES'",
+        "TIME_TYPE": "'UT'"
+      },
+      "responseSha256": "b8c4b95a87668a524f85de02f1c4c1765b3fb3f45a463164321e4a48a3eaeb0a",
+      "positions": [
+        {
+          "instant": "2026-01-01T00:00:00Z",
+          "longitude": 268.6516112
+        },
+        {
+          "instant": "2026-01-01T03:00:00Z",
+          "longitude": 268.842335
+        },
+        {
+          "instant": "2026-01-01T12:00:00Z",
+          "longitude": 269.4150605
+        },
+        {
+          "instant": "2026-01-01T23:59:00Z",
+          "longitude": 270.1789228
+        },
+        {
+          "instant": "2026-12-05T03:00:00Z",
+          "longitude": 238.1450441
+        },
+        {
+          "instant": "2026-12-05T12:00:00Z",
+          "longitude": 238.7086544
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {financialDateKey} from './financial-time.js';
 // Financial astrology: deterministic astronomical observations, symbolic interpretation only.
 // Reuses the MIT-licensed Astronomy Engine already bundled with KOYOMI.
 const LABELS = Object.freeze({
@@ -20,7 +21,7 @@ const BODY_ORDER = Object.keys(LABELS);
 const PLANETS = BODY_ORDER.filter(name => !['Sun', 'Moon'].includes(name));
 const DAY_MS = 86400000;
 export const FINANCIAL_ASTROLOGY_META = Object.freeze({
-  schemaId: 'koyomi-financial-astrology-v2-motion-audit',
+  schemaId: 'koyomi-financial-astrology-v3-exact-orb-fixed-time',
   ephemerisId: 'astronomy-engine-2.1.19',
   ruleId: 'koyomi-financial-aspect-rules-v1',
   zodiac: 'tropical', origin: 'geocentric',
@@ -37,7 +38,7 @@ const distance = (left, right) => Math.abs(signedAngle(left - right));
 
 function validDate(date) {
   if (!(date instanceof Date) || !Number.isFinite(date.getTime())) throw new RangeError('有効な日付を指定してください。');
-  if (date.getFullYear() < 1900 || date.getFullYear() > 2099) throw new RangeError('1900年から2099年までの日付を指定してください。');
+  if (date.getUTCFullYear() < 1900 || date.getUTCFullYear() > 2099) throw new RangeError('1900年から2099年までのUTC日時を指定してください。');
   return date;
 }
 function apiCheck(astronomy) {
@@ -96,7 +97,7 @@ export function findAspects(positions) {
         if (orb <= aspect.orb) {
           list.push({
             bodies: [left, right], label: LABELS[left] + ' × ' + LABELS[right],
-            type: aspect.id, aspect: aspect.label, orb: Number(orb.toFixed(2)),
+            type: aspect.id, aspect: aspect.label, orb,
             angle: separation, meaning: aspect.reading,
             topic: FINANCE_THEMES[left] + '・' + FINANCE_THEMES[right]
           });
@@ -124,9 +125,7 @@ export function retrogradesAt(date, astronomy) {
   return planetaryMotionsAt(date,astronomy).filter(item=>item.motion==='retrograde');
 }
 function addCalendarDays(base, amount) {
-  const copy = new Date(base.getTime());
-  copy.setDate(copy.getDate() + amount);
-  return copy;
+  return new Date(base.getTime()+amount*DAY_MS);
 }
 export function localDateKey(date) {
   validDate(date);
@@ -190,7 +189,7 @@ export function interpretEconomy(aspects, retrogrades, phase) {
   const conclusion=mode==='mixed'&&!factors.length?'占術上の吉凶を強く判断する材料がありません。月相は参考として別に示します。':mode==='mixed'?'吉凶を強くまとめる基準に届いていません。根拠ごとの象徴を確認する時期です。':verdict.conclusion;
   return { ...verdict,conclusion, mode,score:total,supportScore,cautionScore,factors,phaseRole:'context-only',dominant:dominant||null,evidenceState, reason, supportCount: supports.length, cautionCount: cautions.length, symbolicOnly: true };
 }
-export function readFinancialSky(date, astronomy) {
+export function readFinancialSky(date, astronomy, {timeZone='UTC'}={}) {
   const positions = positionsAt(date, astronomy);
   const phase = lunarPhase(positions);
   const aspects = findAspects(positions);
@@ -200,20 +199,20 @@ export function readFinancialSky(date, astronomy) {
   const headline = verdict.headline;
   const overview = verdict.conclusion;
   return {
-    date: localDateKey(date),calculatedAt:date.toISOString(), phase, aspects, motions, retrogrades, verdict, headline, overview,
+    date: financialDateKey(date,timeZone),calculatedAt:date.toISOString(),calendarTimeZone:timeZone, phase, aspects, motions, retrogrades, verdict, headline, overview,
     // This is an astronomical event count, NOT a price or bullish/bearish index.
     tightAspectCount: aspects.filter(item => item.orb <= 2).length,
     meta: FINANCIAL_ASTROLOGY_META
   };
 }
-export function readFinancialWindow(start, astronomy, days=14) {
+export function readFinancialWindow(start, astronomy, days=14, {timeZone='UTC'}={}) {
   validDate(start);
   if (!Number.isInteger(days) || days < 1 || days > 31) throw new RangeError('表示期間は1〜31日です。');
   const output=[];
   for (let index=0; index<days; index++) {
     const current=addCalendarDays(start,index);
-    if (current.getFullYear() > 2099) break;
-    output.push(readFinancialSky(current,astronomy));
+    if (current.getUTCFullYear() > 2099 || financialDateKey(current,timeZone)>'2099-12-31') break;
+    output.push(readFinancialSky(current,astronomy,{timeZone}));
   }
   return output;
 }

@@ -33,6 +33,14 @@
         <button id="astroNext" type="button" aria-label="次の日">›</button>
         <button id="astroToday" type="button" class="today-button">今日</button>
       </div>
+      <details class="chart-time-settings">
+        <summary>計算時刻を指定（標準：日本時間12:00）</summary>
+        <div class="chart-time-fields">
+          <label for="astroTime">計算時刻<input id="astroTime" type="time" value="12:00" step="60" required></label>
+          <label for="astroTimeZone">時間帯<select id="astroTimeZone"><option value="Asia/Tokyo">日本時間（JST）</option><option value="UTC">協定世界時（UTC）</option></select></label>
+        </div>
+        <p>同じ日付でも時刻によって天体配置は変わります。この設定は天体占断と14日間の表示に適用します。過去検証と月別研究は日本時間12:00の固定条件です。</p>
+      </details>
     </div>
     <p id="astroStatus" class="status" role="status" aria-live="polite"></p>
     <a href="./market-outlook.html" class="stock-reading-entry"><span><strong>複合指標で市場を予測</strong><small>日経平均・NASDAQ100の実価格6指標と過去検証から、5・20取引日先を推定</small></span><span aria-hidden="true">›</span></a>
@@ -180,7 +188,7 @@
 
     <section class="panel" aria-labelledby="aspectHeading">
       <div class="heading-row"><h2 id="aspectHeading">選んだ日の星の配置</h2><span class="tag">根拠を確認</span></div>
-      <p class="subtext">惑星の位置関係を計算し、金融占星術の象徴に置き換えます。</p>
+      <p class="subtext">惑星の位置関係を計算し、金融占星術の象徴に置き換えます。角度は表示時だけ丸め、判定には丸め前の値を使用します。</p>
       <div id="astroAspects" class="aspect-list"></div>
       <details><summary>惑星の逆行について</summary><p id="astroRetrogrades"></p><p class="small">逆行は地球から見た見かけの動きです。市場の騰落を示すものではありません。</p></details>
     </section>

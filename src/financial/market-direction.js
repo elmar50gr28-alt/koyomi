@@ -8,7 +8,7 @@ export const MARKET_TARGETS = Object.freeze({
 });
 export const MARKET_PERIODS = Object.freeze([1, 7, 14]);
 export const MARKET_DIRECTION_RULES = Object.freeze({
-  id: 'koyomi-market-symbolic-direction-v1',
+  id: 'koyomi-market-symbolic-direction-v2-exact-orb',
   reviewStatus: 'unvalidated-symbolic-model',
   methodology: '金星・木星の調和を上昇象意、土星・火星を含む緊張を下落象意、水星・金星の逆行を弱い下落象意として採点。期間平均と日別判定が同じ方向を支持する場合に占断する。',
   limitation: '上昇・下落は金融占星術の象徴による占いです。市場価格を使用せず、実際の騰落方向の的中率は未検証です。対象市場ごとの差は算出しません。'

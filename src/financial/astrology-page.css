@@ -269,3 +269,11 @@ details p {margin:6px 0 10px}
 .stock-reading-entry strong{display:block;font-size:1rem;line-height:1.45}
 .stock-reading-entry small{display:block;margin-top:5px;font-size:.78rem;color:#d4dbe0;line-height:1.5}
 .stock-reading-entry>span:last-child{font-size:2rem;color:#ebcd95}
+
+.chart-time-settings summary{min-height:44px;cursor:pointer;color:var(--gold);align-content:center}
+.chart-time-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.chart-time-fields label{display:grid;gap:5px;min-width:0}.chart-time-fields input,.chart-time-fields select{font:inherit;min-height:48px;width:100%;min-width:0;border:1px solid #8c93a1;border-radius:10px;background:#071725;color:#fff;padding:8px}
+.chart-time-settings p{font-size:.8rem;color:var(--muted)}
+@media(max-width:420px){.chart-time-fields{grid-template-columns:1fr}}
+
+.chart-time-fields select:focus-visible{outline:3px solid #fff2b5;outline-offset:3px}
