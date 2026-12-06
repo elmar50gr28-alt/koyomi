@@ -2,7 +2,8 @@ import {interpretFinancialEvidence,combineFinancialInterpretations} from './fina
 import {BODY_FINANCE_THEME,NUMBER_FINANCE_THEME,tarotFinanceTheme} from './financial-interpretation-rules.js';
 import {BODY_LABELS,ASPECT_DEFINITIONS,interpretEconomy} from './astrology-core.js';
 import {MAJOR_MEANINGS,MINOR_MEANINGS,SPREADS,TAROT_METHOD,tarotModeForScore} from './tarot-card-meanings.js';
-import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META} from './code-numerology-symbols.js';
+import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META,codeCycleNumbers} from './code-numerology-symbols.js';
+import {financialDateKey} from './financial-time.js';
 const aspects=Object.fromEntries(ASPECT_DEFINITIONS.map(a=>[a.id,a.label]));
 const modes={'吉':'good','慎重':'caution','平':'mixed'};
 function input(method,mode,evidence,context,sourceScore,sourceMethodId){return {...context,method,mode,evidence,sourceScore,sourceMethodId};}
@@ -28,7 +29,10 @@ export function translateSkyFinancialReading(sky,context={},options){
   return source?[{id:f.id,theme:BODY_FINANCE_THEME[body],tone:f.direction,weight:f.strength,source}]:[];
  });
  const canonical=interpretEconomy(aspectInputs,retrogradeInputs,{label:''});
- const valid=evidence.length===factors.length&&Number.isFinite(sky?.verdict?.score)&&sky.verdict.mode===canonical.mode;
+ let instantMatches=true;
+ if(sky?.calendarTimeZone!=null){try{instantMatches=financialDateKey(new Date(sky.calculatedAt),sky.calendarTimeZone)===sky.date;}catch{instantMatches=false;}}
+ const valid=instantMatches&&evidence.length===factors.length&&Number.isFinite(sky?.verdict?.score)&&sky.verdict.mode===canonical.mode&&
+  (context.asOfDate==null||context.asOfDate===sky.date)&&(!context.period||(context.period.from===sky.date&&context.period.to===sky.date));
  return interpretFinancialEvidence(input('astrology',sky?.verdict?.mode,valid?evidence:[],{...context,subject:{scope:'market',key:'shared-sky',label:context.subject?.scope==='market'?context.subject.label:'市場に共通する金融の視点'},asOfDate:sky?.date,calculatedAt:sky?.calculatedAt},sky?.verdict?.score,sky?.meta?.schemaId),options);
 }
 function tarotCard(id,reversed){
@@ -52,23 +56,33 @@ export function translateTarotFinancialReading(verdict,{spread='daily',...contex
  return interpretFinancialEvidence(input('tarot',verdict?.mode,valid?evidence:[],context,verdict?.score,TAROT_METHOD.id),options);
 }
 export function translateNumerologyFinancialReading(cycle,context={},options){
+ let expected;
+ try{expected=codeCycleNumbers(cycle?.ticker,cycle?.anchorDate,cycle?.periodOffset);}catch{}
  const definition=CYCLE_THEMES[cycle?.number];
- const valid=Number.isInteger(cycle?.number)&&definition&&definition.mood===cycle.mood;
+ const samePeriod=(a,b)=>a?.from===b?.from&&a?.to===b?.to;
+ const valid=expected&&Object.keys(expected).every(k=>k==='period'?samePeriod(cycle.period,expected.period):cycle[k]===expected[k])&&
+  cycle.methodId===NUMEROLOGY_CYCLE_META.id&&definition&&definition.mood===cycle.mood&&
+  (!context.subject||(context.subject.scope==='company'&&context.subject.key===expected.ticker))&&
+  (context.asOfDate==null||context.asOfDate===expected.anchorDate)&&(!context.period||samePeriod(context.period,expected.period));
+ const boundContext=expected?{...context,subject:{scope:'company',key:expected.ticker,label:context.subject?.label||expected.ticker+'のコード数秘'},asOfDate:expected.anchorDate,period:expected.period}:context;
  const mode=modes[cycle?.mood];
- const evidence=valid?[{id:'code-cycle:'+cycle.number,theme:NUMBER_FINANCE_THEME[cycle.number],tone:mode==='good'?1:mode==='caution'?-1:0,weight:1,source:'コード数秘の今期の数'+cycle.number+'『'+definition.title+'』'}]:[];
- return interpretFinancialEvidence(input('numerology',mode,evidence,context,undefined,NUMEROLOGY_CYCLE_META.id),options);
+ const evidence=valid?[{id:'code-cycle:'+cycle.number,theme:NUMBER_FINANCE_THEME[cycle.number],tone:mode==='good'?1:mode==='caution'?-1:0,weight:1,source:'証券コード'+expected.ticker+'のコード数秘：基礎数'+expected.coreNumber+'＋加重数'+expected.positionRoot+'＋基準日数'+expected.dateRoot+'＋区間補正'+expected.periodOffset+'＝'+expected.sum+' → 今期の数'+cycle.number+'『'+definition.title+'』'}]:[];
+ return interpretFinancialEvidence(input('numerology',mode,evidence,boundContext,undefined,NUMEROLOGY_CYCLE_META.id),options);
 }
 export function translateStockFinancialReading(reading,period,options){
  if(!reading?.stock?.code||!period?.codeCycle)return combineFinancialInterpretations([interpretFinancialEvidence({method:'numerology',mode:'mixed',evidence:[]})]);
  const context={subject:{scope:'company',key:reading.stock.code,label:reading.stock.code+' '+reading.stock.name+'を調べる視点'},asOfDate:reading.asOfDate,period:{from:period.from,to:period.to}};
  const numerology=translateNumerologyFinancialReading(period.codeCycle,context,options);
  if(!period.companySpecific)return combineFinancialInterpretations([numerology]);
+ const sourceContext=period.astrologyContext;
+ const contextValid=sourceContext&&sourceContext.asOfDate===reading.asOfDate&&sourceContext.referenceDate===reading.referenceDate&&sourceContext.referenceType===reading.referenceType&&
+  sourceContext.from===period.from&&sourceContext.to===period.to&&sourceContext.time==='12:00'&&sourceContext.timeZone==='UTC'&&period.scanDays===30;
  const factors=Array.isArray(period.astrologyEvidence)?period.astrologyEvidence:[];
  const evidence=factors.flatMap(f=>{
   if(!f||!Object.hasOwn(BODY_LABELS,f.transitBody)||!Object.hasOwn(BODY_LABELS,f.natalBody)||!Object.hasOwn(aspects,f.aspect)||!Number.isFinite(f.totalScore)||![-1,0,1].includes(f.score)||Math.abs(f.totalScore-f.score*f.days)>1e-8||!Number.isInteger(f.days)||f.days<1||f.days>period.scanDays||!Number.isFinite(period.scanDays)||period.scanDays<=0)return [];
   return [{id:'company:'+f.transitBody+':'+f.natalBody+':'+f.aspect,theme:BODY_FINANCE_THEME[f.transitBody],tone:Math.sign(f.totalScore),weight:f.days/period.scanDays,
    source:BODY_LABELS[f.transitBody]+'の企業基準日の'+BODY_LABELS[f.natalBody]+'への'+aspects[f.aspect]+'（該当'+f.days+'日）'}];
  });
- const astrology=interpretFinancialEvidence(input('company-astrology',modes[period.mood],evidence.length===factors.length&&Number.isFinite(period.astrologyScore)?evidence:[],context,period.astrologyScore,reading.meta?.id),options);
+ const astrology=interpretFinancialEvidence(input('company-astrology',modes[period.mood],contextValid&&evidence.length===factors.length&&Number.isFinite(period.astrologyScore)?evidence:[],context,period.astrologyScore,reading.meta?.id),options);
  return combineFinancialInterpretations([astrology,numerology]);
 }

@@ -1,4 +1,20 @@
-export const NUMEROLOGY_CYCLE_META=Object.freeze({id:'koyomi-code-cycle-v1',basis:'identifier-symbolism'});
+import {financialInstant,shiftFinancialDay} from './financial-time.js';
+export const NUMEROLOGY_CYCLE_META=Object.freeze({id:'koyomi-code-cycle-v2-bound-context',basis:'identifier-symbolism'});
+const root=value=>1+(value-1)%9;
+// Receives a canonical code, so the translator needs no stock catalog import.
+export function codeCycleNumbers(ticker,anchorDate,periodOffset=0){
+ if(typeof ticker!=='string'||!/^[0-9][0-9A-Z]{3}$/.test(ticker)||/^0+$/.test(ticker))throw new RangeError('証券コードを確認してください。');
+ financialInstant(anchorDate,'12:00','UTC');
+ if(anchorDate<'1900-01-01'||anchorDate>'2099-12-31')throw new RangeError('実在する1900〜2099年の日付を入力してください。');
+ if(!Number.isInteger(periodOffset)||periodOffset<0||periodOffset>2)throw new RangeError('占い期間を確認してください。');
+ const values=[...ticker].map(ch=>/[0-9]/.test(ch)?Number(ch):ch.charCodeAt(0)-64);
+ const coreNumber=root(values.reduce((s,v)=>s+v,0));
+ const positionRoot=root(values.reduce((s,v,i)=>s+v*(i+1),0));
+ const dateRoot=root([...anchorDate.replaceAll('-','')].reduce((s,ch)=>s+Number(ch),0));
+ const sum=coreNumber+positionRoot+dateRoot+periodOffset;
+ return {ticker,anchorDate,periodOffset,coreNumber,positionRoot,dateRoot,sum,number:root(sum),
+  period:{from:shiftFinancialDay(anchorDate,periodOffset*30+1),to:shiftFinancialDay(anchorDate,(periodOffset+1)*30)}};
+}
 // Canonical code-cycle symbolism; shared by calculation and financial translation.
 export const CYCLE_THEMES=Object.freeze({
   1:{title:'始動',mood:'吉',theme:'新しい選択肢を整理する',focus:'新規事業・新製品の公表情報',caution:'勢いだけで飛び付かない'},

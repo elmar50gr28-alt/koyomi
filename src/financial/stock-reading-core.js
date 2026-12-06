@@ -1,4 +1,4 @@
-import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META} from './code-numerology-symbols.js';
+import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META,codeCycleNumbers} from './code-numerology-symbols.js';
 // Stock-symbol divination: astronomy and numerology for reflection, NEVER a price
 // forecast. A company date is optional and must be provided by the user, not invented.
 import {readFinancialSky,positionsAt,BODY_LABELS} from './astrology-core.js';
@@ -6,7 +6,7 @@ import {marketDaySignal} from './market-direction.js';
 import {normalizeStockCode} from './stock-directory.js';
 
 export const STOCK_READING_META=Object.freeze({
-  id:'koyomi-stock-symbolic-v5-exact-orb',status:'symbolic-unvalidated',
+  id:'koyomi-stock-symbolic-v6-bound-context',status:'symbolic-unvalidated',
   warning:'占い上の象徴であり、株価の上昇・下落や暴落発生確率の予測ではありません。売買判断には使わないでください。',
   dateBasis:'設立日・上場日のどちらかを自分で確認して入力。時刻・場所が不明な場合は天体のハウス、ASC、月を個別企業の根拠として使用しない。',
   dataBasis:'個別株の実価格・業績は使用しない。企業基準日がなければコードの数秘周期のみを銘柄別に算出し、共通天体の占いと分離する。',
@@ -57,29 +57,16 @@ export function codeNumerology(code){
 // Clearly defined ticker-number symbolism. It is NOT an enterprise ephemeris,
 // nor is its apparent differentiation evidence of forecast skill.
 
-const rootOf=value=>{
-  let n=value;
-  while(n>9)n=[...String(n)].reduce((sum,d)=>sum+Number(d),0);
-  return n||9;
-};
-const codeValues=ticker=>[...ticker].map(ch=>/[0-9]/.test(ch)?Number(ch):ch.charCodeAt(0)-64);
 export function codeCycleAt(code,anchorDate,periodIndex=0){
   const ticker=normalizeStockCode(code);
   if(!ticker||/^0+$/.test(ticker))throw new RangeError('証券コードを確認してください。');
-  const date=strToDate(anchorDate);
-  if(!Number.isInteger(periodIndex)||periodIndex<0||periodIndex>2)
-    throw new RangeError('占い期間を確認してください。');
-  const values=codeValues(ticker);
-  const base=codeNumerology(ticker).number;
-  const positionRoot=rootOf(values.reduce((sum,v,i)=>sum+v*(i+1),0));
-  const dateRoot=rootOf([...keyOf(date).replaceAll('-','')].reduce((sum,ch)=>sum+Number(ch),0));
-  const sum=base+positionRoot+dateRoot+periodIndex;
-  const number=rootOf(sum);
+  const numbers=codeCycleNumbers(ticker,anchorDate,periodIndex);
+  const {coreNumber:base,positionRoot,dateRoot,sum,number}=numbers;
   const item=CYCLE_THEMES[number];
   const core=codeNumerology(ticker);
   return {
-    number,title:item.title,mood:item.mood,methodId:NUMEROLOGY_CYCLE_META.id,
-    coreNumber:base,coreMeaning:core.meaning,positionRoot,dateRoot,periodOffset:periodIndex,sum,
+    ...numbers,title:item.title,mood:item.mood,methodId:NUMEROLOGY_CYCLE_META.id,
+    coreMeaning:core.meaning,
     message:'コードの基礎数'+base+'「'+core.meaning+'」と、今期の数'+
       number+'「'+item.title+'」がテーマ。'+item.theme+'。株価の騰落を示すものではありません。',
     focus:item.focus,caution:item.caution,
@@ -207,7 +194,8 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
       codeCycle,astrologyScore:hasReference?avg:null,astrologyEvidence:hasReference?evidence:[],
       marketContext:hasReference?null:
         '共通の市場天体象徴：'+summary.mood+'。すべての銘柄に共通し、銘柄固有の根拠ではありません。',
-      companySpecific:hasReference,scanDays:totals.length
+      companySpecific:hasReference,scanDays:totals.length,
+      astrologyContext:hasReference?{asOfDate,referenceDate,referenceType,from:keyOf(addDays(start,bucket.from)),to:keyOf(addDays(start,bucket.to)),time:'12:00',timeZone:'UTC'}:null
     };
   });
   return {stock:{code:normalizeStockCode(stock.code),name:stock.name.trim(),sector:stock.sector||'不明'},
