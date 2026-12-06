@@ -1,5 +1,5 @@
 import {translateTarotFinancialReading} from './financial-interpretation-adapters.js';
-import {MINOR_MEANINGS,MAJOR_MEANINGS as majors,SPREADS,TAROT_METHOD} from './tarot-card-meanings.js';
+import {MINOR_MEANINGS,MAJOR_MEANINGS as majors,SPREADS,TAROT_METHOD,tarotModeForScore} from './tarot-card-meanings.js';
 export {TAROT_METHOD,SPREADS};
 // KOYOMI financial tarot: offline, non-predictive interpretive module.
 const suits=[
@@ -60,7 +60,7 @@ export function tarotVerdict(type,items){
       meaning:reading.meaning,theme:reading.theme,weight,tone:reading.tone,score:reading.tone*weight};
   });
   const total=contributions.reduce((sum,item)=>sum+item.score,0);
-  const mode=total>=2?'good':total<=-2?'caution':'mixed';
+  const mode=tarotModeForScore(total);
   const subject=type==='world'?'世界経済運':type==='personal'?'個人財運':'今日の金運';
   const phrases={
     good:['吉',subject+'は吉。支えになる象徴が優勢。','活かせる象徴を、条件の確認につなげてください。'],

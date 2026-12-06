@@ -40,19 +40,20 @@ export function interpretFinancialEvidence(input,{focus='general'}={}){
  const supports=used.filter(f=>f.tone>0),cautions=used.filter(f=>f.tone<0);
  const status=input.mode==='good'?'supportive':input.mode==='caution'?'cautious':supports.length&&cautions.length?'mixed':'neutral';
  const modeText={supportive:'支えになる象徴を、条件を整える視点として読みます。',cautious:'注意する象徴を、負担や前提を点検する視点として読みます。',mixed:'支えと注意の象徴が併存しています。両側の条件を分けて確かめます。',neutral:'強い吉凶にまとめず、お金に関して確認する観点として読みます。'}[status];
- const rank=(a,b)=>Math.abs(b.score)-Math.abs(a.score)||a.id.localeCompare(b.id);
+ // Stable ties preserve the calculator's order (orb/position), not card IDs.
+ const rank=(a,b)=>Math.abs(b.score)-Math.abs(a.score);
  const sign=input.mode==='good'?1:input.mode==='caution'?-1:0;
  let primary=[...used].filter(f=>!sign||f.tone===sign).sort(rank).slice(0,2);
  if(status==='mixed')primary=[[...supports].sort(rank)[0],[...cautions].sort(rank)[0]];
  const counter=sign?[...used].filter(f=>f.tone===-sign).sort(rank).slice(0,1):[];
- const selected=[...primary,...counter,...facts.filter(f=>f.role==='advice').slice(0,1)];
+ const selected=[...primary,...counter,...facts.filter(f=>f.role==='advice')];
  const claims=[];
  const add=(kind,text,evidenceIds,ruleId)=>{const claim={id:'claim-'+(claims.length+1),kind,text,evidenceIds,ruleId};claims.push(claim);return claim;};
  add('summary',modeText,used.map(f=>f.id),'source-mode.'+input.mode);
  for(const f of selected){
   const theme=FINANCIAL_THEMES[f.theme];
   const financial=f.tone>0?theme.support:f.tone<0?theme.caution:theme.neutral;
-  const role=f.role==='advice'?'助言の位置では':counter.includes(f)?'一方、反対の象徴として':'占術上は';
+  const role=f.role==='advice'?'吉凶の集計に加えない助言として':counter.includes(f)?'一方、反対の象徴として':'占術上は';
   const sentence=f.tone>0?'金融面では、'+financial+'という視点へ読み替えます。':f.tone<0?'金融面では、'+financial+'を点検する象徴として読みます。':'金融面では、'+financial+'を整理する観点として読みます。';
   add(f.role==='advice'?'advice':counter.includes(f)?'counter':'interpretation',role+'「'+f.source+'」を採用します。'+sentence,[f.id],method+'.'+f.theme+'.'+f.tone);
  }
@@ -85,6 +86,7 @@ export function combineFinancialInterpretations(readings){
  const aligned=available.length===1||!!first.subject.key&&!!first.asOfDate&&available.every(r=>r.subject.scope===first.subject.scope&&r.subject.key===first.subject.key&&r.asOfDate===first.asOfDate&&r.calculatedAt===first.calculatedAt&&JSON.stringify(r.period)===JSON.stringify(first.period));
  const diverse=available.some(r=>r.status==='supportive')&&available.some(r=>r.status==='cautious');
  const status=!aligned?'separate-contexts':diverse?'divergent':available.length<sections.length?'partial':'parallel';
- const summary=status==='partial'?'一部の占術は材料不足で読み替えを保留しています。利用できる見立てを別に読みます。':status==='separate-contexts'?'対象・基準日・期間をそろえられないため、各鑑定を別々に読みます。':diverse?'占術の見立てが分かれています。支えと注意の根拠を分けて確認してください。':'各占術の見立てを、別々の根拠として読みます。';
- return {available:true,status,sections,summary,probability:null,text:[summary,...sections.map(r=>r.text)].join('\n\n')};
+ const hasWithheld=available.length<sections.length;
+ const summary=(status==='partial'?'利用できる見立てを別に読みます。':status==='separate-contexts'?'対象・基準日・期間をそろえられないため、各鑑定を別々に読みます。':diverse?'占術の見立てが分かれています。支えと注意の根拠を分けて確認してください。':'各占術の見立てを、別々の根拠として読みます。')+(hasWithheld?' 一部の占術は材料不足で読み替えを保留しています。':'');
+ return {available:true,status,hasWithheld,sections,summary,probability:null,text:[summary,...sections.map(r=>r.text)].join('\n\n')};
 }

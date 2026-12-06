@@ -21,16 +21,39 @@ export const FINANCIAL_THEMES=Object.freeze({
 export const BODY_FINANCE_THEME=Object.freeze({Sun:'priorities',Moon:'budget',Mercury:'information',Venus:'budget',Mars:'execution',Jupiter:'growth',Saturn:'cashflow',Uranus:'change',Neptune:'information',Pluto:'structure'});
 export const MAJOR_FINANCE_THEME=Object.freeze(['priorities','resources','information','resources','budget','agreement','priorities','execution','capacity','review','change','agreement','review','change','balance','structure','resilience','growth','information','outcome','review','outcome']);
 export const NUMBER_FINANCE_THEME=Object.freeze({1:'growth',2:'cooperation',3:'information',4:'structure',5:'change',6:'balance',7:'review',8:'budget',9:'outcome'});
+// Card-specific applications of the canonical meanings, not traditional scores.
+// Each row follows Ace..King; each pair is upright/reversed.
+export const MINOR_FINANCE_THEMES=Object.freeze([
+ [
+  ['growth','review'],['resources','change'],['cooperation','review'],['outcome','outcome'],
+  ['balance','balance'],['outcome','information'],['agreement','priorities'],['information','cooperation'],
+  ['resilience','capacity'],['capacity','capacity'],['information','information'],['change','execution'],
+  ['cooperation','balance'],['execution','balance']
+ ],[
+  ['cooperation','review'],['agreement','agreement'],['outcome','balance'],['priorities','resources'],
+  ['resilience','cooperation'],['review','change'],['priorities','execution'],['priorities','balance'],
+  ['outcome','review'],['cooperation','cooperation'],['information','information'],['agreement','agreement'],
+  ['cooperation','information'],['cooperation','agreement']
+ ],[
+  ['priorities','execution'],['balance','agreement'],['resilience','information'],['capacity','budget'],
+  ['resilience','cooperation'],['change','information'],['information','information'],['capacity','resilience'],
+  ['resilience','information'],['resilience','review'],['information','resources'],['execution','budget'],
+  ['resilience','information'],['agreement','agreement']
+ ],[
+  ['resources','balance'],['balance','capacity'],['resources','cooperation'],['budget','change'],
+  ['cashflow','cooperation'],['balance','balance'],['review','cashflow'],['resources','priorities'],
+  ['budget','information'],['resources','budget'],['resources','budget'],['execution','review'],
+  ['resources','budget'],['budget','budget']
+ ]
+].map(suit=>Object.freeze(suit.map(pair=>Object.freeze(pair)))));
+// Reversed majors whose application differs from the upright theme.
+const REVERSED_MAJOR_THEMES=Object.freeze({0:'execution',3:'information',5:'balance',6:'agreement',8:'agreement',10:'budget',12:'priorities',17:'capacity',21:'change'});
 export function tarotFinanceTheme(id,reversed){
- if(/^major-\d+$/.test(id))return MAJOR_FINANCE_THEME[Number(id.slice(6))];
- const match=/^minor-([0-3])-(\d+)$/.exec(id);if(!match||Number(match[2])>13)return null;
+ const major=/^major-(\d+)$/.exec(id||'');
+ if(major){const rank=Number(major[1]);return id==='major-'+rank?(reversed&&REVERSED_MAJOR_THEMES[rank]||MAJOR_FINANCE_THEME[rank]||null):null;}
+ const match=/^minor-([0-3])-(\d+)$/.exec(id||'');if(!match)return null;
  const suit=Number(match[1]),rank=Number(match[2]);
- if(suit===0&&rank===9)return 'capacity';
- if(suit===1&&rank===9)return 'cooperation';
- if(suit===2&&rank===2)return 'resilience';
- if(suit===2&&rank===9)return reversed?'review':'resilience';
- if(suit===3&&rank===4)return 'cashflow';
- return ['execution','cooperation','information','cashflow'][suit];
+ return id==='minor-'+suit+'-'+rank?MINOR_FINANCE_THEMES[suit]?.[rank]?.[reversed?1:0]||null:null;
 }
 export const FINANCIAL_FOCUSES=Object.freeze({
  general:null,
@@ -38,7 +61,7 @@ export const FINANCIAL_FOCUSES=Object.freeze({
  contracts:Object.freeze({label:'契約',action:'総額・期限・解約条件を並べて確認する'}),
  research:Object.freeze({label:'企業調査',action:'公表資料の出典・対象期間・前提を照合する'})
 });
-export const FINANCIAL_INTERPRETATION_POLICY=Object.freeze({id:'koyomi-financial-translation-v1',basis:'symbolic-interpretation',limitation:'占術の象徴を金融上の確認事項へ読み替えた文章です。実際の株価・収益・景気の予測や、売買の推奨ではありません。'});
+export const FINANCIAL_INTERPRETATION_POLICY=Object.freeze({id:'koyomi-financial-translation-v2-card-specific',basis:'symbolic-interpretation',limitation:'占術の象徴を金融上の確認事項へ読み替えた文章です。実際の株価・収益・景気の予測や、売買の推奨ではありません。'});
 // Scope-specific actions keep world/issuer readings distinct from household advice.
 export const FINANCIAL_SCOPE_ACTIONS=Object.freeze({
  market:Object.freeze({

@@ -7,6 +7,7 @@ export const TAROT_METHOD=Object.freeze({id:'koyomi-rws-financial-v3-consistent-
  reversalPolicy:'逆位置はカード別に解釈。正位置の単純な反対・一律の凶とはしない。',
  scoringPolicy:'吉凶の点数と展開の重みはこよみ独自の要約。原典の点数や的中確率ではない。'});
 // Rank order: Ace, 2..10, Page, Knight, Queen, King.
+export const tarotModeForScore=score=>score>=2?'good':score<=-2?'caution':'mixed';
 export const MINOR_MEANINGS=[
 [
  ['創意や企画の始まりを検討する','意欲のしぼみや企画の中断を点検する',1,-1],
