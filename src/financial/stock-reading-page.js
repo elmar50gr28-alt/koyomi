@@ -162,9 +162,10 @@ function renderStock(){
         ' ／ 注意：'+period.codeCycle.caution,'period-focus');
       const codeBasis=elt('small',period.codeCycle.basis,'period-code-basis');
       card.append(elt('small',period.label+' / '+formatJapaneseDate(period.from)+'〜'+formatJapaneseDate(period.to)),
-        elt('strong',(period.companySpecific?'企業占星術：':'コード数秘：')+period.mood),elt('span',period.message),number,
+        elt('strong',(period.companySpecific?'企業占星術：':'コード数秘：')+(period.astrologySummary?.state==='none'?'判定保留':period.mood)),elt('span',period.message),number,
         action,elt('p',formatDatesInText(period.grounds[0])),codeBasis);
       for(const ground of period.grounds.slice(1))card.append(elt('p',formatDatesInText(ground)));
+      if(period.astrologySummary)card.append(elt('p',period.astrologySummary.text,'period-astrology-basis'));
       if(period.marketContext)card.append(elt('p',period.marketContext,'market-context'));
       const translated=translateStockFinancialReading(reading,period);
       const details=elt('details',undefined,'financial-translation');

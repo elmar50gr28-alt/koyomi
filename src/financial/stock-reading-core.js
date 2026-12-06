@@ -1,3 +1,4 @@
+import {COMPANY_ASTROLOGY_POLICY,COMPANY_ASPECTS as ASPECTS,companyAspectScore,companyPeriodMood,summarizeCompanyEvidence,companyPeriodMessage} from './company-astrology-rules.js';
 import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META,codeCycleNumbers} from './code-numerology-symbols.js';
 // Stock-symbol divination: astronomy and numerology for reflection, NEVER a price
 // forecast. A company date is optional and must be provided by the user, not invented.
@@ -6,7 +7,7 @@ import {marketDaySignal} from './market-direction.js';
 import {normalizeStockCode} from './stock-directory.js';
 
 export const STOCK_READING_META=Object.freeze({
-  id:'koyomi-stock-symbolic-v6-bound-context',status:'symbolic-unvalidated',
+  id:'koyomi-stock-symbolic-v7-dated-evidence',status:'symbolic-unvalidated',
   warning:'占い上の象徴であり、株価の上昇・下落や暴落発生確率の予測ではありません。売買判断には使わないでください。',
   dateBasis:'設立日・上場日のどちらかを自分で確認して入力。時刻・場所が不明な場合は天体のハウス、ASC、月を個別企業の根拠として使用しない。',
   dataBasis:'個別株の実価格・業績は使用しない。企業基準日がなければコードの数秘周期のみを銘柄別に算出し、共通天体の占いと分離する。',
@@ -19,16 +20,8 @@ const PREDICTION_HORIZONS=Object.freeze([
  {from:31,to:60,label:'31〜60日後'},
  {from:61,to:90,label:'61〜90日後'}
 ]);
-const ASPECTS=Object.freeze([
- {angle:0,label:'合',kind:'conjunction'},
- {angle:60,label:'セクスタイル',kind:'sextile'},
- {angle:90,label:'スクエア',kind:'square'},
- {angle:120,label:'トライン',kind:'trine'},
- {angle:180,label:'オポジション',kind:'opposition'}
-]);
-const NATAL_BODIES=['Sun','Jupiter','Saturn'];
-const TRANSIT_BODIES=['Jupiter','Saturn','Uranus','Mars'];
-const ASPECT_ORB=3;
+const NATAL_BODIES=COMPANY_ASTROLOGY_POLICY.natalBodies,TRANSIT_BODIES=COMPANY_ASTROLOGY_POLICY.transitBodies;
+const ASPECT_ORB=COMPANY_ASTROLOGY_POLICY.orb;
 const absAngle=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d);};
 function strToDate(key){
   if(typeof key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(key))throw new RangeError('日付が不正です。');
@@ -80,10 +73,7 @@ function evaluateAspect(transit,natal,transitBody,natalBody){
   const aspect=ASPECTS.map(a=>({...a,orb:Math.abs(separation-a.angle)}))
     .sort((a,b)=>a.orb-b.orb)[0];
   if(!aspect||aspect.orb>ASPECT_ORB)return null;
-  let score=0;
-  if(transitBody==='Jupiter'&&(aspect.kind==='conjunction'||aspect.kind==='trine'||aspect.kind==='sextile'))score=1;
-  else if(['Saturn','Mars','Uranus'].includes(transitBody)&&
-    ['square','opposition','conjunction'].includes(aspect.kind))score=-1;
+  const score=companyAspectScore(transitBody,natalBody,aspect.kind);
   const label=BODY_LABELS[transitBody]+'の'+BODY_LABELS[natalBody]+'への'+aspect.label;
   return {transitBody,natalBody,aspect:aspect.kind,label,orb:aspect.orb,
     score,description:score>0?'発展・組み合わせの象徴':score<0?'調整・再構築の象徴':'転換の象徴'};
@@ -112,7 +102,7 @@ function sampleOffsets(bucket){
   return offsets;
 }
 function labels(score){
-  const mood=score>=0.55?'吉':score<=-0.55?'慎重':'平';
+  const mood=companyPeriodMood(score);
   const meanings={
     吉:'占術上は発展・協調がテーマ。実際の値上がりを意味しません。',
     慎重:'占術上は見直し・調整がテーマ。実際の値下がりを意味しません。',
@@ -150,7 +140,7 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
         totals.push(Math.max(-3,Math.min(3,general.score)));
       }
     }
-    // A sampled symbolic trend, deliberately NOT calibrated to price or odds.
+    // A symbolic period average, deliberately NOT calibrated to price or odds.
     const avg=totals.reduce((s,v)=>s+v,0)/totals.length;
     // Fix the anchor across the three 30-day buckets; month index advances
     // the symbolic cycle rather than accidentally cancelling the date-root.
@@ -162,12 +152,14 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
     for(const finding of findings){
       const key=finding.transitBody+':'+finding.natalBody+':'+finding.aspect;
       const old=grouped.get(key);
-      if(!old)grouped.set(key,{...finding,days:1,totalScore:finding.score});
+      if(!old)grouped.set(key,{...finding,days:1,totalScore:finding.score,activeDates:[finding.date]});
       else{
-        old.days++;old.totalScore+=finding.score;
+        old.days++;old.totalScore+=finding.score;old.activeDates.push(finding.date);
         if(finding.orb<old.orb){old.orb=finding.orb;old.date=finding.date;}
       }
     }
+    const astrologySummary=hasReference?summarizeCompanyEvidence([...grouped.values()],keyOf(addDays(start,bucket.from)),keyOf(addDays(start,bucket.to))):null;
+    if(hasReference&&(!astrologySummary||astrologySummary.averageScore!==avg))throw new Error('企業占星術の期間集計を照合できません。');
     const sign=summary.mood==='吉'?1:summary.mood==='慎重'?-1:0;
     const evidence=[...grouped.values()].sort((a,b)=>
       (sign?Number(Math.sign(b.totalScore)===sign)-Number(Math.sign(a.totalScore)===sign):0)||
@@ -186,16 +178,16 @@ export function readStockSymbolic({stock,asOfDate,referenceDate=null,referenceTy
       // When no enterprise date is supplied, do NOT reuse the identical
       // general-market sky score as if it were an individual stock forecast.
       mood:hasReference?summary.mood:codeCycle.mood,
-      message:hasReference?summary.message:codeCycle.message,
+      message:hasReference?companyPeriodMessage(astrologySummary):codeCycle.message,
       grounds:hasReference?
         (main.length?main:['入力された企業基準日と対象天体の主要な角度関係は見られませんでした。']):
         [codeCycle.basis],
       symbolicBasis:hasReference?'company-date-astrology':'ticker-code-numerology',
-      codeCycle,astrologyScore:hasReference?avg:null,astrologyEvidence:hasReference?evidence:[],
+      codeCycle,astrologySummary,astrologyScore:hasReference?avg:null,astrologyEvidence:hasReference?evidence:[],
       marketContext:hasReference?null:
         '共通の市場天体象徴：'+summary.mood+'。すべての銘柄に共通し、銘柄固有の根拠ではありません。',
       companySpecific:hasReference,scanDays:totals.length,
-      astrologyContext:hasReference?{asOfDate,referenceDate,referenceType,from:keyOf(addDays(start,bucket.from)),to:keyOf(addDays(start,bucket.to)),time:'12:00',timeZone:'UTC'}:null
+      astrologyContext:hasReference?{asOfDate,referenceDate,referenceType,from:keyOf(addDays(start,bucket.from)),to:keyOf(addDays(start,bucket.to)),time:'12:00',timeZone:'UTC',ruleId:COMPANY_ASTROLOGY_POLICY.id}:null
     };
   });
   return {stock:{code:normalizeStockCode(stock.code),name:stock.name.trim(),sector:stock.sector||'不明'},

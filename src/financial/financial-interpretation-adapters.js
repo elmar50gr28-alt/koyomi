@@ -1,3 +1,4 @@
+import {COMPANY_ASTROLOGY_POLICY,companyPeriodMood,summarizeCompanyEvidence} from './company-astrology-rules.js';
 import {interpretFinancialEvidence,combineFinancialInterpretations} from './financial-interpretation-core.js';
 import {BODY_FINANCE_THEME,NUMBER_FINANCE_THEME,tarotFinanceTheme} from './financial-interpretation-rules.js';
 import {BODY_LABELS,ASPECT_DEFINITIONS,interpretEconomy} from './astrology-core.js';
@@ -76,13 +77,15 @@ export function translateStockFinancialReading(reading,period,options){
  if(!period.companySpecific)return combineFinancialInterpretations([numerology]);
  const sourceContext=period.astrologyContext;
  const contextValid=sourceContext&&sourceContext.asOfDate===reading.asOfDate&&sourceContext.referenceDate===reading.referenceDate&&sourceContext.referenceType===reading.referenceType&&
-  sourceContext.from===period.from&&sourceContext.to===period.to&&sourceContext.time==='12:00'&&sourceContext.timeZone==='UTC'&&period.scanDays===30;
+  sourceContext.from===period.from&&sourceContext.to===period.to&&sourceContext.time==='12:00'&&sourceContext.timeZone==='UTC'&&sourceContext.ruleId===COMPANY_ASTROLOGY_POLICY.id&&period.scanDays===30;
  const factors=Array.isArray(period.astrologyEvidence)?period.astrologyEvidence:[];
+ const verified=summarizeCompanyEvidence(factors,period.from,period.to);
+ const summaryValid=verified&&period.astrologySummary&&Object.keys(verified).every(k=>period.astrologySummary[k]===verified[k])&&companyPeriodMood(verified.averageScore)===period.mood;
  const evidence=factors.flatMap(f=>{
   if(!f||!Object.hasOwn(BODY_LABELS,f.transitBody)||!Object.hasOwn(BODY_LABELS,f.natalBody)||!Object.hasOwn(aspects,f.aspect)||!Number.isFinite(f.totalScore)||![-1,0,1].includes(f.score)||Math.abs(f.totalScore-f.score*f.days)>1e-8||!Number.isInteger(f.days)||f.days<1||f.days>period.scanDays||!Number.isFinite(period.scanDays)||period.scanDays<=0)return [];
   return [{id:'company:'+f.transitBody+':'+f.natalBody+':'+f.aspect,theme:BODY_FINANCE_THEME[f.transitBody],tone:Math.sign(f.totalScore),weight:f.days/period.scanDays,
-   source:BODY_LABELS[f.transitBody]+'の企業基準日の'+BODY_LABELS[f.natalBody]+'への'+aspects[f.aspect]+'（該当'+f.days+'日）'}];
+   source:BODY_LABELS[f.transitBody]+'の企業基準日の'+BODY_LABELS[f.natalBody]+'への'+aspects[f.aspect]+'（該当'+f.days+'日、角度のずれが最小の日'+f.date+'）'}];
  });
- const astrology=interpretFinancialEvidence(input('company-astrology',modes[period.mood],contextValid&&evidence.length===factors.length&&Number.isFinite(period.astrologyScore)?evidence:[],context,period.astrologyScore,reading.meta?.id),options);
+ const astrology=interpretFinancialEvidence(input('company-astrology',modes[period.mood],contextValid&&summaryValid&&evidence.length===factors.length&&Number.isFinite(period.astrologyScore)?evidence:[],context,period.astrologyScore,reading.meta?.id),options);
  return combineFinancialInterpretations([astrology,numerology]);
 }

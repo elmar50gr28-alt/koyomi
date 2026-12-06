@@ -73,6 +73,7 @@ try{
  for(const [i,period]of currentReading.periods.entries()){
   const card=els.stockMonths.children[i];
   assert.match(card.children[1].textContent,/企業占星術：/);
+  assert.ok(card.children.some(child=>child.className==='period-astrology-basis'&&child.textContent===period.astrologySummary.text),'point totals and distinct-day counts are displayed');
   assert.ok(card.children[3].textContent.includes('数秘の見立て：'+period.codeCycle.mood));
   for(const ground of period.grounds)assert.ok(card.children.some(child=>child.textContent===formatDatesInText(ground)),'all calculated grounds are displayed');
  }

@@ -89,7 +89,7 @@ assert.equal(oneMissing.status,'partial');assert.match(oneMissing.summary,/‰øùÁï
 assert.equal(translateStockFinancialReading(null,null).available,false);
 assert.equal(combineFinancialInterpretations([{available:true,text:'unverified'}]).available,false);
 const assets=await import('node:fs');const worker=assets.readFileSync(new URL('../service-worker.js',import.meta.url),'utf8');
-for(const name of ['financial-interpretation-core.js','financial-interpretation-adapters.js','financial-interpretation-rules.js','code-numerology-symbols.js'])assert.ok(worker.includes("'./src/financial/"+name+"'"));
+for(const name of ['financial-interpretation-core.js','financial-interpretation-adapters.js','financial-interpretation-rules.js','code-numerology-symbols.js','company-astrology-rules.js'])assert.ok(worker.includes("'./src/financial/"+name+"'"));
 console.log('Financial translation: 156 tarot orientations, all nine cycles, factor-specific prose, counterevidence/actions, source traces, period/role preservation, divergent methods, missing/malformed data and no price/probability leakage passed');
 
 // Card-specific applications must distinguish rank and orientation, without
