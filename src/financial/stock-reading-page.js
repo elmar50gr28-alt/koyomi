@@ -170,7 +170,9 @@ function renderStock(){
       const details=elt('details',undefined,'financial-translation');
       details.append(elt('summary','金融鑑定文と確認する一手'),elt('p',translated.summary||translated.text));
       for(const section of translated.sections){
-        details.append(elt('h4',section.methodLabel),elt('p',section.body),elt('p','確認する一手：'+section.actions.map(c=>c.text).join(' ')),elt('p','確認する条件：'+section.checks.map(c=>c.text).join('、')),elt('p',section.limitation));
+        details.append(elt('h4',section.methodLabel));
+        if(!section.available){details.append(elt('p',section.summary),elt('p',section.body),elt('p',section.limitation));continue;}
+        details.append(elt('p',section.body),elt('p','確認する一手：'+section.actions.map(c=>c.text).join(' ')),elt('p','確認する条件：'+section.checks.map(c=>c.text).join('、')),elt('p',section.limitation));
       }
       card.append(details);
       months.append(card);

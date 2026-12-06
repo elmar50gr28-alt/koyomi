@@ -4,6 +4,7 @@ import {interpretEconomy} from '../src/financial/astrology-core.js';
 import {codeCycleAt,readStockSymbolic} from '../src/financial/stock-reading-core.js';
 import {interpretFinancialEvidence,combineFinancialInterpretations} from '../src/financial/financial-interpretation-core.js';
 import {translateTarotFinancialReading,translateSkyFinancialReading,translateNumerologyFinancialReading,translateStockFinancialReading} from '../src/financial/financial-interpretation-adapters.js';
+import {FINANCIAL_THEMES,MINOR_FINANCE_THEMES,tarotFinanceTheme} from '../src/financial/financial-interpretation-rules.js';
 const ctx={subject:{scope:'person',key:'test',label:'お金の確認'},asOfDate:'2026-12-05',period:{from:'2026-12-05',to:'2026-12-05'}};
 function traceable(result){
  assert.equal(result.available,true,JSON.stringify(result.issues));
@@ -90,3 +91,46 @@ assert.equal(combineFinancialInterpretations([{available:true,text:'unverified'}
 const assets=await import('node:fs');const worker=assets.readFileSync(new URL('../service-worker.js',import.meta.url),'utf8');
 for(const name of ['financial-interpretation-core.js','financial-interpretation-adapters.js','financial-interpretation-rules.js','code-numerology-symbols.js'])assert.ok(worker.includes("'./src/financial/"+name+"'"));
 console.log('Financial translation: 156 tarot orientations, all nine cycles, factor-specific prose, counterevidence/actions, source traces, period/role preservation, divergent methods, missing/malformed data and no price/probability leakage passed');
+
+// Card-specific applications must distinguish rank and orientation, without
+// changing the canonical meanings or source scoring.
+assert.equal(MINOR_FINANCE_THEMES.length,4);
+for(const suit of MINOR_FINANCE_THEMES){assert.equal(suit.length,14);assert.ok(Object.isFrozen(suit));}
+for(const card of DECK)for(const reversed of [false,true])assert.ok(Object.hasOwn(FINANCIAL_THEMES,tarotFinanceTheme(card.id,reversed)));
+for(const id of ['minor-0-14','minor-0-01','major-22','major-01','bad'])assert.equal(tarotFinanceTheme(id,false),null);
+const cardTheme=(id,reversed=false)=>translateTarotFinancialReading(tarotVerdict('daily',[{id,reversed}]),ctx).evidence[0].theme;
+assert.equal(cardTheme('minor-0-10'),'information','Wands Page is news, not generic execution');
+assert.equal(cardTheme('minor-1-4'),'resilience','Cups Five preserves loss and remaining support');
+assert.equal(cardTheme('minor-1-4',true),'cooperation','Cups Five reversed concerns returning connections');
+assert.equal(cardTheme('minor-2-3'),'capacity');assert.equal(cardTheme('minor-2-3',true),'budget');
+assert.equal(cardTheme('minor-3-2'),'resources','Pentacles Three is skill and collaboration');
+assert.equal(cardTheme('major-10',true),'budget','reversed Wheel concerns surplus, not an invented downturn');
+const worldItems=['major-19','minor-0-10','minor-1-4','major-14','major-21'].map(id=>({id,reversed:false}));
+const world=translateTarotFinancialReading(tarotVerdict('world',worldItems),{...ctx,spread:'world'});traceable(world);
+const advice=world.evidence.filter(f=>f.role==='advice');assert.equal(advice.length,2);
+for(const f of advice){const claim=world.claims.find(c=>c.kind==='advice'&&c.evidenceIds.includes(f.id));assert.ok(claim);assert.match(claim.text,/吉凶の集計に加えない/);}
+const duplicate=structuredClone(tarotVerdict('world',worldItems));
+Object.assign(duplicate.contributions[2],{...duplicate.contributions[1],position:SPREADS.world.positions[2]});
+assert.equal(translateTarotFinancialReading(duplicate,{...ctx,spread:'world'}).available,false,'duplicates are impossible in a single deck spread');
+for(const mutate of [v=>delete v.score,v=>v.mode='mixed',v=>v.contributions[0].score=99]){
+ const verdict=tarotVerdict('daily',[{id:'major-19',reversed:false}]);mutate(verdict);
+ assert.equal(translateTarotFinancialReading(verdict,ctx).available,false);
+}
+for(const mutate of [s=>delete s.verdict.score,s=>s.verdict.mode='mixed',s=>s.verdict.factors[0].direction=-1,s=>s.verdict.factors.push({id:'unknown'})]){
+ const input=structuredClone(sky);mutate(input);assert.equal(translateSkyFinancialReading(input,ctx).available,false);
+}
+const malformedPeriod=structuredClone(reading.periods[0]);malformedPeriod.astrologyEvidence.push({id:'unrecognized',totalScore:0});
+assert.equal(translateStockFinancialReading(reading,malformedPeriod).sections[0].available,false,'malformed factors cannot be silently dropped even when their net score is zero');
+const divergentPartial=combineFinancialInterpretations([...combined.sections,interpretFinancialEvidence({method:'tarot',mode:'mixed',evidence:[]})]);
+assert.equal(divergentPartial.status,'divergent');assert.equal(divergentPartial.hasWithheld,true);assert.match(divergentPartial.summary,/保留/);
+console.log('Detailed symbolism: all 156 theme mappings, orientation-specific examples, both world advice positions, malformed/duplicate sources and withheld disagreement passed');
+
+const tied=interpretFinancialEvidence({...pack,sourceScore:4,evidence:[
+ {id:'z-source-first',theme:'growth',tone:1,weight:2,source:'最初の計算根拠'},
+ {id:'a-source-second',theme:'budget',tone:1,weight:2,source:'次の計算根拠'}]});
+assert.equal(tied.claims.find(c=>c.kind==='interpretation').evidenceIds[0],'z-source-first','equal strengths preserve calculator order, not alphabetical IDs');
+for(const mutate of [s=>s.verdict.factors[0].orb=-1,s=>s.verdict.factors[0].orb=5,s=>s.verdict.factors[0].bodies=['Jupiter','Jupiter'],s=>{const f=structuredClone(s.verdict.factors[0]);f.id+='-copy';f.bodies.reverse();s.verdict.factors.push(f);s.verdict.score*=2;}]){
+ const input=structuredClone(sky);mutate(input);assert.equal(translateSkyFinancialReading(input,ctx).available,false);
+}
+const missingRetro=structuredClone(mercury);missingRetro.verdict.factors[0].bodies=['Mars'];
+assert.equal(translateSkyFinancialReading(missingRetro,ctx).available,false,'Mars retrograde cannot acquire the Mercury/Venus caution coefficient');
