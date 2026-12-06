@@ -1,4 +1,5 @@
 import {translateSkyFinancialReading} from './financial-interpretation-adapters.js';
+import {explainFinancialSky} from './astrology-explanation.js';
 import {financialInstant,financialDateKey,shiftFinancialDay,FINANCIAL_TIME_ZONES} from './financial-time.js';
 import {readFinancialSky, readFinancialWindow} from './astrology-core.js';
 import {forecastMarketDirection} from './market-direction.js';
@@ -23,7 +24,7 @@ function fillAspects(aspects) {
     list.append(el('p','主要なアスペクトは本日の判定範囲では見つかりませんでした。','empty'));
     return;
   }
-  aspects.slice(0,4).forEach(item => {
+  aspects.forEach(item => {
     const box = el('article',undefined,'aspect');
     box.append(
       el('strong',item.label + ' · ' + item.aspect),
@@ -82,7 +83,7 @@ function drawCurve(days) {
   shape('text',{x:31,y:164,fill:'#d5dade','font-size':12},days[0].date.slice(5));
   shape('text',{x:563,y:164,'text-anchor':'end',fill:'#d5dade','font-size':12},days.at(-1).date.slice(5));
   host.append(svg);
-  host.setAttribute('aria-label','経済運の占星術上の吉凶：'+days.map(day=>day.date+' '+day.verdict.label).join('、'));
+  host.setAttribute('aria-label','経済運の占星術上の吉凶：'+days.map(day=>day.date+' '+(day.verdict.factors.length?day.verdict.label:'保留')).join('、'));
 }
 function fillWindow(days) {
   drawCurve(days);
@@ -91,9 +92,19 @@ function fillWindow(days) {
   days.forEach(day=>{
     const row=el('div',undefined,'day');
     row.append(el('strong',day.date.slice(5).replace('-','/')),
-      el('span',day.verdict.headline),el('em','占術上：'+day.verdict.label));
+      el('span',day.verdict.factors.length?day.verdict.headline:'採点対象の天体関係なし'),el('em','占術上：'+(day.verdict.factors.length?day.verdict.label:'保留')));
     list.append(row);
   });
+}
+function fillExplanation(sky){
+  const explanation=explainFinancialSky(sky);
+  for(const [id,rows]of [['astroGlossary',explanation.glossary],['astroMethod',explanation.method]]){
+    const host=byId(id);host.replaceChildren();
+    for(const [term,meaning]of rows){const row=el('div');row.append(el('dt',term),el('dd',meaning));host.append(row);}
+  }
+  byId('astroScoreBreakdown').textContent=explanation.breakdown;
+  byId('astroFactorList').replaceChildren(...explanation.evidence.map(text=>el('li',text)));
+  return explanation;
 }
 function renderDate() {
   const status=byId('astroStatus');
@@ -106,11 +117,13 @@ function renderDate() {
     latestSkyDays=days;
     renderMarketDirection();
     byId('marketForecast').hidden=false;
-    byId('astroVerdict').textContent=result.verdict.label;
+    const explanation=fillExplanation(result);
+    byId('astroVerdict').textContent=result.verdict.factors.length?result.verdict.label:'判定保留';
     byId('astroVerdict').dataset.mode=result.verdict.mode;
-    byId('astroHeadline').textContent=result.headline;
+    byId('astroHeadline').textContent=result.verdict.factors.length?result.headline:'経済運は判定保留。採点する材料がありません。';
     const financial=translateSkyFinancialReading(result,{period:{from:result.date,to:result.date}});
-    byId('astroSummary').textContent=financial.summary+' '+financial.body;
+    byId('astroSummary').textContent=explanation.reading;
+    byId('astroTranslation').textContent=financial.body;
     byId('astroAction').textContent='今日の一手：'+(financial.actions.length?financial.actions.map(c=>c.text).join(' '):'入力と計算の根拠を確認してください。');
     byId('astroReason').textContent=financial.reason+(financial.checks.length?' ／ 確認する条件：'+financial.checks.map(c=>c.text).join('、'):'')+' ／ '+result.verdict.reason;
     byId('astroPhase').textContent=result.phase.label;
