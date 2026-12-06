@@ -95,7 +95,7 @@ const verdict=tarotVerdict(type,items);
 document.getElementById("tarotVerdict").textContent=verdict.headline;
 document.getElementById("tarotVerdict").dataset.mode=verdict.mode;
 const financial=translateTarotFinancialReading(verdict,{spread:type,subject:{scope:type==='world'?'market':'person',key:type,label:spread.title},asOfDate:localDay(),period:type==='daily'?{from:localDay(),to:localDay()}:null});
-document.getElementById("reading").textContent=financial.summary+"\n"+financial.body+"\n確認する一手："+financial.actions.map(c=>c.text).join(" ")+"\n確認する条件："+financial.checks.map(c=>c.text).join("、")+"\n"+verdict.reason+"\n\n"+
+document.getElementById("reading").textContent=financial.summary+"\n"+(financial.reading||financial.body)+"\n確認する一手："+financial.actions.map(c=>c.text).join(" ")+"\n確認する条件："+financial.checks.map(c=>c.text).join("、")+"\n"+verdict.reason+"\n\n"+
   readings.map(r=>r.position+"：「"+r.card.name+"」"+r.orientation+"。"+r.message+"。").join("\n")+
   "\n\n解釈基準："+TAROT_METHOD.school+"。ウェイト『タロット図解』を参考に、金融向けに読み替えています。\nRWS系の象徴を金融の内省向けに読み替えた吉凶です。逆位置は一律に凶ではありません。実際の売買や家計の判断は、数字と契約条件で確かめてください。";
 const evidence=document.getElementById("evidence");evidence.replaceChildren();readings.forEach(r=>evidence.append(node("p",r.position+"："+r.card.name+"／"+r.orientation+"／"+r.theme+"。採用した象意："+r.message)));

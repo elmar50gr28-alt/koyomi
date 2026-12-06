@@ -61,7 +61,7 @@ export const FINANCIAL_FOCUSES=Object.freeze({
  contracts:Object.freeze({label:'契約',action:'総額・期限・解約条件を並べて確認する'}),
  research:Object.freeze({label:'企業調査',action:'公表資料の出典・対象期間・前提を照合する'})
 });
-export const FINANCIAL_INTERPRETATION_POLICY=Object.freeze({id:'koyomi-financial-translation-v2-card-specific',basis:'symbolic-interpretation',limitation:'占術の象徴を金融上の確認事項へ読み替えた文章です。実際の株価・収益・景気の予測や、売買の推奨ではありません。'});
+export const FINANCIAL_INTERPRETATION_POLICY=Object.freeze({id:'koyomi-financial-translation-v3-readable-prose',basis:'symbolic-interpretation',limitation:'占術の象徴を金融上の確認事項へ読み替えた文章です。実際の株価・収益・景気の予測や、売買の推奨ではありません。'});
 // Scope-specific actions keep world/issuer readings distinct from household advice.
 export const FINANCIAL_SCOPE_ACTIONS=Object.freeze({
  market:Object.freeze({

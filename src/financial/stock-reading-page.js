@@ -225,7 +225,7 @@ function drawTarot(){
     const card=drawCards(1)[0],reading=interpret(card,'この銘柄に向き合う視点');
     const financial=translateTarotFinancialReading(tarotVerdict('daily',[card]),{subject:{scope:'company',key:selected.code,label:selected.code+' '+selected.name+'を調べる視点'},asOfDate:get('stockDate').value});
     get('stockTarotResult').textContent=reading.card.symbol+' '+reading.card.name+
-      '（'+reading.orientation+'）\n'+financial.summary+'\n'+financial.body+'\n確認する一手：'+financial.actions.map(c=>c.text).join(' ')+'\nカードは独立した無作為抽選で、株価への暗示ではありません。';
+      '（'+reading.orientation+'）\n'+financial.summary+'\n'+(financial.reading||financial.body)+'\nカードの意味：'+reading.meaning+'。\n確認する一手：'+financial.actions.map(c=>c.text).join(' ')+'\nカードは独立した無作為抽選で、株価への暗示ではありません。';
   }catch(e){get('stockTarotResult').textContent='カードを引けません：'+e.message;}
 }
 function saveManual(){

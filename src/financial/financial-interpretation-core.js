@@ -1,4 +1,5 @@
 import {FINANCIAL_THEMES,FINANCIAL_FOCUSES,FINANCIAL_SCOPE_ACTIONS,FINANCIAL_INTERPRETATION_POLICY} from './financial-interpretation-rules.js';
+import {renderFinancialInterpretation} from './financial-interpretation-language.js';
 const METHOD_LABELS=Object.freeze({astrology:'西洋占星術','company-astrology':'企業基準日の占星術',numerology:'コード数秘（独自方式）',tarot:'タロット'});
 const clean=value=>typeof value==='string'?value.replace(/[\r\n\u0000-\u001f]/g,' ').trim().slice(0,240):'';
 const validDay=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
@@ -50,12 +51,10 @@ export function interpretFinancialEvidence(input,{focus='general'}={}){
  const claims=[];
  const add=(kind,text,evidenceIds,ruleId)=>{const claim={id:'claim-'+(claims.length+1),kind,text,evidenceIds,ruleId};claims.push(claim);return claim;};
  add('summary',modeText,used.map(f=>f.id),'source-mode.'+input.mode);
- for(const f of selected){
-  const theme=FINANCIAL_THEMES[f.theme];
-  const financial=f.tone>0?theme.support:f.tone<0?theme.caution:theme.neutral;
-  const role=f.role==='advice'?'吉凶の集計に加えない助言として':counter.includes(f)?'一方、反対の象徴として':'占術上は';
-  const sentence=f.tone>0?'金融面では、'+financial+'という視点へ読み替えます。':f.tone<0?'金融面では、'+financial+'を点検する象徴として読みます。':'金融面では、'+financial+'を整理する観点として読みます。';
-  add(f.role==='advice'?'advice':counter.includes(f)?'counter':'interpretation',role+'「'+f.source+'」を採用します。'+sentence,[f.id],method+'.'+f.theme+'.'+f.tone);
+ for(const [index,f]of selected.entries()){
+  const sentence=renderFinancialInterpretation(f,{isCounter:counter.includes(f),index});
+  const claim=add(f.role==='advice'?'advice':counter.includes(f)?'counter':'interpretation',sentence.text,[f.id],method+'.'+f.theme+'.'+f.tone+'.prose-v1');
+  claim.reading=sentence.reading;
  }
  const actionFacts=[];const themes=new Set();
  for(const f of [primary[0],counter[0]||primary[1],...selected].filter(Boolean)){if(!themes.has(f.theme)){themes.add(f.theme);actionFacts.push(f);}if(actionFacts.length===2)break;}
@@ -70,10 +69,11 @@ export function interpretFinancialEvidence(input,{focus='general'}={}){
  }
  const methodLabel=METHOD_LABELS[method],scopeNote=method==='numerology'?'証券コードの識別子を使った独自の象徴計算です。企業の実態を計算した結果ではありません。':method==='astrology'?'市場に共通する天体の象徴です。個別銘柄固有の根拠ではありません。':method==='tarot'?'抽選されたカードの象徴です。銘柄別の市場データは使っていません。':'入力された企業基準日の天体関係を、仮時刻で読んだ象徴です。';
  const summary=methodLabel+'では、'+modeText;
- const body=claims.filter(c=>['interpretation','counter','advice'].includes(c.kind)).map(c=>c.text).join('\n');
+ const narrative=claims.filter(c=>['interpretation','counter','advice'].includes(c.kind));
+ const body=narrative.map(c=>c.text).join('\n\n'),reading=narrative.map(c=>c.reading).join('\n\n');
  const reason='採用した根拠：'+selected.map(f=>f.source).join(' ／ ');
  const heading=context.subject.label+(context.asOfDate?' ／ 鑑定基準日 '+context.asOfDate:' ／ 基準日未指定')+(context.period?' ／ 対象 '+context.period.from+'〜'+context.period.to:'')+(context.calculatedAt?' ／ 計算時点 '+context.calculatedAt:'');
- return {available:true,status,method,methodLabel,policy:FINANCIAL_INTERPRETATION_POLICY.id,basis:FINANCIAL_INTERPRETATION_POLICY.basis,...context,summary,body,reason,actions,checks,claims,evidence:facts,issues:[],
+ return {available:true,status,method,methodLabel,policy:FINANCIAL_INTERPRETATION_POLICY.id,basis:FINANCIAL_INTERPRETATION_POLICY.basis,...context,summary,body,reading,reason,actions,checks,claims,evidence:facts,issues:[],
   sourceMode:input.mode,sourceScore:input.sourceScore??null,normalizedScore:score,probability:null,marketDataUsed:false,limitation:scopeNote+' '+FINANCIAL_INTERPRETATION_POLICY.limitation,
   text:[heading,summary,body,'確認する一手：'+actions.map(c=>c.text).join(' '),'確認資料・条件：'+checks.map(c=>c.text).join('、'),scopeNote,FINANCIAL_INTERPRETATION_POLICY.limitation].join('\n')};
 }

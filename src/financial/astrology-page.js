@@ -123,6 +123,7 @@ function renderDate() {
     byId('astroHeadline').textContent=result.verdict.factors.length?result.headline:'経済運は判定保留。採点する材料がありません。';
     const financial=translateSkyFinancialReading(result,{period:{from:result.date,to:result.date}});
     byId('astroSummary').textContent=explanation.reading;
+    byId('astroInterpretation').textContent=financial.reading||financial.body;
     byId('astroTranslation').textContent=financial.body;
     byId('astroAction').textContent='今日の一手：'+(financial.actions.length?financial.actions.map(c=>c.text).join(' '):'入力と計算の根拠を確認してください。');
     byId('astroReason').textContent=financial.reason+(financial.checks.length?' ／ 確認する条件：'+financial.checks.map(c=>c.text).join('、'):'')+' ／ '+result.verdict.reason;

@@ -57,7 +57,7 @@ try{
  assert.equal(els.selectedStockName.textContent,'日本トムソン');
  assert.equal(els.stockForecast.hidden,false);
  assert.equal(els.stockMonths.children.length,3);
- assert.ok(els.stockMonths.children.every(card=>card.children.some(child=>child.className==='financial-translation'&&child.children.some(part=>part.textContent.includes('金融面では')))));
+ assert.ok(els.stockMonths.children.every(card=>card.children.some(child=>child.className==='financial-translation'&&child.children.some(part=>part.textContent.includes('今回の読みでは')))));
  assert.match(els.stockBasis.textContent,/コード数秘/,'unknown founding date is not fabricated');
  assert.match(els.stockForecastHeading.textContent,/銘柄コード数秘/);
  assert.equal(els.stockMonths.children[0].children[3].className,'period-number');
@@ -90,7 +90,7 @@ try{
  els.stockFavorite.listeners.click();
  assert.equal(els.stockFavorite.attributes['aria-pressed'],'true');
  els.stockTarotDraw.listeners.click();
- assert.match(els.stockTarotResult.textContent,/株価/);
+ assert.ok(els.stockTarotResult.textContent.includes('カードの意味：'));assert.match(els.stockTarotResult.textContent,/株価/);
  const csv='Date,Close\n2026-11-19,100\n2026-11-20,98';
  els.stockCSV.files=[{name:'6480.csv',size:csv.length,text:async()=>csv}];
  await els.stockCSV.listeners.change();

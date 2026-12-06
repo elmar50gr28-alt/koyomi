@@ -1,3 +1,4 @@
+import {FINANCIAL_THEME_PROSE} from '../src/financial/financial-interpretation-language.js';
 import assert from 'node:assert/strict';
 import {DECK,SPREADS,tarotVerdict} from '../src/financial/tarot.js';
 import {interpretEconomy} from '../src/financial/astrology-core.js';
@@ -89,7 +90,7 @@ assert.equal(oneMissing.status,'partial');assert.match(oneMissing.summary,/保�
 assert.equal(translateStockFinancialReading(null,null).available,false);
 assert.equal(combineFinancialInterpretations([{available:true,text:'unverified'}]).available,false);
 const assets=await import('node:fs');const worker=assets.readFileSync(new URL('../service-worker.js',import.meta.url),'utf8');
-for(const name of ['financial-interpretation-core.js','financial-interpretation-adapters.js','financial-interpretation-rules.js','code-numerology-symbols.js','company-astrology-rules.js'])assert.ok(worker.includes("'./src/financial/"+name+"'"));
+for(const name of ['financial-interpretation-core.js','financial-interpretation-adapters.js','financial-interpretation-rules.js','code-numerology-symbols.js','company-astrology-rules.js','financial-interpretation-language.js'])assert.ok(worker.includes("'./src/financial/"+name+"'"));
 console.log('Financial translation: 156 tarot orientations, all nine cycles, factor-specific prose, counterevidence/actions, source traces, period/role preservation, divergent methods, missing/malformed data and no price/probability leakage passed');
 
 // Card-specific applications must distinguish rank and orientation, without
@@ -167,3 +168,26 @@ const jstSky={...sky,date:'2026-12-06',calculatedAt:'2026-12-05T15:30:00Z',calen
 traceable(translateSkyFinancialReading(jstSky));
 assert.equal(translateSkyFinancialReading({...jstSky,date:'2026-12-05'}).available,false,'date labels must agree with the instant in the selected zone');
 assert.equal(translateSkyFinancialReading({...jstSky,calendarTimeZone:'unsupported'}).available,false);
+
+// Vocabulary varies with the actual theme/tone, never with random dates.
+assert.deepEqual(Object.keys(FINANCIAL_THEME_PROSE).sort(),Object.keys(FINANCIAL_THEMES).sort());
+const languageSamples=new Set();
+for(const [theme,variants]of Object.entries(FINANCIAL_THEME_PROSE)){
+ assert.equal(variants.length,3);assert.ok(Object.isFrozen(variants));
+ for(const [index,tone]of [1,-1,0].entries())for(const scope of ['person','company','market']){
+  const sample={method:'tarot',mode:tone>0?'good':tone<0?'caution':'mixed',subject:{scope,key:'language-test',label:'表現確認'},evidence:[{id:'symbol-'+theme,theme,tone,weight:2,source:'元の象徴ABC'}]};
+  const result=interpretFinancialEvidence(sample);traceable(result);
+  assert.equal(result.normalizedScore,tone*2);assert.equal(result.sourceMode,sample.mode);
+  assert.equal(result.reading,'今回の読みでは、'+variants[index]);
+  assert.ok(result.reading.length<=180,'single-source interpretation remains concise');
+  assert.ok(result.reading.split('。').filter(Boolean).length>=2);
+  assert.doesNotMatch(result.reading,/という視点へ読み替えます|元の象徴ABC|株価が上がる|確実に/);
+  assert.match(result.body,/手がかり：「元の象徴ABC」/);
+  assert.ok(result.claims.some(c=>c.reading===result.reading&&c.evidenceIds.includes('symbol-'+theme)));
+  assert.deepEqual(result,interpretFinancialEvidence(sample));languageSamples.add(result.reading);
+ }
+}
+assert.equal(languageSamples.size,48,'all sixteen themes have distinct supportive/cautionary/neutral prose');
+assert.ok(mixed.claims.find(c=>c.kind==='counter').reading.startsWith('一方、'));
+for(const claim of world.claims.filter(c=>c.kind==='advice'))assert.match(claim.reading,/吉凶の集計に加えない助言/);
+console.log('Readable language: 48 theme/tone passages across 3 scopes, concise sentences, deterministic output, source traces and unchanged scoring passed');

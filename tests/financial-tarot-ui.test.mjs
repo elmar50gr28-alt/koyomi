@@ -40,7 +40,7 @@ try {
     assert.equal(new Set(ids.cards.children.map(c=>c.children[2].textContent)).size,spread.positions.length);
     for(const position of spread.positions)assert.ok(ids.reading.textContent.includes(position));
     assert.ok(!ids.reading.textContent.includes('undefined'));
-    assert.match(ids.reading.textContent,/金融面では/);
+    assert.match(ids.reading.textContent,/今回の読みでは/);
     assert.match(ids.reading.textContent,/確認する条件/);
     if(type==='daily'){
       daily=ids.reading.textContent;
