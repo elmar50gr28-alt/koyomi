@@ -105,7 +105,7 @@ class Element {
   click(){this.listeners.click();}
 }
 const ids=Object.fromEntries(['astroStatus','astroDate','astroTime','astroTimeZone','astroPrev','astroNext','astroToday','astroHeadline',
-  'astroMethod','astroScoreBreakdown','astroFactorList','astroGlossary','astroTranslation','astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
+  'astroInterpretation','astroMethod','astroScoreBreakdown','astroFactorList','astroGlossary','astroTranslation','astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
   'astroWindow','astroResult','worldPanel','personalPanel','marketForecast','marketDirection','marketInstrument','marketHorizon','marketHeadline','marketSummary','marketEvidence','marketCounter','marketPeriod','marketDaily'].map(key=>[key,new Element()]));
 ids.astroTime.value='12:00';ids.astroTimeZone.value='Asia/Tokyo';
 const tabs=['world','personal'].map(panel=>Object.assign(new Element(),{dataset:{panel}}));
@@ -130,10 +130,11 @@ try {
   assert.match(ids.astroHeadline.textContent,/経済運は/);
   assert.match(ids.astroAction.textContent,/今日の一手/);
   assert.match(ids.astroSummary.textContent,/象徴|判断は保留/);
+  assert.match(ids.astroInterpretation.textContent,/今回の読み|元の占術/);
   assert.ok(ids.astroMethod.children.length>8);assert.equal(ids.astroGlossary.children.length,5);
   assert.match(ids.astroScoreBreakdown.textContent,/支持.*点－注意.*点＝差引/);
   assert.ok(ids.astroFactorList.children.length);
-  assert.match(ids.astroTranslation.textContent,/金融面|元の占術/);
+  assert.match(ids.astroTranslation.textContent,/今回の読み|元の占術/);
   assert.doesNotMatch(ids.astroSummary.textContent,/株価が上昇する|必ず/);
   assert.ok(ids.astroAspects.children.length);
   const initialSky=readFinancialSky(new Date(ids.astroDate.value+'T03:00:00Z'),astronomy,{timeZone:'Asia/Tokyo'});
