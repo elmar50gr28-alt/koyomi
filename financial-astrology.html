@@ -179,7 +179,22 @@
       <h2 id="astroHeadline">天体を計算しています</h2>
       <p id="astroSummary"></p>
       <p id="astroAction" class="astro-action"></p>
-      <p id="astroReason" class="astro-reason"></p>
+      <p class="small">「吉・平・凶」は、この方式での象徴のまとめです。値上がり・横ばい・値下がりや、成功する確率を表しません。</p>
+      <details class="astro-explanation">
+        <summary>言葉の意味を知る（はじめての方へ）</summary>
+        <dl id="astroGlossary" class="astro-explanation-list"></dl>
+      </details>
+      <details class="astro-explanation">
+        <summary>計算条件・採点・解釈の根拠を詳しく見る</summary>
+        <h3>どの条件・方式で読んだか</h3>
+        <dl id="astroMethod" class="astro-explanation-list"></dl>
+        <h3>今回の採点の内訳</h3>
+        <p id="astroScoreBreakdown"></p>
+        <ul id="astroFactorList" class="astro-factor-list"></ul>
+        <h3>象徴を金融の確認事項へ読み替える</h3>
+        <p id="astroTranslation" class="astro-translation"></p>
+        <p id="astroReason" class="astro-reason"></p>
+      </details>
       <div class="sky-facts">
         <div class="moon-face" aria-hidden="true">☾</div>
         <div><span class="fact-label">月の満ち欠け</span><strong id="astroPhase">読み込み中</strong><span id="astroPhaseTheme" class="fact-detail"></span></div>
@@ -189,7 +204,7 @@
     <section class="panel" aria-labelledby="aspectHeading">
       <div class="heading-row"><h2 id="aspectHeading">選んだ日の星の配置</h2><span class="tag">根拠を確認</span></div>
       <p class="subtext">惑星の位置関係を計算し、金融占星術の象徴に置き換えます。角度は表示時だけ丸め、判定には丸め前の値を使用します。</p>
-      <div id="astroAspects" class="aspect-list"></div>
+      <details class="astro-explanation"><summary>計算された天体関係をすべて見る</summary><p class="small">ここには吉凶の採点に使わない関係も含みます。採用した要因は上の「採点の内訳」で確認できます。</p><div id="astroAspects" class="aspect-list"></div></details>
       <details><summary>惑星の逆行について</summary><p id="astroRetrogrades"></p><p class="small">逆行は地球から見た見かけの動きです。市場の騰落を示すものではありません。</p></details>
     </section>
 

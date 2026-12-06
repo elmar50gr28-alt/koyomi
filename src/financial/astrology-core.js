@@ -134,7 +134,11 @@ export function localDateKey(date) {
     String(date.getDate()).padStart(2,'0');
 }
 // KOYOMI interpretive rules: these are symbolic judgments, not validated market signals.
-const FINANCE_BODIES = new Set(['Mercury', 'Venus', 'Jupiter', 'Saturn']);
+export const FINANCIAL_ECONOMY_RULES=Object.freeze({
+ id:FINANCIAL_ASTROLOGY_META.ruleId,threshold:2,tightOrb:1.5,tightPoints:2,ordinaryPoints:1,
+ financeBodies:Object.freeze(['Mercury','Venus','Jupiter','Saturn']),retrogradeBodies:Object.freeze(['Mercury','Venus'])
+});
+const FINANCE_BODIES = new Set(FINANCIAL_ECONOMY_RULES.financeBodies);
 export function interpretEconomy(aspects, retrogrades, phase) {
   const factors = [];
   for (const aspect of aspects) {
@@ -148,19 +152,19 @@ export function interpretEconomy(aspects, retrogrades, phase) {
       else if (pair.has('Saturn') && (pair.has('Mars') || pair.has('Uranus'))) direction = -1;
     }
     if (!direction) continue; // Conjunctions with ambiguous meaning never inflate a verdict.
-    const strength = aspect.orb <= 1.5 ? 2 : 1;
+    const strength = aspect.orb <= FINANCIAL_ECONOMY_RULES.tightOrb ? FINANCIAL_ECONOMY_RULES.tightPoints : FINANCIAL_ECONOMY_RULES.ordinaryPoints;
     factors.push({id:'aspect:'+aspect.bodies.join(':')+':'+aspect.type,kind:'aspect',bodies:[...aspect.bodies],aspect:aspect.type,orb:aspect.orb, direction, strength, explanation: aspect.label + 'の' + aspect.aspect });
   }
   // In this explicit v1 school rule, Mercury/Venus retrograde is cautionary, not a price forecast.
   for (const transit of retrogrades) {
-    if (transit.body === 'Mercury' || transit.body === 'Venus') {
+    if (FINANCIAL_ECONOMY_RULES.retrogradeBodies.includes(transit.body)) {
       factors.push({id:'retrograde:'+transit.body,kind:'retrograde',bodies:[transit.body], direction: -1, strength: 1, explanation: transit.label + 'の逆行' });
     }
   }
   const total = factors.reduce((sum, item) => sum + item.direction * item.strength, 0);
   const supports = factors.filter(item => item.direction > 0);
   const cautions = factors.filter(item => item.direction < 0);
-  const mode = total >= 2 ? 'good' : total <= -2 ? 'caution' : 'mixed';
+  const mode = total >= FINANCIAL_ECONOMY_RULES.threshold ? 'good' : total <= -FINANCIAL_ECONOMY_RULES.threshold ? 'caution' : 'mixed';
   const statements = {
     good: {
       label: '吉', headline: '経済運は吉。前進の気配が優勢。',

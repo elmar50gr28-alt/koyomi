@@ -1,3 +1,4 @@
+import {explainFinancialSky,ASTROLOGY_GLOSSARY} from '../src/financial/astrology-explanation.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
@@ -66,7 +67,7 @@ assert.match(html,/href="\.\/stock-reading.html"/);
 assert.match(home,/href="stock-reading.html"/);
 for(const asset of ['./stock-reading.html','./src/financial/stock-directory.js',
   './src/financial/stock-reading-core.js','./src/financial/stock-reading-page.js',
-  './src/financial/stock-reading.css'])assert.ok(worker.includes("'"+asset+"'"));
+  './src/financial/stock-reading.css','./src/financial/astrology-explanation.js'])assert.ok(worker.includes("'"+asset+"'"));
 assert.match(html,/data-panel="world"/);
 assert.match(html,/data-panel="personal"/);
 assert.match(html,/id="astroVerdict"/);
@@ -104,7 +105,7 @@ class Element {
   click(){this.listeners.click();}
 }
 const ids=Object.fromEntries(['astroStatus','astroDate','astroTime','astroTimeZone','astroPrev','astroNext','astroToday','astroHeadline',
-  'astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
+  'astroMethod','astroScoreBreakdown','astroFactorList','astroGlossary','astroTranslation','astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
   'astroWindow','astroResult','worldPanel','personalPanel','marketForecast','marketDirection','marketInstrument','marketHorizon','marketHeadline','marketSummary','marketEvidence','marketCounter','marketPeriod','marketDaily'].map(key=>[key,new Element()]));
 ids.astroTime.value='12:00';ids.astroTimeZone.value='Asia/Tokyo';
 const tabs=['world','personal'].map(panel=>Object.assign(new Element(),{dataset:{panel}}));
@@ -128,9 +129,16 @@ try {
   assert.ok(['吉','平','凶'].includes(ids.astroVerdict.textContent));
   assert.match(ids.astroHeadline.textContent,/経済運は/);
   assert.match(ids.astroAction.textContent,/今日の一手/);
-  assert.match(ids.astroSummary.textContent,/金融面|計算根拠が不足/);
+  assert.match(ids.astroSummary.textContent,/象徴|判断は保留/);
+  assert.ok(ids.astroMethod.children.length>8);assert.equal(ids.astroGlossary.children.length,5);
+  assert.match(ids.astroScoreBreakdown.textContent,/支持.*点－注意.*点＝差引/);
+  assert.ok(ids.astroFactorList.children.length);
+  assert.match(ids.astroTranslation.textContent,/金融面|元の占術/);
   assert.doesNotMatch(ids.astroSummary.textContent,/株価が上昇する|必ず/);
   assert.ok(ids.astroAspects.children.length);
+  const initialSky=readFinancialSky(new Date(ids.astroDate.value+'T03:00:00Z'),astronomy,{timeZone:'Asia/Tokyo'});
+  assert.equal(ids.astroAspects.children.length,initialSky.aspects.length,'all computed aspects can be inspected');
+  assert.equal(ids.astroFactorList.children.length,initialSky.verdict.factors.length||1);
   assert.ok(ids.astroCurve.children[0].children.length>0);
   tabs[1].click();
   assert.equal(ids.personalPanel.hidden,false);
@@ -163,3 +171,20 @@ try {
   else delete globalThis.navigator;
 }
 console.log('Financial astrology tabs, date navigation, chart and invalid date UI passed');
+
+const sampleSky={date:'2026-12-06',calculatedAt:'2026-12-06T03:00:00.000Z',calendarTimeZone:'Asia/Tokyo',meta:FINANCIAL_ASTROLOGY_META};
+const none=explainFinancialSky({...sampleSky,verdict:interpretEconomy([],[],{label:'新月付近'})});
+assert.match(none.reading,/判断は保留/);assert.match(none.breakdown,/支持0点－注意0点＝差引0点/);
+const opposedVerdict=interpretEconomy([
+ {bodies:['Venus','Jupiter'],type:'trine',orb:1,label:'金星と木星',aspect:'トライン'},
+ {bodies:['Saturn','Mars'],type:'square',orb:2,label:'土星と火星',aspect:'スクエア'}
+],[],{label:'満月付近'});
+const before=JSON.stringify(opposedVerdict),opposedExplanation=explainFinancialSky({...sampleSky,verdict:opposedVerdict});
+assert.equal(JSON.stringify(opposedVerdict),before,'presentation never changes source calculations');
+assert.match(opposedExplanation.reading,/併存/);assert.match(opposedExplanation.breakdown,/支持2点－注意1点＝差引1点/);
+assert.equal(opposedExplanation.evidence.length,2);assert.match(opposedExplanation.evidence[0],/オーブ 1.000°.*支持 ＋2点/);
+assert.ok(opposedExplanation.method.some(([term,value])=>term==='吉凶の基準'&&value.includes('月相は参考情報')));
+assert.throws(()=>explainFinancialSky({...sampleSky,verdict:{...opposedVerdict,score:99}}));
+assert.throws(()=>explainFinancialSky({...sampleSky,verdict:{...opposedVerdict,mode:'good'}}));
+assert.equal(ASTROLOGY_GLOSSARY.length,5);assert.ok(Object.isFrozen(ASTROLOGY_GLOSSARY));
+console.log('Astrology explanations: plain-language states, source score arithmetic, full evidence, shared rule conditions and glossary passed');

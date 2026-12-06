@@ -277,3 +277,13 @@ details p {margin:6px 0 10px}
 @media(max-width:420px){.chart-time-fields{grid-template-columns:1fr}}
 
 .chart-time-fields select:focus-visible{outline:3px solid #fff2b5;outline-offset:3px}
+
+.astro-explanation{margin-top:14px;min-width:0}
+.astro-explanation summary{display:list-item;min-height:44px;align-content:center;cursor:pointer;color:var(--gold);line-height:1.6}
+.astro-explanation summary:focus-visible{outline:3px solid #fff2b5;outline-offset:3px}
+.astro-explanation h3{font-size:1rem;margin:20px 0 10px}
+.astro-explanation-list>div{display:grid;grid-template-columns:minmax(95px,1fr) minmax(0,3fr);gap:10px;padding:10px 0;border-bottom:1px solid #ffffff20}
+.astro-explanation-list dt{font-weight:700}.astro-explanation-list dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.astro-factor-list{padding-left:1.3em;line-height:1.8}.astro-factor-list li{margin:8px 0;overflow-wrap:anywhere}
+.astro-translation{white-space:pre-line;line-height:1.8}
+@media(max-width:480px){.astro-explanation-list>div{grid-template-columns:1fr;gap:4px}}
