@@ -47,7 +47,7 @@ assert.equal(translateTarotFinancialReading(forged,{...ctx,spread:'toString'}).a
 assert.equal(translateTarotFinancialReading(tarotVerdict('daily',[{id:'major-19',reversed:false}]),{...ctx,period:{from:'2026-12-06',to:'2027-01-04'}}).available,false,'a daily card cannot silently acquire a 30-day forecast horizon');
 const seen=new Set();
 for(let offset=0;offset<3;offset++)for(let day=1;day<=9;day++){
- const cycle=codeCycleAt('7203','2026-12-'+String(day).padStart(2,'0'),offset),result=translateNumerologyFinancialReading(cycle,ctx);traceable(result);
+ const cycle=codeCycleAt('7203','2026-12-'+String(day).padStart(2,'0'),offset),result=translateNumerologyFinancialReading(cycle);traceable(result);
  assert.ok(result.body.includes('今期の数'+cycle.number));assert.match(result.limitation,/識別子/);seen.add(cycle.number);
 }
 assert.equal(seen.size,9);assert.equal(translateNumerologyFinancialReading({number:0,mood:'吉'},ctx).available,false);
@@ -134,3 +134,36 @@ for(const mutate of [s=>s.verdict.factors[0].orb=-1,s=>s.verdict.factors[0].orb=
 }
 const missingRetro=structuredClone(mercury);missingRetro.verdict.factors[0].bodies=['Mars'];
 assert.equal(translateSkyFinancialReading(missingRetro,ctx).available,false,'Mars retrograde cannot acquire the Mercury/Venus caution coefficient');
+
+// Bind numerical evidence to the actual identifier, anchor and 30-day bucket.
+const anchored=codeCycleAt('7203','2026-12-05',0);
+assert.deepEqual([anchored.coreNumber,anchored.positionRoot,anchored.dateRoot,anchored.sum,anchored.number],[3,5,9,17,8]);
+assert.deepEqual(anchored.period,{from:'2026-12-06',to:'2027-01-04'});
+assert.equal(codeCycleAt('130A','2026-12-05',0).number,7);
+for(let offset=0;offset<3;offset++){
+ const cycle=codeCycleAt('7203','2026-12-05',offset),result=translateNumerologyFinancialReading(cycle);traceable(result);
+ assert.equal(result.subject.scope,'company');assert.equal(result.subject.key,'7203');assert.equal(result.asOfDate,'2026-12-05');
+ assert.deepEqual(result.period,cycle.period);assert.match(result.body,/基礎数3＋加重数5＋基準日数9/);
+ assert.deepEqual(result,translateNumerologyFinancialReading(cycle,{subject:result.subject,asOfDate:result.asOfDate,period:result.period}));
+}
+for(const context of [{subject:{scope:'company',key:'6758'}},{subject:{scope:'market',key:'7203'}},{asOfDate:'2026-12-06'},{period:{from:'2026-12-06',to:'2027-02-03'}}]){
+ assert.equal(translateNumerologyFinancialReading(anchored,context).available,false,'a cycle cannot be relabelled as another target/date/horizon');
+}
+for(const mutate of [c=>c.sum++,c=>c.positionRoot=1,c=>c.anchorDate='2026-12-06',c=>c.periodOffset=1,c=>c.period.to='2027-01-05',c=>delete c.ticker,c=>delete c.anchorDate,c=>c.methodId='unknown']){
+ const cycle=structuredClone(anchored);mutate(cycle);assert.equal(translateNumerologyFinancialReading(cycle).available,false,'all arithmetic/provenance must agree');
+}
+assert.equal(translateSkyFinancialReading(sky,{period:{from:sky.date,to:'2027-01-04'}}).available,false,'instantaneous sky cannot acquire a month-long reading');
+assert.equal(translateSkyFinancialReading(sky,{asOfDate:'2026-12-06'}).available,false);
+for(const mutate of [p=>p.from='2026-12-07',p=>p.to='2027-01-05',p=>p.scanDays=29,p=>p.astrologyContext.timeZone='Asia/Tokyo',p=>delete p.astrologyContext]){
+ const period=structuredClone(reading.periods[0]);mutate(period);assert.equal(translateStockFinancialReading(reading,period).sections[0].available,false);
+}
+const otherReference={...reading,referenceDate:'2000-01-02'};
+assert.equal(translateStockFinancialReading(otherReference,reading.periods[0]).sections[0].available,false,'an old chart cannot be presented as a new enterprise date');
+const leap=codeCycleAt('7203','2024-02-28',0);assert.deepEqual(leap.period,{from:'2024-02-29',to:'2024-03-29'});
+assert.throws(()=>codeCycleAt('7203','2026-02-29',0));
+console.log('Bound reading context: hand-calculated numeric examples, all 3 buckets, altered targets/dates/arithmetic, leap-day boundaries and single-instant sky horizon passed');
+
+const jstSky={...sky,date:'2026-12-06',calculatedAt:'2026-12-05T15:30:00Z',calendarTimeZone:'Asia/Tokyo'};
+traceable(translateSkyFinancialReading(jstSky));
+assert.equal(translateSkyFinancialReading({...jstSky,date:'2026-12-05'}).available,false,'date labels must agree with the instant in the selected zone');
+assert.equal(translateSkyFinancialReading({...jstSky,calendarTimeZone:'unsupported'}).available,false);
