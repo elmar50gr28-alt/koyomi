@@ -266,11 +266,69 @@
   8:['何を実現したいのか、具体的な形で伝えてみて。','成果を目指す時、自分が使える時間や力も確かめて。','やってきたことの中で、役立った部分を自分でも認めてあげて。'],
   9:['続けたいものと、役目を終えたものを見分けてみて。','区切りたいことがあるなら、残したい約束も一緒に考えて。','過去の経験から、これからも持っていきたいものを選んで。']
  };
+ // App-authored applications of the two existing meanings, not compatibility
+ // grades or a historical Kabbalah rule. Keys are unordered; source roles stay ordered.
+ const ROLE_PAIR_READINGS={
+  '1-2':['自分で決めることと、相手と相談することを分ける読みです。','提案したい案があるなら、譲れない目的と相談できる条件を伝えます。'],
+  '1-3':['始めたい意志を、相手に伝わる表現へつなぐ読みです。','新しい案を出すなら、やりたい理由と最初に試すことを短く説明します。'],
+  '1-4':['始める意欲に、続けられる手順を添える読みです。','着手したい用事について、最初の作業と無理なく続ける頻度を決めます。'],
+  '1-5':['自分で選ぶ方向と、経験を通して変えられる方法を分ける読みです。','試したい案があるなら、目的は残し、試した後に方法を見直す日を決めます。'],
+  '1-6':['自分の希望と、大切な人や物事への責任を両方扱う読みです。','引き受けたい役割でも、自分が望む部分と周囲から頼まれた部分を分けます。'],
+  '1-7':['自分で動き出す意志に、納得するための確認を添える読みです。','始めたい案について、今分かることと着手前に調べたいことを並べます。'],
+  '1-8':['自分が始めたいことを、実現したい成果と結びつける読みです。','提案するなら、目的だけでなく、必要な時間と何をもって完了とするかを伝えます。'],
+  '1-9':['新しく始めることと、区切りをつけることの順序を考える読みです。','新しい用事を増やす前に、終える作業と引き継ぐ約束を確かめます。'],
+  '2-3':['相手を受け止めることと、自分の思いを表すことを両立する読みです。','会話で相手の希望を聞いたら、自分が楽しみにしていることも伝えます。'],
+  '2-4':['その場で合わせることを、続けられる約束へ整える読みです。','予定を合わせるなら、無理な日を先に共有し、守れる頻度を相談します。'],
+  '2-5':['相手と歩調を合わせながら、やり方を変える余地を残す読みです。','別の方法を試したいなら、一方的に変えず、試す期間と戻す条件を話し合います。'],
+  '2-6':['気持ちを聞くことと、実際に支える範囲を分ける読みです。','相談を受けた時、話を聞いてほしいのか、具体的な手助けが必要なのかを確かめます。'],
+  '2-7':['相手との相談と、自分で考える時間をどちらも確保する読みです。','すぐ返事ができない用件では、考えたい点と返事をする時期を伝えます。'],
+  '2-8':['周囲との合意と、目指す成果を同じ話し合いで扱う読みです。','共同の目標を決めるなら、数字や期限だけでなく、双方の負担も確認します。'],
+  '2-9':['つながりを大切にしながら、役目を終えた約束を見直す読みです。','続けにくい約束があるなら、相手への感謝と、今後できる範囲を伝えます。'],
+  '3-4':['自由に表すことを、形にして届ける手順へつなぐ読みです。','作品や案を作るなら、考えを広げる時間と、仕上げる時間を分けます。'],
+  '3-5':['表現した反応を受け取り、次の試し方へつなぐ読みです。','案を見せたら、伝わった部分を聞き、変える点を選んでもう一度試します。'],
+  '3-6':['思いを伝えることと、相手を大切にする行動をつなぐ読みです。','誰かを励ましたいなら、言葉に加えて、相手が望む手助けを聞きます。'],
+  '3-7':['浮かんだ思いと、調べて確かめたことを分けて伝える読みです。','意見を話すなら、自分の感想と、根拠を確認できた部分を言い分けます。'],
+  '3-8':['伝えたい魅力と、実現に必要な条件を一緒に示す読みです。','企画を提案するなら、楽しさや良さに加えて、費用と担当も説明します。'],
+  '3-9':['経験を言葉にし、残すものと区切るものを選ぶ読みです。','終えた活動を振り返るなら、覚えておきたい工夫を記録してから片づけます。'],
+  '4-5':['守る土台と、試しに変える部分を切り分ける読みです。','慣れた手順を見直すなら、必要な確認は残し、変更は一か所から試します。'],
+  '4-6':['支え続ける気持ちを、無理のない分担に置き換える読みです。','定期的な頼まれごとは、担当と頻度を決め、一人に偏らないか確かめます。'],
+  '4-7':['続けてきた手順を、理由まで理解して使う読みです。','作業が滞るなら、慣例のまま進めず、必要な工程と省ける工程を調べます。'],
+  '4-8':['日々の積み重ねと、目標への進み具合を結びつける読みです。','続けている仕事は、作業量だけでなく、目的に役立った成果も振り返ります。'],
+  '4-9':['積み重ねたものから、今後も使う土台を選び直す読みです。','長く続けた用事を見直すなら、役立つ手順は残し、不要な作業を整理します。'],
+  '5-6':['試したい変化と、守りたい約束を両方確かめる読みです。','予定や方法を変えるなら、影響を受ける人に相談し、支援が必要な点を確認します。'],
+  '5-7':['試して得た経験を、自分の理解に結びつける読みです。','新しい方法を使ったら、印象だけで決めず、何が変わったかを確かめます。'],
+  '5-8':['変化を試す時に、使える資源と成果の確かめ方を決める読みです。','新しい取組みは、試す期間と予算を決め、続けるかを結果から見直します。'],
+  '5-9':['変えたいことを探す前に、終えることと引き継ぐことを整理する読みです。','次の活動へ移るなら、前の約束や残る支払いを確かめてから予定を組みます。'],
+  '6-7':['人を支えることと、自分が理解し納得する時間を両立する読みです。','頼まれごとが分からない時は、抱え込む前に内容を聞き、調べる時間を取ります。'],
+  '6-8':['大切なものを守る目的と、それを続けるための資源を一緒に考える読みです。','支援を続けるなら、相手の必要だけでなく、自分の時間と費用も確かめます。'],
+  '6-9':['責任を果たすことに、役割を終える準備も含めて読む組合せです。','役割を返したい時は、最後まで担う範囲と、引き継ぐ相手や内容を相談します。'],
+  '7-8':['十分に理解したい気持ちを、現実の判断条件へつなぐ読みです。','調べている案は、決めるために必要な情報と、調査に使える時間を整理します。'],
+  '7-9':['経験を振り返り、理解したことを次に持っていく読みです。','終わった用事について、反省だけでなく、次にも使える学びを言葉にします。'],
+  '8-9':['成果を受け取ることと、完了後の整理を一緒に考える読みです。','取組みを終える時は、得たものと使った費用を確かめ、残る手続きも片づけます。']
+ };
+ const ROLE_SHARED_READINGS={
+  1:['自分の意志で始めることが、二つの位置に共通するテーマです。','自分で決めたい範囲と、人に相談したい範囲を書き分けます。'],
+  2:['相手と歩調を合わせることが、二つの位置に共通するテーマです。','相手の都合を聞くのと同じように、自分の希望も話し合いに含めます。'],
+  3:['思いを表現することが、二つの位置に共通するテーマです。','伝えたいことを選び、表す時間と静かに過ごす時間を自分で決めます。'],
+  4:['続けられる土台を作ることが、二つの位置に共通するテーマです。','決めた手順でも、今の負担に合わない部分がないかを振り返ります。'],
+  5:['経験しながら選び直すことが、二つの位置に共通するテーマです。','変えてみたい方法と、今のまま残したい方法を分けて考えます。'],
+  6:['大切なものを育てることが、二つの位置に共通するテーマです。','支える相手や用事と、自分が休むために必要な分担を一緒に考えます。'],
+  7:['自分で納得するまで考えることが、二つの位置に共通するテーマです。','調べたい点を絞り、途中でも人に相談してよい時点を決めます。'],
+  8:['望む成果を形にすることが、二つの位置に共通するテーマです。','目標への進み具合と、続けるための時間や費用を一緒に確かめます。'],
+  9:['経験を受け取り、区切りを選ぶことが、二つの位置に共通するテーマです。','終えたい用事があるなら、残す経験と守る約束を確かめてから区切ります。']
+ };
+ function roleConnectionOf(focus){
+  if(!focus)return null;
+  const same=focus.birth===focus.name,key=[focus.birth,focus.name].sort((a,b)=>a-b).join('-'),row=same?ROLE_SHARED_READINGS[focus.birth]:ROLE_PAIR_READINGS[key];
+  if(!row)return null;
+  const basis=`生年月日核${focus.birth}／名前核${focus.name}`;
+  return {basis,birth:focus.birth,name:focus.name,relation:same?'shared':'different',principle:row[0],example:row[1],reading:`${basis}を合わせて読むと、${row[0]}たとえば、${row[1]}`};
+ }
  function roleFocus(input){
   if(input.methodId!=='kabbalah')return null;
   const evidence=Array.isArray(input.evidence)?input.evidence:[],find=prefix=>{
    const matches=evidence.filter(x=>new RegExp('^'+prefix+'[0-9]+$').test(String(x)));
-   return matches.length===1?Number(matches[0].slice(prefix.length)):NaN;
+   return matches.length===1&&new RegExp('^'+prefix+'(0|[1-9][0-9]*)$').test(String(matches[0]))?Number(matches[0].slice(prefix.length)):NaN;
   },birth=find('生年月日核'),name=find('名前核'),bridge=find('橋数');
   if(!Object.hasOwn(ROLE_NUMBERS,birth)||!Object.hasOwn(ROLE_NUMBERS,name)||bridge!==Math.abs(birth-name))return null;
   for(const [basis,n]of [[`生年月日核${birth}`,birth],[`名前核${name}`,name]]){
@@ -551,7 +609,7 @@
   if(timeFocus){title=timeFocus.title;body=timeFocus.body+'\n\n'+body;}
   if(['shichu','timing'].includes(input.methodId)&&kind('day-fit')==='caution'&&!(timeFocus&&kind('選択日')==='support'&&!timeFocus.backgroundCautions.length))body+='\n\n選択日の相性には慎重さが残るため、勢いだけで押し切る読みにはしません。';
   const focus=symbolicFocus(input),period=cycleFocus(input),living=livingLanguage(input,items,focus,period);
-  const profile=profileLens(input,items,living,period);
+  const profile=profileLens(input,items,living,period),roleConnection=input.methodId==='kabbalah'&&profile?roleConnectionOf(roleFocus(input)):null;
   if(profile){
    title=profile.title;body=items.map(x=>x.reading.replace('既存の解釈では','この占術では')).join('\n\n');
    if(input.methodId==='kyusei'){
@@ -569,7 +627,7 @@
     if(input.methodId==='name')body=nameDepthBody(input.interpretationAssets);
    }
    if(input.methodId==='astrology')body=`今回の焦点は、選択日の${profile.transitFocus.tp}と、生まれた時の${profile.transitFocus.np}です。二つの天体には「${profile.transitFocus.name}」という${profile.transitFocus.conjunction?'重なり':profile.transitFocus.caution?'緊張':'調和'}を示す配置が出ています。\n\n選択日の${profile.transitFocus.tp}が示す${TRANSIT_INFLUENCE[profile.transitFocus.tp]}性格や将来の出来事を決めるものではなく、今の暮らしを眺める象徴的な手掛かりです。`;
-   if(input.methodId==='kabbalah')body+='\n\n「橋数」は生年月日からの数と名前からの数の差です。二つのテーマを比べるための値で、良し悪しの点数ではありません。';
+   if(input.methodId==='kabbalah')body=roleConnection.reading+'\n\n'+body+'\n\n「橋数」は生年月日からの数と名前からの数の差です。二つのテーマを比べるための値で、良し悪しの点数ではありません。';
    const care=living.body.split('\n\n').pop(),periodLabel={astrology:'選択日の天体の組合せ',numerology:'今年のテーマ',sukuyo:'選択日の距離の読み',kyusei:'本命星のテーマ',name:'名前から得たテーマ',kabbalah:'二つの数のテーマ',rokusei:'独自周期のテーマ'}[input.methodId];
    const entrance=PROFILE_ENTRANCES[living.domain]?.[living.scene];
    living.body=entrance?`${entrance}\n\n${periodLabel}を手掛かりにした読みです。${profile.reading}\n\n${care}`:`「${living.scene}」のような場面に、${periodLabel}を重ねてみましょう。${profile.reading}\n\n${care}`;
@@ -581,7 +639,7 @@
   const background=body+(focus?'\n\n'+focus.bridge:'');
   const timeLife=timeLifeReading(input,items,timeFocus,living);
   const presentation=typeof opening==='string'?{title:opening,body:living.body,background:timeLife?background+'\n\n'+timeLife.text:background,example:living.example,timeLife,conversation:timeLife&&living.example?{body:timeLife.spoken+'\n\n'+living.example.text,reason:timeLife.explanation}:methodConversation(living,profile,focus,body)}:null;
-  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,periodFocus:period,profileFocus:profile,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
+  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,periodFocus:period,profileFocus:profile,roleConnection,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
  }
  function relationshipOf(items,methodId){
   const kind=id=>items.find(x=>x.id===id)?.kind;
