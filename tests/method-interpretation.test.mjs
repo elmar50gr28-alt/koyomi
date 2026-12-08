@@ -255,6 +255,14 @@ for(const role of ['人格','地格','外格','総格']) {
 }
 const repeatedName={...base,methodId:'name',generatedAction:true,evidence:['人格11','地格21','外格31','総格41'],interpretationAssets:['人格11','地格21','外格31','総格41'].map(basis=>({basis,meaning:context.gridMeaning(11)}))};
 const grouped=interpret(repeatedName);for(const basis of repeatedName.evidence)assert.ok(grouped.story.readingBody.includes(basis));
+for(const text of ['仕事や対人で使う力','内側の反応','人との接点','長い目で見る取り組み方'])assert.ok(grouped.story.readingBody.includes(text));
+const distinctName={...repeatedName,interpretationAssets:[{basis:'人格11',meaning:'独立と開始'},{basis:'地格22',meaning:'協調と受容'},{basis:'外格33',meaning:'表現と成長'},{basis:'総格44',meaning:'基礎と試練'}]};
+const distinctBefore=JSON.stringify(distinctName),distinctOut=context.KOYOMI_PERSONA_ADAPTER.applyDivination('元資料',distinctName);
+assert.equal(distinctOut.narrative.quality.pass,true,distinctOut.narrative.quality.issues.join(','));assert.equal(JSON.stringify(distinctName),distinctBefore);
+for(const asset of distinctName.interpretationAssets)assert.ok(distinctOut.text.includes(asset.basis));
+assert.match(interpret(distinctName).story.readingBody,/不幸や能力の低さを示す印ではありません/);
+assert.equal(interpret({...distinctName,date:'2026-12-08'}).story.readingBody,interpret({...distinctName,date:'2026-12-09'}).story.readingBody);
+assert.doesNotMatch(interpret({...base,methodId:'name',interpretationAssets:[{basis:'人格11',meaning:'探究と専門'}]}).story.readingBody,/まだ納得できない点を調べ/);
 assert.equal(grouped.story.readingBody.split('独立と開始').length-1,1,'identical meanings share one explanation while keeping every calculated basis');
 assert.equal(context.KOYOMI_PERSONA_ADAPTER.applyDivination('元資料',repeatedName).narrative.quality.pass,true);
 for(const label of ['0紫白','10紫白','本命0紫白','1紫白余分','constructor','__proto__'])assert.equal(context.KOYOMI_METHOD_INTERPRETATION.nineStarMeaning(label,starDictionary),'');

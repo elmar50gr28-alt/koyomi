@@ -152,6 +152,56 @@
   八白土星:['山の転換／蓄積と継承／頑固さ','積み重ねを残しながら、形を変える','やり方を変えるなら、今まで役立った手順も残してみて。八白土星の蓄積と継承は、理由や注意点を次の人へ渡す場面にも生かせます。慣れているから全部残す、変えるから全部捨てる、の二択にしなくて大丈夫。',['続けてきた方法の中で、残したい工夫と、変えたい部分を分けて。','引き継ぐ用事は、理由や手順も添えて伝えて。','慣れたやり方を変えるなら、今の条件に合うかを確かめて。']],
   九紫火星:['光と知性／評価と洞察／神経過敏','気づく力を、自分を急かさない形で','気になる点が見つかったら、今直す必要があるかを聞いてみて。九紫火星の評価と洞察は、細かな違いを全部欠点にするためではありません。成果を話す時も、どんな工夫で何が変わったかを具体的に添えましょう。',['気づいた点を、今対応したいことと、後で確かめることに分けて。','成果を伝える時は、何を工夫し、何が変わったかを添えて。','評価が気になるなら、実際に期待されている役割を聞いて。']]
  };
+ const NAME_GRID_MEANINGS=['転換','独立と開始','協調と受容','表現と成長','基礎と試練','中心と変化','責任と調和','探究と専門','成果と管理','完成と手放し'];
+ const NAME_GRID_ROLES={
+  人格:['仕事や対人で使う力','依頼への返事や、自分の意見の伝え方に重ねます。'],
+  地格:['内側の反応','慣れない用事で、何を支えに落ち着けるかを考えます。'],
+  外格:['人との接点','初対面や連絡の取り方を振り返る位置です。'],
+  総格:['長い目で見る取り組み方','続ける仕事や役割を、いつ見直すかに重ねます。']
+ };
+ const NAME_MEANING_DETAILS={
+  '独立と開始':'自分の希望と、着手する範囲を言葉にする読みです。助けを断る意味にはしません。',
+  '協調と受容':'相手の希望を聞くことと、自分が担える条件を伝えることを両立する読みです。',
+  '表現と成長':'考えを外へ出し、受け取った反応から磨くテーマです。まず伝えたい点を絞ります。',
+  '基礎と試練':'つまずく手順を確かめ、道具や分担を整える読みです。不幸や能力の低さを示す印ではありません。',
+  '中心と変化':'担う役割を見渡し、残す手順と変える部分を選ぶ読みです。全部を仕切る義務にはしません。',
+  '責任と調和':'大切にしたいことを続けるため、支える範囲と分担を考えるテーマです。',
+  '探究と専門':'まだ納得できない点を調べ、理解を深める読みです。考える時間と相談する時点を分けます。',
+  '成果と管理':'目標を具体的にし、使える時間や費用と照らす読みです。結果だけで自分の価値を決めません。',
+  '完成と手放し':'続けたいことと役目を終えたことを分け、経験を残して区切るテーマです。',
+  '転換':'慣れた方法と別の方法を比べ、変える負担や戻せる条件を確かめる読みです。'
+ };
+ function verifiedNameAsset(asset){
+  const match=String(asset?.basis||'').match(/^(人格|地格|外格|総格)([0-9]+)$/),number=match?Number(match[2]):NaN;
+  return match&&Number.isSafeInteger(number)&&number>0&&asset.meaning===NAME_GRID_MEANINGS[number%10]?{role:match[1],number}:null;
+ }
+ function nameDepthBody(assets){
+  const grouped=new Map(),roles=new Map();
+  for(const asset of assets||[]){if(!asset?.basis||!asset.meaning)continue;const meaning=String(asset.meaning),group=grouped.get(meaning)||{bases:[],verified:true};if(!group.bases.includes(String(asset.basis)))group.bases.push(String(asset.basis));const valid=verifiedNameAsset(asset);group.verified=group.verified&&Boolean(valid);grouped.set(meaning,group);if(valid)roles.set(asset.basis,valid.role);}
+  const interpretations=[...grouped].map(([meaning,group])=>`${group.bases.join('・')}の解釈は「${meaning}」です。`+(group.verified?NAME_MEANING_DETAILS[meaning]:''));
+  const positions=[...roles].map(([basis,role])=>`${basis}は、${NAME_GRID_ROLES[role][0]}を見る位置です。${NAME_GRID_ROLES[role][1]}`);
+  return [...interpretations,...positions,'名前から求めた分類は、日付だけでは変わりません。今日起きる出来事を予測したものではありません。'].join('\n\n');
+ }
+ const DISTANCE_QUESTIONS={
+  命:'たとえば、慣れた頼まれごとへの返事で、今回も同じ引き受け方でよいかを振り返ります。',
+  業胎:'たとえば、以前からの約束や習慣について、今の生活でも続けたい理由があるかを考えます。',
+  栄親:'たとえば、助けてもらった用事で、感謝と今後の分担を互いに言葉にできているかを確かめます。',
+  友衰:'たとえば、親しい相手に説明を省いた用件で、期限や必要な対応が伝わっているかを確かめます。',
+  危成:'たとえば、意見が分かれた作業で、調べる役と決める役を分けられるかを考えます。',
+  安壊:'たとえば、強く惹かれる提案でも、費用・日程・断れる条件を聞いてから選べるかを確かめます。',
+  中間距離:'たとえば、話がかみ合わない用件で、相談する時間や伝え方を変える余地を探します。'
+ };
+ const STAR_QUESTIONS={
+  一白水星:'たとえば、聞き役になった会話で、受け止めた内容と自分が引き受ける責任を分けて考えます。',
+  二黒土星:'たとえば、続けて支えている用事で、頼まれていない負担まで背負っていないかを振り返ります。',
+  三碧木星:'たとえば、新しい案を伝える場面で、思いつきに加えて目的や準備も説明できるかを確かめます。',
+  四緑木星:'たとえば、人の間を取り持つ場面で、双方に同じ条件が伝わっているかを振り返ります。',
+  五黄土星:'たとえば、周囲から頼られる場面で、自分が決める範囲と相談して決める範囲を分けます。',
+  六白金星:'たとえば、完成度を求める作業で、必要な基準と自分で厳しくしている基準を比べます。',
+  七赤金星:'たとえば、会話で用事が決まった場面で、楽しい雰囲気とは別に約束した内容を確かめます。',
+  八白土星:'たとえば、慣れたやり方を変える場面で、残す利点と変える理由を並べて考えます。',
+  九紫火星:'たとえば、人前で考えを示す場面で、見せ方だけでなく伝えたい根拠も添えられるかを確かめます。'
+ };
  const NAME_LENSES={
   '独立と開始':['自分で選ぶ理由を、大切に','選択を人に任せていたなら、「私はこの案がいい」と理由も添えてみて。名前の独立というテーマは、助けを断ることではありません。相談しながらでも、自分が望む方を伝えてよいのです。',['自分が望む案と、その理由を考えてみて。','始めたいことを、必要な準備も添えて相談して。','人に任せていた選択があるなら、自分が決められる範囲を確かめて。']],
   '協調と受容':['合わせる時にも、自分の声を','相手の希望を聞いたら、自分の都合も同じように話してみて。日程なら空けられる日、頼まれごとならできる部分を伝えられます。協調することを、返事を全部「はい」にすることにしなくて大丈夫。',['相手の希望を聞き、自分の希望も伝えて。','引き受ける前に、できる範囲を確かめて。','助けてほしいことがあるなら、具体的な内容を添えて頼んで。']],
@@ -299,9 +349,7 @@
   }else if(input.methodId==='kyusei'){
    for(const asset of input.interpretationAssets||[]){const name=nineStarName(asset?.basis);if(Object.hasOwn(STAR_LENSES,name)&&asset.meaning===STAR_LENSES[name][0]){row=STAR_LENSES[name].slice(1);basis=asset.basis;break;}}
   }else if(input.methodId==='name'){
-   const meanings=['転換','独立と開始','協調と受容','表現と成長','基礎と試練','中心と変化','責任と調和','探究と専門','成果と管理','完成と手放し'];
-   const roles={人格:'仕事や対人で使う力',地格:'内側の反応',外格:'人との接点',総格:'長い目で見る取り組み方'};
-   for(const role of Object.keys(roles)){const asset=(input.interpretationAssets||[]).find(x=>new RegExp('^'+role+'[0-9]+$').test(String(x?.basis||''))),number=Number(asset?.basis.slice(role.length));if(asset&&Number.isSafeInteger(number)&&number>0&&asset.meaning===meanings[number%10]){const found=NAME_LENSES[asset.meaning];row=[found[0],`「${role}」は、${roles[role]}を見る位置です。`+found[1],found[2]];basis=asset.basis;break;}}
+   for(const role of Object.keys(NAME_GRID_ROLES)){const asset=(input.interpretationAssets||[]).find(x=>new RegExp('^'+role+'[0-9]+$').test(String(x?.basis||'')));if(verifiedNameAsset(asset)){const found=NAME_LENSES[asset.meaning];row=[found[0],`「${role}」は、${NAME_GRID_ROLES[role][0]}を見る位置です。`+found[1],found[2]];basis=asset.basis;break;}}
   }else if(input.methodId==='kabbalah'){
    const focus=roleFocus(input);
    if(focus){
@@ -508,9 +556,9 @@
    title=profile.title;body=items.map(x=>x.reading.replace('既存の解釈では','この占術では')).join('\n\n');
    if(input.methodId==='kyusei'){
     const asset=(input.interpretationAssets||[]).find(x=>x?.basis===profile.basis),parts=String(asset?.meaning||'').split('／');
-    body=`「${parts[0]}」というイメージには、${parts[1]}の持ち味と、${parts[2]}への注意が重ねられています。\n\n生まれた年から得たテーマで、今日の出来事や性格を決めつけるものではありません。`;
+    body=`「${parts[0]}」というイメージには、${parts[1]}の持ち味と、${parts[2]}への注意が重ねられています。\n\n${STAR_QUESTIONS[nineStarName(profile.basis)]}\n\n生まれた年から得たテーマで、今日の出来事や性格を決めつけるものではありません。`;
    }
-   if(input.methodId==='sukuyo')body='ここでいう「距離」は、生まれた日と選んだ日の宿（この占術で使う日付の分類）の組合せを指します。相手との物理的な距離や、相手の気持ちではありません。\n\n'+body;
+   if(input.methodId==='sukuyo')body='ここでいう「距離」は、生まれた日と選んだ日の宿（この占術で使う日付の分類）の組合せを指します。相手との物理的な距離や、相手の気持ちではありません。\n\n'+body+'\n\n'+DISTANCE_QUESTIONS[profile.basis.split('：')[0]];
    if(input.methodId==='kabbalah'){
     const focus=roleFocus(input);
     if(focus.birth===focus.name)body=`生年月日核${focus.birth}・名前核${focus.name}に共通するテーマは「${focus.inner[0]}」です。生年月日の位置は内側の長期課題、名前の位置は人前で担う役割を考える象徴として読みます。\n\n`+items.find(x=>x.id==='bridge').reading;
@@ -518,6 +566,7 @@
    if(['name','rokusei'].includes(input.methodId)){
     const grouped=new Map();for(const asset of input.interpretationAssets||[])if(asset?.basis&&asset.meaning){const meaning=String(asset.meaning),bases=grouped.get(meaning)||[];if(!bases.includes(String(asset.basis)))bases.push(String(asset.basis));grouped.set(meaning,bases);}
     body=[...grouped].map(([meaning,bases])=>`${bases.join('・')}の解釈は「${meaning}」です。`).join('\n\n')+'\n\n'+(input.methodId==='name'?'名前から求めた分類は、日付だけでは変わりません。今日起きる出来事を予測したものではありません。':'本アプリ独自の近似周期による参考読みです。「近似」は、簡略化した計算でおおよその周期を求めている、という意味です。');
+    if(input.methodId==='name')body=nameDepthBody(input.interpretationAssets);
    }
    if(input.methodId==='astrology')body=`今回の焦点は、選択日の${profile.transitFocus.tp}と、生まれた時の${profile.transitFocus.np}です。二つの天体には「${profile.transitFocus.name}」という${profile.transitFocus.conjunction?'重なり':profile.transitFocus.caution?'緊張':'調和'}を示す配置が出ています。\n\n選択日の${profile.transitFocus.tp}が示す${TRANSIT_INFLUENCE[profile.transitFocus.tp]}性格や将来の出来事を決めるものではなく、今の暮らしを眺める象徴的な手掛かりです。`;
    if(input.methodId==='kabbalah')body+='\n\n「橋数」は生年月日からの数と名前からの数の差です。二つのテーマを比べるための値で、良し悪しの点数ではありません。';
