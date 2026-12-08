@@ -1,0 +1,9 @@
+.reading-index .method-overview-card{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:15px;text-align:left;min-height:44px;color:inherit;text-decoration:none}
+.method-overview-card strong{font-size:1.05rem}.method-overview-card small{font-weight:400;line-height:1.6}
+.method-overview-preview{font-weight:500;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}
+.method-overview-link{font-size:.85rem;text-decoration:underline;margin-top:auto}
+.method-overview-card[data-reading-status="withheld"],.method-overview-card[data-reading-status="limited"]{border-style:dashed;background:#f2efe8}
+.method-overview-card:focus-visible{outline:3px solid #7b1e17;outline-offset:3px}
+.method-reading-intro{margin:12px;padding:16px;border-left:4px solid #8a6b3d;background:#fff9ee}
+.method-reading-intro h3,.method-reading-intro h4{margin:0 0 7px}.method-reading-intro h4{margin-top:16px}
+.method-reading-intro p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.9;margin:0;font-weight:500}
