@@ -2,7 +2,7 @@
  'use strict';
  function captureForm(doc){
   const value=id=>doc?.getElementById(id)?.value;
-  return root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.capture({birthDate:value('birthDate'),lat:value('latitude'),lon:value('longitude')},{birthTime:value('birthTime'),timeAccuracy:value('birthTimeAccuracy'),utcOffset:value('timezoneOffset')});
+  return root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.capture({birthDate:value('birthDate'),birthTime:value('birthTime'),lat:value('latitude'),lon:value('longitude')},{timeAccuracy:value('birthTimeAccuracy'),utcOffset:value('timezoneOffset')});
  }
  function apply(result,doc){
   if(!result?.astro||!doc)return;

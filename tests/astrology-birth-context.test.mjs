@@ -7,6 +7,8 @@ for(const file of ['reading/astrology-birth-context.js','ui/astrology-birth-cont
 const api=c.KOYOMI_ASTROLOGY_BIRTH_CONTEXT,ui=c.KOYOMI_ASTROLOGY_BIRTH_UI;
 const source={birthDate:new Date(1990,0,1),birthTime:'12:00',lat:35,lon:135},options={timeAccuracy:'exact',utcOffset:9};
 const verified=api.capture(source,options);assert.equal(api.assess(verified).available,true);assert.ok(Object.isFrozen(verified));
+assert.equal(api.assess(api.capture(source,{...options,birthTime:'13:00'})).available,false,'live form time cannot relabel a model calculated for a different time');
+assert.equal(api.assess(api.capture(source,{...options,birthTime:''})).available,false,'an empty field cannot certify a noon fallback');
 const before=JSON.stringify(verified);source.lat=0;source.birthDate.setFullYear(2000);assert.equal(JSON.stringify(verified),before,'a later input mutation must not change the calculation snapshot');
 for(const patch of [{birthTime:''},{birthTime:'24:00'},{birthTime:'12:60'},{timeAccuracy:'unknown'},{timeAccuracy:'approx'},{timeAccuracy:'within30'},{timeAccuracy:'verified'},{birthDate:'1990-02-30'},{latitude:null},{longitude:null},{latitude:91},{longitude:-181},{latitude:NaN},{utcOffset:null},{utcOffset:15},{version:2}]){
  const context={...verified,...patch};assert.equal(api.assess(context).available,false,JSON.stringify(patch));assert.match(api.withheldReading(context),/^【判定保留】/);

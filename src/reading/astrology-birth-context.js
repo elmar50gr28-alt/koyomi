@@ -7,7 +7,7 @@
   const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?value:'';
  }
  function capture(input={},options={}){
-  const time=Object.hasOwn(options,'birthTime')?options.birthTime:input.birthTime;
+  const time=Object.hasOwn(options,'birthTime')&&options.birthTime!==input.birthTime?'':input.birthTime;
   return Object.freeze({version:1,birthDate:dateKey(input.birthDate),birthTime:typeof time==='string'?time:'',timeAccuracy:options.timeAccuracy||'unknown',latitude:number(input.lat),longitude:number(input.lon),utcOffset:number(options.utcOffset)});
  }
  function assess(context,current){
