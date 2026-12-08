@@ -354,18 +354,46 @@
   海王星:['人を思う時、自分の気持ちも','共感と理想',['相手への思いやりと、自分が担えることを分けてみて。','想像で答えを埋めず、相手が話したことを確かめて。','憧れていることを、実際に経験できる形で考えてみて。']],
   冥王星:['全部を変える前に、残したいものを','極端にならず、変えたいことを見る視点',['変えたいことがあるなら、残したい約束も確かめて。','全部か何もなしかで選ばず、変更できる部分を探して。','強くこだわっていることを、信頼できる人と話してみて。']]
  };
+ const TRANSIT_ASPECT_READINGS={
+  合:{angle:0,orbLimit:3,index:0,reading:'二つの象徴が近い方向に重なる読みです。単純な吉凶ではなく、両方のテーマを一緒に扱います。'},
+  セクスタイル:{angle:60,orbLimit:2.5,index:1,reading:'異なる働きが協力する糸口を読む配置です。連絡や試行など、自分から使う機会を作ります。'},
+  スクエア:{angle:90,orbLimit:3,index:2,reading:'二つの働きの進め方がかみ合わない点を探す配置です。順序や分担を変え、両方の条件を確かめます。'},
+  トライン:{angle:120,orbLimit:3,index:3,reading:'二つの働きを無理なく結びつける読みです。すでに使える力や助けを、具体的な用事に生かします。'},
+  オポジション:{angle:180,orbLimit:3,index:4,reading:'向かい合う二つの働きを、一方に寄せずに比べる配置です。交互に扱う時間や分担を考えます。'}
+ };
+ // App-authored examples for the existing transit house, in aspect index order.
+ const TRANSIT_HOUSE_EXAMPLES=[
+  ['新しい役割では、始めたいことと今の余力を一緒に確かめます。','始めたい用事があるなら、手伝ってほしい内容を添えて相談します。','やりたいことと求められる役割が食い違うなら、最初に担う範囲を調整します。','自分が自然にできることを、用意のできた一歩に使います。','自分で進めたいことと周囲に合わせることを分け、それぞれの時間を取ります。'],
+  ['買い物では、欲しい理由と使える予算を同じ場で考えます。','欲しい物があるなら、使い方や費用について詳しい人に聞きます。','欲しい物と予算が合わないなら、買う時期や仕様を見直します。','すでに持っている物や使える技能を生かし、不要な支出を減らします。','今使うお金と残すお金を分け、どちらも必要な理由を確かめます。'],
+  ['連絡する時は、伝えたい考えと相手に聞きたいことを一緒に整理します。','学びたいことがあるなら、質問や短い練習から対話のきっかけを作ります。','説明が食い違う用件は、曖昧な言葉や期限を具体的に聞き直します。','分かりやすかった説明や慣れた連絡方法を、必要な用事に使います。','話す時間と聞く時間を分け、互いの理解を確かめます。'],
+  ['家の用事では、家族の希望と自分が休める条件を一緒に話します。','暮らしで困ることがあるなら、手伝ってほしい用事を具体的に頼みます。','家の予定が重なるなら、担当や時間帯を見直して負担を調整します。','家で落ち着けた習慣や、すでに助け合えている分担を残します。','家族と過ごす時間と一人で休む時間を、どちらも予定に入れます。'],
+  ['作品や遊びでは、表したいことと楽しめる範囲を一緒に考えます。','作りたいものがあるなら、試作品を見せて感想を聞きます。','表したい内容と相手の受け取り方が違うなら、伝え方を試し直します。','得意な表現や楽しめた方法を、今の作品や余暇に生かします。','自分が楽しむ時間と、見せる相手を意識する時間を分けます。'],
+  ['日々の仕事では、必要な作業と休める時間を同じ予定で確かめます。','繰り返す作業で困るなら、手順を教わったり分担を相談したりします。','仕事量と使える時間が合わないなら、順序や担当を調整します。','うまく続いている手順や道具を、今の作業に活用します。','人に応じる時間と自分の作業や休息の時間を分けます。'],
+  ['契約や約束では、自分の希望と相手の条件を一緒に確認します。','一緒に進めたい用事があるなら、協力してほしい点を添えて提案します。','約束の認識が違うなら、担当と期限を決め直してから進めます。','すでに合意できている分担を使い、準備済みの用事を進めます。','相手に合わせる部分と自分が選ぶ部分を分け、双方の条件を話し合います。'],
+  ['共有のお金では、受け取る支援と自分が担う費用を一緒に確かめます。','共同の支出を考えるなら、必要な情報を持ち寄って相談します。','共有財の負担が合わないなら、負担割合や支払時期を見直します。','すでに共有できている資源や手順を、合意した目的に使います。','自分で管理する部分と共同で決める部分を分け、境界を確認します。'],
+  ['新しい学びでは、知りたいことと今の知識を結びつけて考えます。','学びたい分野があるなら、体験講座や詳しい人への質問から試します。','理想の学び方と時間や費用が合わないなら、取り組む範囲を見直します。','前に学んだ知識や経験を、次に理解したいテーマへつなげます。','自分の考えと異なる見方を並べ、急いで一方を否定せず比べます。'],
+  ['仕事の目標では、自分が目指すことと求められる責任を一緒に確認します。','目標に近づくために、必要な協力や助言を具体的に頼みます。','期待される成果と今の条件が合わないなら、期限や担当を相談し直します。','これまで役立った技能や信頼関係を、準備できた仕事に使います。','周囲の評価と自分が続けたい理由を分け、両方から目標を見直します。'],
+  ['仲間との活動では、共通の目標と自分が参加できる範囲を一緒に考えます。','一緒に実現したい案があるなら、小さな役割を持ち寄って試します。','集団の方針と自分の都合が合わないなら、参加の頻度や担当を調整します。','すでにあるつながりや得意分野を、合意した活動に生かします。','皆で決めることと個人で選ぶことを分け、参加の仕方を相談します。'],
+  ['休む時間には、気にかかる用事と今は手放してよい作業を整理します。','一人で抱える用事があるなら、安心して相談できる人に状況を伝えます。','休みたいのに用事が重なるなら、断れる予定や代わってもらう作業を選びます。','落ち着けた過ごし方を使い、予定を詰めずに休む時間を残します。','人のために動く時間と、自分が一人に戻る時間を分けます。']
+ ];
+ function transitReadingOf(focus){
+  if(!focus)return null;
+  const aspect=TRANSIT_ASPECT_READINGS[focus.name],example=TRANSIT_HOUSE_EXAMPLES[focus.house-1][aspect.index];
+  const orbText=focus.orb===0?'0°':focus.orb<.001?'0.001°未満':`約${Number(focus.orb.toFixed(3))}°`;
+  return {basis:`${focus.tp}→出生${focus.np} ${focus.name}（第${focus.house}室）`,referenceAngle:aspect.angle,orb:focus.orb,orbText,principle:aspect.reading,example,
+   reading:`「${focus.name}」（基準角${aspect.angle}°・オーブ${orbText}）です。${aspect.reading}\n\n出生図の${focus.house}番目の生活分野は「${TRANSIT_HOUSE_EXPLANATIONS[focus.house-1]}」です。たとえば、${example}\n\nオーブは基準角からのずれで、的中率ではありません。`};
+ }
  function transitFocus(input,domain){
   if(input.methodId!=='astrology')return null;
   const assets=input.transitAssets,transits=assets?.transits;
   if(!Array.isArray(transits)||!transits.length||transits.length>12)return null;
   if(new Set(transits.map(x=>x&&x.tp+'／'+x.np)).size!==transits.length)return null;
-  const bounds={合:3,セクスタイル:2.5,スクエア:3,トライン:3,オポジション:3};
-  if(transits.some(x=>!x||!Object.hasOwn(TRANSIT_PLANETS,x.tp)||!Object.hasOwn(TRANSIT_PLANETS,x.np)||!Object.hasOwn(bounds,x.name)||typeof x.orb!=='number'||!Number.isFinite(x.orb)||x.orb<0||x.orb>bounds[x.name]||!Number.isInteger(x.house)||x.house<1||x.house>12||assets.planetMeanings?.[x.tp]?.[0]!==TRANSIT_PLANETS[x.tp]||assets.planetMeanings?.[x.np]?.[0]!==TRANSIT_PLANETS[x.np]||assets.houseMeanings?.[x.house-1]!==TRANSIT_HOUSES[x.house-1]))return null;
+  if(transits.some(x=>!x||!Object.hasOwn(TRANSIT_PLANETS,x.tp)||!Object.hasOwn(TRANSIT_PLANETS,x.np)||!Object.hasOwn(TRANSIT_ASPECT_READINGS,x.name)||typeof x.orb!=='number'||!Number.isFinite(x.orb)||x.orb<0||x.orb>TRANSIT_ASPECT_READINGS[x.name].orbLimit||!Number.isInteger(x.house)||x.house<1||x.house>12||assets.planetMeanings?.[x.tp]?.[0]!==TRANSIT_PLANETS[x.tp]||assets.planetMeanings?.[x.np]?.[0]!==TRANSIT_PLANETS[x.np]||assets.houseMeanings?.[x.house-1]!==TRANSIT_HOUSES[x.house-1]))return null;
   let soft=0,hard=0;
   for(const x of transits)if(['スクエア','オポジション'].includes(x.name))hard+=4-Math.min(3,x.orb);else if(x.name==='合')soft+=1.5;else soft+=4-Math.min(3,x.orb);
   if(!Array.isArray(input.evidence)||![`調和トランジット強度${soft.toFixed(1)}`,`緊張トランジット強度${hard.toFixed(1)}`,`主要トランジット${transits.length}件`].every(x=>input.evidence.includes(x)))return null;
   const houses={work:[6,10],relationship:[4,5,7,11],money:[2,8],health:[1,6,12],overall:[]}[domain];
-  const ranked=transits.map((x,index)=>({x,index})).sort((a,b)=>Number(houses.includes(b.x.house))-Number(houses.includes(a.x.house))||a.x.orb-b.x.orb||a.index-b.index),x=ranked[0].x;
+  const planetOrder=Object.keys(TRANSIT_PLANETS),ranked=[...transits].sort((a,b)=>Number(houses.includes(b.house))-Number(houses.includes(a.house))||a.orb-b.orb||planetOrder.indexOf(a.tp)-planetOrder.indexOf(b.tp)||planetOrder.indexOf(a.np)-planetOrder.indexOf(b.np)),x=ranked[0];
   return {tp:x.tp,np:x.np,name:x.name,orb:x.orb,house:x.house,meaning:TRANSIT_HOUSES[x.house-1],caution:['スクエア','オポジション'].includes(x.name),conjunction:x.name==='合',mixed:soft>0&&hard>0};
  }
  const TRANSIT_SPOKEN={
@@ -609,7 +637,7 @@
   if(timeFocus){title=timeFocus.title;body=timeFocus.body+'\n\n'+body;}
   if(['shichu','timing'].includes(input.methodId)&&kind('day-fit')==='caution'&&!(timeFocus&&kind('選択日')==='support'&&!timeFocus.backgroundCautions.length))body+='\n\n選択日の相性には慎重さが残るため、勢いだけで押し切る読みにはしません。';
   const focus=symbolicFocus(input),period=cycleFocus(input),living=livingLanguage(input,items,focus,period);
-  const profile=profileLens(input,items,living,period),roleConnection=input.methodId==='kabbalah'&&profile?roleConnectionOf(roleFocus(input)):null;
+  const profile=profileLens(input,items,living,period),roleConnection=input.methodId==='kabbalah'&&profile?roleConnectionOf(roleFocus(input)):null,transitReading=input.methodId==='astrology'&&profile?transitReadingOf(profile.transitFocus):null;
   if(profile){
    title=profile.title;body=items.map(x=>x.reading.replace('既存の解釈では','この占術では')).join('\n\n');
    if(input.methodId==='kyusei'){
@@ -626,7 +654,7 @@
     body=[...grouped].map(([meaning,bases])=>`${bases.join('・')}の解釈は「${meaning}」です。`).join('\n\n')+'\n\n'+(input.methodId==='name'?'名前から求めた分類は、日付だけでは変わりません。今日起きる出来事を予測したものではありません。':'本アプリ独自の近似周期による参考読みです。「近似」は、簡略化した計算でおおよその周期を求めている、という意味です。');
     if(input.methodId==='name')body=nameDepthBody(input.interpretationAssets);
    }
-   if(input.methodId==='astrology')body=`今回の焦点は、選択日の${profile.transitFocus.tp}と、生まれた時の${profile.transitFocus.np}です。二つの天体には「${profile.transitFocus.name}」という${profile.transitFocus.conjunction?'重なり':profile.transitFocus.caution?'緊張':'調和'}を示す配置が出ています。\n\n選択日の${profile.transitFocus.tp}が示す${TRANSIT_INFLUENCE[profile.transitFocus.tp]}性格や将来の出来事を決めるものではなく、今の暮らしを眺める象徴的な手掛かりです。`;
+   if(input.methodId==='astrology')body=`今回の焦点は、選択日の${profile.transitFocus.tp}と、生まれた時の${profile.transitFocus.np}です。${transitReading.reading}\n\n選択日の${profile.transitFocus.tp}が示す${TRANSIT_INFLUENCE[profile.transitFocus.tp]}性格や将来の出来事を決めるものではなく、今の暮らしを眺める象徴的な手掛かりです。`;
    if(input.methodId==='kabbalah')body=roleConnection.reading+'\n\n'+body+'\n\n「橋数」は生年月日からの数と名前からの数の差です。二つのテーマを比べるための値で、良し悪しの点数ではありません。';
    const care=living.body.split('\n\n').pop(),periodLabel={astrology:'選択日の天体の組合せ',numerology:'今年のテーマ',sukuyo:'選択日の距離の読み',kyusei:'本命星のテーマ',name:'名前から得たテーマ',kabbalah:'二つの数のテーマ',rokusei:'独自周期のテーマ'}[input.methodId];
    const entrance=PROFILE_ENTRANCES[living.domain]?.[living.scene];
@@ -639,7 +667,7 @@
   const background=body+(focus?'\n\n'+focus.bridge:'');
   const timeLife=timeLifeReading(input,items,timeFocus,living);
   const presentation=typeof opening==='string'?{title:opening,body:living.body,background:timeLife?background+'\n\n'+timeLife.text:background,example:living.example,timeLife,conversation:timeLife&&living.example?{body:timeLife.spoken+'\n\n'+living.example.text,reason:timeLife.explanation}:methodConversation(living,profile,focus,body)}:null;
-  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,periodFocus:period,profileFocus:profile,roleConnection,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
+  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,periodFocus:period,profileFocus:profile,roleConnection,transitReading,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
  }
  function relationshipOf(items,methodId){
   const kind=id=>items.find(x=>x.id===id)?.kind;
