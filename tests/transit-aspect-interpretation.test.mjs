@@ -34,6 +34,12 @@ for(const [name,angle] of aspects)for(let house=1;house<=12;house++){
  assert.equal(JSON.stringify(input),before);principles.add(detail.principle);examples.add(detail.example);
 }
 assert.equal(principles.size,5);assert.equal(examples.size,60);
+const agreementExample=name=>interpret(inputFor([{tp:'土星',np:'月',name,house:7,orb:1}])).story.transitReading.example;
+assert.match(agreementExample('合'),/自分の希望と相手の条件/);
+assert.match(agreementExample('セクスタイル'),/協力してほしい点.*提案/);
+assert.match(agreementExample('スクエア'),/認識が違う.*担当と期限を決め直し/);
+assert.match(agreementExample('トライン'),/合意できている分担.*準備済み/);
+assert.match(agreementExample('オポジション'),/相手に合わせる部分と自分が選ぶ部分/);
 // All planet pairs retain their actual ordered roles while gaining the same
 // angle/house explanation. This table never computes replacement positions.
 for(const tp of Object.keys(planets))for(const np of Object.keys(planets)){
