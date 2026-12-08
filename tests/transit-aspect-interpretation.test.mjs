@@ -3,14 +3,15 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
 const context={};vm.createContext(context);
-for(const file of ['src/reading/app-narrative-engine.js','src/reading/method-interpretation.js','src/persona/conversation-adapter.js','src/ui/method-reading-overview.js'])vm.runInContext(await readFile(file,'utf8'),context);
+for(const file of ['src/reading/astrology-birth-context.js','src/reading/app-narrative-engine.js','src/reading/method-interpretation.js','src/persona/conversation-adapter.js','src/ui/method-reading-overview.js'])vm.runInContext(await readFile(file,'utf8'),context);
 const app=await readFile('app.html','utf8');
 for(const name of ['V191R_PLANET_WORDS','V191R_HOUSE_THEMES'])vm.runInContext(app.split(/\r?\n/).find(line=>line.startsWith('const '+name+'=')),context);
 const planets=vm.runInContext('V191R_PLANET_WORDS',context),houses=vm.runInContext('V191R_HOUSE_THEMES',context);
 const scoreLine=app.split(/\r?\n/).find(line=>line.includes("if(key==='astrology'){let soft="));
+const birthContext=context.KOYOMI_ASTROLOGY_BIRTH_CONTEXT.capture({birthDate:new Date(1990,0,1),birthTime:'12:00',lat:35,lon:135},{timeAccuracy:'exact',utcOffset:9});
 const inputFor=transits=>{
  const actual=vm.runInNewContext("let score,factors;const key='astrology',a={transits};"+scoreLine+';({score,factors})',{transits,v191zEphemerisName:()=> 'local'});
- return {methodId:'astrology',domain:'work',date:'2026-12-08',score:Math.max(10,Math.min(96,actual.score)),confidence:72,sourceFirst:true,generatedAction:true,evidence:actual.factors,transitAssets:{transits,planetMeanings:planets,houseMeanings:houses}};
+ return {methodId:'astrology',domain:'work',date:'2026-12-08',score:Math.max(10,Math.min(96,actual.score)),confidence:72,sourceFirst:true,generatedAction:true,evidence:actual.factors,transitAssets:{birthContext,transits,planetMeanings:planets,houseMeanings:houses}};
 };
 const interpret=context.KOYOMI_METHOD_INTERPRETATION.interpret,adapter=context.KOYOMI_PERSONA_ADAPTER;
 const aspects=[['合',0,3],['セクスタイル',60,2.5],['スクエア',90,3],['トライン',120,3],['オポジション',180,3]],principles=new Set(),examples=new Set();
