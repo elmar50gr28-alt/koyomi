@@ -290,6 +290,32 @@
   const match=String(asset?.basis||'').match(/^(年運|月運)(.+)$/),row=match&&Object.hasOwn(CYCLE_LENSES,match[2])?CYCLE_LENSES[match[2]]:null;
   return row&&asset.meaning===row[0]?{basis:asset.basis,period:match[1],stage:match[2],row}:null;
  }
+ function orderedCycleAssets(input){return [...(input.interpretationAssets||[])].sort((a,b)=>Number(String(a?.basis||'').startsWith('月運'))-Number(String(b?.basis||'').startsWith('月運')));}
+ // Different scopes apply the same supplied symbol without inventing events.
+ const CYCLE_SCOPE_SCENES={
+  種子:['始めたい取組みの目的と、続けられる準備を整理する','申し込む前に必要な道具・費用・通う時間を調べる'],
+  緑生:['続けたい習慣の手順と、無理のない頻度を育てる','前に役立った工夫を次の作業で試し、負担を記録する'],
+  立花:['取組みの方向と、何を基準に見直すかを定める','案を見せ、どこについて意見が欲しいか具体的に聞く'],
+  健弱:['予定を詰めすぎず、分担と休める時間を確保する','今ある用事から延期・分担できる部分を相談する'],
+  達成:['実現したい成果と、完成後にも残す工夫を定める','準備済みのものを提出する前に、目的と完了条件を確認する'],
+  乱気:['即答せずに条件を見直せる予定の組み方を考える','返事を持ち帰り、金額・期限・変更条件を書いて確かめる'],
+  再会:['以前の技能や計画から、今も使いたいものを選ぶ','途中の案を取り出し、当時と変わった条件を確認する'],
+  財成:['収支だけでなく、使える時間や人手も見渡す','支払いを決める前に総額と継続費を並べて確認する'],
+  安定:['役立っている方法を残し、担う人が変わっても続く形にする','繰り返す用事の手順と、困った時の相談先を共有する'],
+  陰影:['分からない条件を確かめられる相談先と手順を整える','説明が不足する話は、確認できた事実と期待を分ける'],
+  停止:['用事を増やす前に余力を見渡し、助けを借りる方法を考える','引受ける返事を急がず、今の予定を減らせるか相談する'],
+  減退:['役目を終える用事と、次にも残したい経験を整理する','区切りたい契約や役割について、残る約束と引継ぎを確認する']
+ };
+ function cycleScopeReading(period){
+  const parts=[];
+  if(period.year)parts.push(`一年を通して見る「${period.year}」：${CYCLE_SCOPE_SCENES[period.year][0]}、という使い方です。`);
+  if(period.month)parts.push(`今月に重ねる「${period.month}」：${CYCLE_SCOPE_SCENES[period.month][1]}、という具体例です。`);
+  if(period.year&&period.month){
+   const year=CYCLE_LENSES[period.year],month=CYCLE_LENSES[period.month];
+   parts.push(month[1]==='protect'?'両立の仕方：年の目標があっても、今月は負担や未確認の条件を先に見直します。':year[1]==='protect'?'両立の仕方：今月の候補を考える時も、年の注意を残し、長く背負う約束を増やさない範囲を選びます。':period.year===period.month?'両立の仕方：同じテーマを年の方針と月の具体例に分けます。同じ名前が重なっても、効果や成功率が倍になる意味ではありません。':'両立の仕方：年の方針を背景に、今月の具体例が今の予定や余力に合うか確かめます。');
+  }
+  return parts.join('\n\n');
+ }
  function cycleFocus(input){
   if(input.methodId!=='rokusei')return null;
   const assets=(input.interpretationAssets||[]).filter(x=>/^(年運|月運)/.test(String(x?.basis||''))),parsed=assets.map(cycleAsset);
@@ -716,9 +742,10 @@
     if(focus.birth===focus.name)body=`生年月日核${focus.birth}・名前核${focus.name}に共通するテーマは「${focus.inner[0]}」です。生年月日の位置は内側の長期課題、名前の位置は人前で担う役割を考える象徴として読みます。\n\n`+items.find(x=>x.id==='bridge').reading;
    }
    if(['name','rokusei'].includes(input.methodId)){
-    const grouped=new Map();for(const asset of input.interpretationAssets||[])if(asset?.basis&&asset.meaning){const meaning=String(asset.meaning),bases=grouped.get(meaning)||[];if(!bases.includes(String(asset.basis)))bases.push(String(asset.basis));grouped.set(meaning,bases);}
+    const grouped=new Map();for(const asset of input.methodId==='rokusei'?orderedCycleAssets(input):input.interpretationAssets||[])if(asset?.basis&&asset.meaning){const meaning=String(asset.meaning),bases=grouped.get(meaning)||[];if(!bases.includes(String(asset.basis)))bases.push(String(asset.basis));grouped.set(meaning,bases);}
     body=[...grouped].map(([meaning,bases])=>`${bases.join('・')}の解釈は「${meaning}」です。`).join('\n\n')+'\n\n'+(input.methodId==='name'?'名前から求めた分類は、日付だけでは変わりません。今日起きる出来事を予測したものではありません。':'本アプリ独自の近似周期による参考読みです。「近似」は、簡略化した計算でおおよその周期を求めている、という意味です。');
     if(input.methodId==='name')body=nameDepthBody(input.interpretationAssets);
+    if(input.methodId==='rokusei'&&period)body+='\n\n'+cycleScopeReading(period);
    }
    if(input.methodId==='astrology')body=`今回の焦点は、選択日の${profile.transitFocus.tp}と、生まれた時の${profile.transitFocus.np}です。${transitReading.reading}\n\n選択日の${profile.transitFocus.tp}が示す${TRANSIT_INFLUENCE[profile.transitFocus.tp]}性格や将来の出来事を決めるものではなく、今の暮らしを眺める象徴的な手掛かりです。`;
    if(input.methodId==='kabbalah')body=roleConnection.reading+'\n\n'+body+'\n\n「橋数」は生年月日からの数と名前からの数の差です。二つのテーマを比べるための値で、良し悪しの点数ではありません。';
@@ -780,7 +807,7 @@
    const lodge=lodgeData(input).pair;if(lodge){add('birth-lodge',lodge.birth.basis,`本命宿のテーマは「${lodge.birth.row[1]}」です。`);add('day-lodge',lodge.day.basis,'選択日の宿との組合せを読みます。');}
    const rel=facts.find(x=>/^(命|業胎|栄親|友衰|危成|安壊|中間距離)：/.test(x));if(rel)add('distance',rel,`選択日との距離は「${rel.split('：')[1]}」という既存の解釈です。相手との相性や相手の意思を判定した結果ではありません。`);
   }else if(['kyusei','name','rokusei'].includes(input.methodId)){
-   const paired=input.methodId==='kyusei'?profilePeriodData(input).pair:null,assets=paired?[paired.birth,paired.period].map(row=>(input.interpretationAssets||[]).find(x=>x?.basis===row.basis)):input.interpretationAssets||[];
+   const paired=input.methodId==='kyusei'?profilePeriodData(input).pair:null,assets=paired?[paired.birth,paired.period].map(row=>(input.interpretationAssets||[]).find(x=>x?.basis===row.basis)):input.methodId==='rokusei'?orderedCycleAssets(input):input.interpretationAssets||[];
    for(const x of assets){if(x?.basis&&x?.meaning){const cycle=input.methodId==='rokusei'?cycleAsset(x):null;add(String(x.basis),String(x.basis),`既存の解釈では「${x.meaning}」を扱います。`,cycle?({forward:'support',test:'neutral',protect:'caution'})[cycle.row[1]]:x.kind||'neutral')}}
    if(input.methodId==='name'&&items.length)items[items.length-1].reading+='名前から求めた分類は、日付だけでは変わりません。今日起きる出来事を予測したものではありません。';
    if(input.methodId==='rokusei'&&items.length)items[items.length-1].reading+='本アプリ独自の近似周期による参考読みです。「近似」は、簡略化した計算でおおよその周期を求めている、という意味です。';
