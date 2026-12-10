@@ -60,6 +60,7 @@
  };
  const ORACLE_ROLES={tarot:['自分の立場','障害','最終結果'],runes:['現在の核','越える課題','次の一手']};
  function sourceIssue(input={}){
+  if(input.methodId==='sukuyo')return lodgeData(input).issue;
   if(['numerology','kyusei'].includes(input.methodId))return profilePeriodData(input).issue;
   if(!Object.hasOwn(ORACLE_ROLES,input.methodId)||!Array.isArray(input.symbols))return '';
   const rows=input.symbols.filter(x=>x&&ORACLE_ROLES[input.methodId].includes(x.pos));
@@ -706,7 +707,10 @@
     body=`「${parts[0]}」というイメージには、${parts[1]}の持ち味と、${parts[2]}への注意が重ねられています。\n\n${STAR_QUESTIONS[nineStarName(profile.basis)]}\n\n生まれた年から得たテーマで、今日の出来事や性格を決めつけるものではありません。`;
    }
    if(profilePeriod)body=input.methodId==='numerology'?profilePeriod.reading:profilePeriod.reading+'\n\n'+body;
-   if(input.methodId==='sukuyo')body='ここでいう「距離」は、生まれた日と選んだ日の宿（この占術で使う日付の分類）の組合せを指します。相手との物理的な距離や、相手の気持ちではありません。\n\n'+body+'\n\n'+DISTANCE_QUESTIONS[profile.basis.split('：')[0]];
+   if(input.methodId==='sukuyo'){
+    const lodge=lodgeData(input).pair;
+    body=(lodge?lodgeReading(lodge)+'\n\n':'')+'ここでいう「距離」は、生まれた日と選んだ日の宿（この占術で使う日付の分類）の組合せを指します。相手との物理的な距離や、相手の気持ちではありません。\n\n'+body+'\n\n'+DISTANCE_QUESTIONS[profile.basis.split('：')[0]];
+   }
    if(input.methodId==='kabbalah'){
     const focus=roleFocus(input);
     if(focus.birth===focus.name)body=`生年月日核${focus.birth}・名前核${focus.name}に共通するテーマは「${focus.inner[0]}」です。生年月日の位置は内側の長期課題、名前の位置は人前で担う役割を考える象徴として読みます。\n\n`+items.find(x=>x.id==='bridge').reading;
@@ -773,6 +777,7 @@
    if(paired)add('life',paired.birth.basis,`生年月日からのテーマは「${paired.birth.meaning}」です。長く振り返るための象徴として読みます。`);
    if(year&&meaning)add('year',year.basis,`今年のテーマは「${meaning}」です。一年の取り組み方を考える材料で、今日だけの吉凶ではありません。`);
   }else if(input.methodId==='sukuyo'){
+   const lodge=lodgeData(input).pair;if(lodge){add('birth-lodge',lodge.birth.basis,`本命宿のテーマは「${lodge.birth.row[1]}」です。`);add('day-lodge',lodge.day.basis,'選択日の宿との組合せを読みます。');}
    const rel=facts.find(x=>/^(命|業胎|栄親|友衰|危成|安壊|中間距離)：/.test(x));if(rel)add('distance',rel,`選択日との距離は「${rel.split('：')[1]}」という既存の解釈です。相手との相性や相手の意思を判定した結果ではありません。`);
   }else if(['kyusei','name','rokusei'].includes(input.methodId)){
    const paired=input.methodId==='kyusei'?profilePeriodData(input).pair:null,assets=paired?[paired.birth,paired.period].map(row=>(input.interpretationAssets||[]).find(x=>x?.basis===row.basis)):input.interpretationAssets||[];
@@ -858,5 +863,57 @@
   const parts=period.meaning.split('／'),theme=same?'同じ星のテーマを、生まれ持った分類と選択日の行動の両方から振り返る読みです。':`日盤の「${parts[0]}」は、${parts[1]}を生かす時に、${parts[2]}にも目を向けるテーマです。`;
   return {...pair,reading:`${birth.basis}は出生年のテーマ、${period.basis}は選択日の行動を考えるテーマです。${theme}\n\nたとえば、${DAY_STAR_EXAMPLES[period.number-1]}\n\n日盤はあなたの性格が日替わりで変わる意味ではありません。`};
  }
- root.KOYOMI_METHOD_INTERPRETATION=Object.freeze({interpret,nineStarMeaning,sourceIssue,profilePeriodAssets,profilePeriodIssue});
+ // App-authored applications of the shipped keywords, not historical quotations
+ // or empirically established personality/forecast claims.
+ const LODGE_ROWS=[
+  ['昴宿','気品・蓄積','大切な道具や記録を選び、手入れして残す','体裁を整えるために必要な相談まで控えない'],
+  ['畢宿','完成・堅実','仕上がりの基準を決め、最後の確認まで進める','完成にこだわって途中の変更を拒まない'],
+  ['觜宿','言葉・探究','分からない言葉を質問し、調べた答えを共有する','細部の指摘だけで用件全体を止めない'],
+  ['参宿','行動・突破','止まっている用事の障害を挙げ、試せる部分から動く','勢いで他の人の同意を省かない'],
+  ['井宿','交流・発信','知らせたい内容と届ける相手を整理して伝える','情報を広める前に出所と公開範囲を確かめる'],
+  ['鬼宿','慈愛・守護','困っている人に必要な手助けを聞いてから力を貸す','相手に代わって何でも決めてしまわない'],
+  ['柳宿','情念・深さ','大切にしている理由を、落ち着いて話せる言葉にする','思いの強さから相手にも同じ反応を求めない'],
+  ['星宿','誇り・表現','自分が守りたい方針を、作品や説明に表す','誇りを守るために助言まで遠ざけない'],
+  ['張宿','拡張・華','案の魅力を見せ、広げるために必要な準備を相談する','見栄えだけで費用や担当を決めない'],
+  ['翼宿','調整・奉仕','皆が進めやすいよう作業の順番や分担を整える','調整役として自分だけが負担を引き受けない'],
+  ['軫宿','移動・変化','場所や方法を変える前後で必要な連絡をまとめる','変更を重ねて約束の所在を曖昧にしない'],
+  ['角宿','始動・正義','始める目的と、関係者に公平な条件を言葉にする','自分の正しさだけで他の事情を切り捨てない'],
+  ['亢宿','結束・頑固','協力する人と守りたい約束を確認する','仲間内の決まりを事情に関係なく押し付けない'],
+  ['氐宿','計画・執着','目標から必要な工程を逆算して書き出す','決めた計画に固執せず変更の理由を聞く'],
+  ['房宿','情熱・親密','親しい人にも大切にしたい希望を具体的に伝える','親しさを理由に相手の境界を越えない'],
+  ['心宿','洞察・秘密','気づいた点を事実と推測に分け、確認できる問いにする','察した内容を相手の本音と断定しない'],
+  ['尾宿','粘り・継承','続けてきた工夫を記録し、次に担う人へ渡す','耐えることだけを続ける価値にしない'],
+  ['箕宿','自由・旅','違う場所や方法を比べ、自分に必要な経験を選ぶ','自由を求める時も残っている約束を確かめる'],
+  ['斗宿','責任・蓄財','任された役割と使える時間や予算を並べて確認する','責任感から使えない資源まで引き受けない'],
+  ['女宿','感性・関係','感じた違和感を、相手に尋ねられる言葉に直す','気持ちを察するだけで合意したことにしない'],
+  ['虚宿','理想・孤独','理想の形を描き、一人で考えた案を相談に持ち出す','理解されないと決めて相談の機会を閉じない'],
+  ['危宿','危機察知・独立','気になる条件を挙げ、自分で確認する手順を作る','宿の名前だけで危険や不幸を予想しない'],
+  ['室宿','住居・守り','落ち着いて過ごす場所や作業環境を整える','守りたい範囲を広げすぎて変更を拒まない'],
+  ['壁宿','協力・芸術','案や作品を持ち寄り、互いが担う部分を相談する','調和を優先して自分の希望を隠さない'],
+  ['奎宿','美意識・規律','大切な基準を明確にし、手順や見せ方を整える','好みの違いまで正誤として裁かない'],
+  ['婁宿','社交・機敏','相手の都合を聞き、用件に応じた連絡方法を選ぶ','早く応じようとして約束を増やしすぎない'],
+  ['胃宿','食・実務','毎日の用事に必要な物と手順を揃える','実務の効率だけで休む時間を削らない']
+ ];
+ function sukuyoAssets(factors,names,keywords){
+  if(!Array.isArray(factors))return [];
+  return factors.filter(x=>/^(本人|選択日)[^：]+宿$/.test(String(x))).map(basis=>{const name=String(basis).replace(/^(本人|選択日)/,''),index=LODGE_ROWS.findIndex(x=>x[0]===name),row=LODGE_ROWS[index];return {basis:String(basis),meaning:row&&names?.[index]===name&&keywords?.[index]===row[1]?row[1]:''};});
+ }
+ function lodgeData(input){
+  const facts=Array.isArray(input.evidence)?input.evidence.map(String):[],assets=Array.isArray(input.interpretationAssets)?input.interpretationAssets:[];
+  const labeled=x=>/^(本人|選択日)(?!：)/.test(x)&&!/^選択日[+-]?\d/.test(x);
+  if(!facts.some(labeled)&&!assets.some(x=>labeled(String(x?.basis||''))))return {issue:'',pair:null};
+  const invalid=()=>({issue:'【判定保留】\n本命宿・選択日の宿・距離の関係を確認できません。宿の名称、意味の資料、重複や旧暦換算を確認して再鑑定してください。',pair:null}),rows=[];
+  for(const role of ['本人','選択日']){
+   const values=facts.filter(x=>x.startsWith(role)&&!x.startsWith(role+'：')),found=assets.filter(x=>String(x?.basis||'').startsWith(role));
+   if(values.length!==1||found.length!==1||found[0].basis!==values[0])return invalid();
+   const name=values[0].slice(role.length),index=LODGE_ROWS.findIndex(x=>x[0]===name),row=LODGE_ROWS[index];
+   if(!row||found[0].meaning!==row[1])return invalid();rows.push({basis:values[0],index,row});
+  }
+  const distances=facts.filter(x=>/^(命|業胎|栄親|友衰|危成|安壊|中間距離)：/.test(x)),relation=root.KOYOMI_TRADITIONAL_CALENDAR?.relation?.(rows[0].index,rows[1].index);
+  if(distances.length!==1||!relation||!Object.hasOwn(DISTANCE_LENSES,distances[0])||distances[0].split('：')[0]!==relation.group)return invalid();
+  return {issue:'',pair:{birth:rows[0],day:rows[1]}};
+ }
+ function sukuyoIssue(factors,names,keywords){return lodgeData({evidence:factors,interpretationAssets:sukuyoAssets(factors,names,keywords)}).issue;}
+ function lodgeReading(pair){const {birth,day}=pair;return `本命宿は${birth.row[0]}、テーマは「${birth.row[1]}」です。たとえば、${birth.row[2]}場面に重ねられます。一方で、${birth.row[3]}ことも大切です。\n\n${day.basis}は今回の日付の分類です。本命宿のテーマが日替わりで変わるという意味ではありません。これは既存キーワードを暮らしに結び付ける本アプリの解釈で、性格や出来事の断定ではありません。`;}
+ root.KOYOMI_METHOD_INTERPRETATION=Object.freeze({interpret,nineStarMeaning,sourceIssue,profilePeriodAssets,profilePeriodIssue,sukuyoAssets,sukuyoIssue});
 })(typeof globalThis!=='undefined'?globalThis:this);

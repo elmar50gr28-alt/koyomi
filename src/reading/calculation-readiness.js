@@ -33,7 +33,7 @@
   const birthScope=method==='astrology'?(root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.assess(input.astrologyBirthContext,input.astrologyCurrentContext)||{available:false,reasons:['鑑定時の出生情報を確認できません。']}):null;
   if(birthScope&&!birthScope.available)limits.push(...birthScope.reasons,'正確な出生情報が揃うまで、出生図の詳細鑑定は判定保留です');
   const oracleIssue=['tarot','runes'].includes(method)&&typeof input.oracleSourceIssue==='string'?input.oracleSourceIssue:'';
-  const profileIssue=['numerology','kyusei'].includes(method)&&typeof input.profilePeriodSourceIssue==='string'?input.profilePeriodSourceIssue:'',dataIssue=oracleIssue||profileIssue;
+  const profileIssue=['numerology','kyusei'].includes(method)&&typeof input.profilePeriodSourceIssue==='string'?input.profilePeriodSourceIssue:'',lodgeIssue=method==='sukuyo'&&typeof input.sukuyoSourceIssue==='string'?input.sukuyoSourceIssue:'',dataIssue=oracleIssue||profileIssue||lodgeIssue;
   if(dataIssue)limits.push(dataIssue.replace(/^【判定保留】\s*/,''));
   const label=dataIssue||birthScope&&!birthScope.available?'要確認':input.validDate&&['tarot','runes'].includes(method)?'象徴補助':input.validDate&&method==='rokusei'?'独自参考':score>=80?'充足':score>=55?'一部制約':'要確認';
   const available=Boolean(input.validDate&&!dataIssue&&!(method==='sukuyo'&&!input.lunarAvailable)&&!(method==='kyusei'&&!input.nineStarAvailable)&&!(method==='name'&&!input.nameComplete)&&!(method==='kabbalah'&&!input.hasRomanName)&&!(birthScope&&!birthScope.available));
