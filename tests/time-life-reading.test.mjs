@@ -58,7 +58,7 @@ for(const prefix of ['const DAY=','const STEMS=','const TERM_NAMES=','const TERM
  const line=lines.find(x=>x.startsWith(prefix));assert.ok(line,prefix);vm.runInContext(line,model);
 }
 for(const name of ['mod','jd','jdn']){const fn=app.match(new RegExp('function '+name+'\\([^)]*\\)\\{[^}]+\\}'));assert.ok(fn);vm.runInContext(fn[0],model);}
-const productionAssets=app.match(/key==='timing'&&r.luck\?(\[.+?\]):key==='kyusei'/)[1];
+const productionAssets=app.match(/key==='timing'&&r.luck\?(\[.+?\]):key===/)[1];
 let actualDailyCases=0;const actualModes=new Set();
 for(const start of ['2024-02-15','2026-09-15','2026-12-15'])for(let day=0;day<30;day++){
  model.stamp=Date.parse(start+'T00:00:00Z')+day*86400000;

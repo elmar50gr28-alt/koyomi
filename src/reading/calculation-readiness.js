@@ -33,9 +33,10 @@
   const birthScope=method==='astrology'?(root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.assess(input.astrologyBirthContext,input.astrologyCurrentContext)||{available:false,reasons:['鑑定時の出生情報を確認できません。']}):null;
   if(birthScope&&!birthScope.available)limits.push(...birthScope.reasons,'正確な出生情報が揃うまで、出生図の詳細鑑定は判定保留です');
   const oracleIssue=['tarot','runes'].includes(method)&&typeof input.oracleSourceIssue==='string'?input.oracleSourceIssue:'';
-  if(oracleIssue)limits.push(oracleIssue.replace(/^【判定保留】\s*/,''));
-  const label=oracleIssue||birthScope&&!birthScope.available?'要確認':input.validDate&&['tarot','runes'].includes(method)?'象徴補助':input.validDate&&method==='rokusei'?'独自参考':score>=80?'充足':score>=55?'一部制約':'要確認';
-  const available=Boolean(input.validDate&&!oracleIssue&&!(method==='sukuyo'&&!input.lunarAvailable)&&!(method==='kyusei'&&!input.nineStarAvailable)&&!(method==='name'&&!input.nameComplete)&&!(method==='kabbalah'&&!input.hasRomanName)&&!(birthScope&&!birthScope.available));
+  const profileIssue=['numerology','kyusei'].includes(method)&&typeof input.profilePeriodSourceIssue==='string'?input.profilePeriodSourceIssue:'',dataIssue=oracleIssue||profileIssue;
+  if(dataIssue)limits.push(dataIssue.replace(/^【判定保留】\s*/,''));
+  const label=dataIssue||birthScope&&!birthScope.available?'要確認':input.validDate&&['tarot','runes'].includes(method)?'象徴補助':input.validDate&&method==='rokusei'?'独自参考':score>=80?'充足':score>=55?'一部制約':'要確認';
+  const available=Boolean(input.validDate&&!dataIssue&&!(method==='sukuyo'&&!input.lunarAvailable)&&!(method==='kyusei'&&!input.nineStarAvailable)&&!(method==='name'&&!input.nameComplete)&&!(method==='kabbalah'&&!input.hasRomanName)&&!(birthScope&&!birthScope.available));
   return{score,label,available,kind:'calculation-readiness',predictiveAccuracy:null,notes:[...new Set([...checks.map(c=>c.description),...limits]),'この指標は的中率ではありません'],checks};
  }
  function formatEvidence(value,english=false){return String(value??'').replace(/^(\d+(?:\.\d+)?)%$/,'$1/100')+(english?' (not predictive accuracy)':'（的中率ではありません）')}
