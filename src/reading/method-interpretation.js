@@ -386,6 +386,7 @@
  function transitFocus(input,domain){
   if(input.methodId!=='astrology')return null;
   const assets=input.transitAssets,transits=assets?.transits;
+  if(!root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.assess(assets?.birthContext).available)return null;
   if(!Array.isArray(transits)||!transits.length||transits.length>12)return null;
   if(new Set(transits.map(x=>x&&x.tp+'／'+x.np)).size!==transits.length)return null;
   if(transits.some(x=>!x||!Object.hasOwn(TRANSIT_PLANETS,x.tp)||!Object.hasOwn(TRANSIT_PLANETS,x.np)||!Object.hasOwn(TRANSIT_ASPECT_READINGS,x.name)||typeof x.orb!=='number'||!Number.isFinite(x.orb)||x.orb<0||x.orb>TRANSIT_ASPECT_READINGS[x.name].orbLimit||!Number.isInteger(x.house)||x.house<1||x.house>12||assets.planetMeanings?.[x.tp]?.[0]!==TRANSIT_PLANETS[x.tp]||assets.planetMeanings?.[x.np]?.[0]!==TRANSIT_PLANETS[x.np]||assets.houseMeanings?.[x.house-1]!==TRANSIT_HOUSES[x.house-1]))return null;
@@ -683,6 +684,7 @@
   return '';
  }
  function interpret(input={}){
+  if(input.methodId==='astrology'&&input.transitAssets&&!root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.assess(input.transitAssets.birthContext).available)return null;
   const facts=Array.isArray(input.evidence)?input.evidence.map(String):[],items=[];
   if(input.methodId==='timing')for(const x of input.interpretationAssets||[])if(x?.basis)facts.push(String(x.basis));
   const add=(id,basis,reading,kind='neutral')=>items.push({id,basis,reading,kind});

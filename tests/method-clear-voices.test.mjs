@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';import {readFile,writeFile} from 'node:fs/promises';import vm from 'node:vm';
 const store=new Map(),ctx={localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}};
-for(const file of ['reading/daily/daily-reading-core.js','reading/app-narrative-engine.js','reading/method-interpretation.js','reading/reading-keepsake.js','reading/method-reading-continuity.js','persona/conversation-adapter.js'])vm.runInNewContext(await readFile('src/'+file,'utf8'),ctx);
+for(const file of ['reading/astrology-birth-context.js','reading/daily/daily-reading-core.js','reading/app-narrative-engine.js','reading/method-interpretation.js','reading/reading-keepsake.js','reading/method-reading-continuity.js','persona/conversation-adapter.js'])vm.runInNewContext(await readFile('src/'+file,'utf8'),ctx);
 let baseline;if(process.env.KOYOMI_VOICE_BASELINE){baseline={KOYOMI_APP_NARRATIVE:ctx.KOYOMI_APP_NARRATIVE};vm.runInNewContext(await readFile(process.env.KOYOMI_VOICE_BASELINE,'utf8'),baseline);}
 const app=await readFile('app.html','utf8'),dictionary={};vm.createContext(dictionary);
 for(const prefix of ['const NUM_FULL=','const NINE_STAR_FULL=','const ROKUSEI_MEAN=','const V191R_PLANET_WORDS=','const V191R_HOUSE_THEMES='])vm.runInContext(app.split(/\r?\n/).find(x=>x.startsWith(prefix)),dictionary);
 const bank=vm.runInContext('({numbers:NUM_FULL,stars:NINE_STAR_FULL,cycles:ROKUSEI_MEAN,planets:V191R_PLANET_WORDS,houses:V191R_HOUSE_THEMES})',dictionary);
+const birthContext=ctx.KOYOMI_ASTROLOGY_BIRTH_CONTEXT.capture({birthDate:new Date(1990,0,1),birthTime:'12:00',lat:35,lon:135},{timeAccuracy:'exact',utcOffset:9});
 const fixtures=[
  {methodId:'shichu',evidence:['大運85','流年30','選択日85']},
  {methodId:'timing',evidence:['大運甲子','流年乙丑'],interpretationAssets:[{basis:'大運85'},{basis:'流年30'},{basis:'選択日85'}]},
- {methodId:'astrology',evidence:['調和トランジット強度0.0','緊張トランジット強度3.5','主要トランジット1件'],transitAssets:{transits:[{tp:'土星',np:'水星',name:'スクエア',orb:.5,house:10}],planetMeanings:bank.planets,houseMeanings:bank.houses}},
+ {methodId:'astrology',evidence:['調和トランジット強度0.0','緊張トランジット強度3.5','主要トランジット1件'],transitAssets:{birthContext,transits:[{tp:'土星',np:'水星',name:'スクエア',orb:.5,house:10}],planetMeanings:bank.planets,houseMeanings:bank.houses}},
  {methodId:'tarot',symbols:[{pos:'自分の立場',name:'月',meaning:'不安・直感'},{pos:'障害',name:'皇帝',meaning:'統率・責任'},{pos:'最終結果',name:'星',meaning:'希望・回復'}]},
  {methodId:'runes',symbols:[{pos:'現在の核',name:'フェオ',meaning:'資産・価値'},{pos:'越える課題',name:'ハガル',meaning:'変化・刷新'},{pos:'次の一手',name:'イサ',meaning:'停止・集中'}]},
  {methodId:'numerology',evidence:['個人年4',bank.numbers[4]]},
@@ -49,7 +50,7 @@ for(const fixture of fixtures)for(const domain of ['work','relationship','money'
 // Cover the shipped themes against every daily scene/example combination.
 const names=['転換','独立と開始','協調と受容','表現と成長','基礎と試練','中心と変化','責任と調和','探究と専門','成果と管理','完成と手放し'];
 const distances=[...app.split(/\r?\n/).find(x=>x.startsWith('function sukuyo(d)')).matchAll(/return '([^']+)'/g)].map(x=>x[1]);
-const themes=[...Object.entries(bank.numbers).map(([n,meaning])=>({methodId:'numerology',evidence:['個人年'+n,meaning]})),...distances.map(basis=>({methodId:'sukuyo',evidence:[basis]})),...Object.entries(bank.stars).map(([star,row],i)=>({methodId:'kyusei',interpretationAssets:[{basis:'本命'+(i+1)+'紫白',meaning:row.join('／')}]})),...names.map((meaning,i)=>({methodId:'name',interpretationAssets:[{basis:'人格'+(i||10),meaning}]})),...Object.entries(bank.cycles).map(([stage,meaning])=>({methodId:'rokusei',interpretationAssets:[{basis:'年運'+stage,meaning},{basis:'月運'+stage,meaning}]})),...Object.keys(bank.planets).map(np=>({...fixtures.find(x=>x.methodId==='astrology'),transitAssets:{transits:[{tp:'土星',np,name:'スクエア',orb:.5,house:10}],planetMeanings:bank.planets,houseMeanings:bank.houses}}))];
+const themes=[...Object.entries(bank.numbers).map(([n,meaning])=>({methodId:'numerology',evidence:['個人年'+n,meaning]})),...distances.map(basis=>({methodId:'sukuyo',evidence:[basis]})),...Object.entries(bank.stars).map(([star,row],i)=>({methodId:'kyusei',interpretationAssets:[{basis:'本命'+(i+1)+'紫白',meaning:row.join('／')}]})),...names.map((meaning,i)=>({methodId:'name',interpretationAssets:[{basis:'人格'+(i||10),meaning}]})),...Object.entries(bank.cycles).map(([stage,meaning])=>({methodId:'rokusei',interpretationAssets:[{basis:'年運'+stage,meaning},{basis:'月運'+stage,meaning}]})),...Object.keys(bank.planets).map(np=>({...fixtures.find(x=>x.methodId==='astrology'),transitAssets:{birthContext,transits:[{tp:'土星',np,name:'スクエア',orb:.5,house:10}],planetMeanings:bank.planets,houseMeanings:bank.houses}}))];
 let themeCases=0;
 for(const fixture of themes)for(const domain of ['work','relationship','money','overall'])for(let day=1;day<=9;day++){
  const input={...fixture,domain,score:55,confidence:80,generatedAction:true,date:`2026-01-${String(day).padStart(2,'0')}`};
