@@ -58,30 +58,84 @@
   money:['支出を減らしたいなら、今の暮らしで必要なものと、買わずに済むものを分けて。','契約をやめたいなら、解約条件と、その後も必要な費用を確かめて。','付き合いの出費を減らしたいなら、次から無理なく払える額を伝えて。'],
   overall:['区切りを付けたい用事があるなら、残る約束と、後で困らない段取りを確かめて。','取り組みを見直すなら、続けたい目的と、減らしたい負担を分けて。','役割を返したいなら、これから担える範囲と、引き継ぐ内容を確かめて。']
  };
+ const ORACLE_ROLES={tarot:['自分の立場','障害','最終結果'],runes:['現在の核','越える課題','次の一手']};
+ function sourceIssue(input={}){
+  if(!Object.hasOwn(ORACLE_ROLES,input.methodId)||!Array.isArray(input.symbols))return '';
+  const rows=input.symbols.filter(x=>x&&ORACLE_ROLES[input.methodId].includes(x.pos));
+  if(ORACLE_ROLES[input.methodId].some(role=>rows.filter(x=>x.pos===role).length>1))return '【判定保留】\n同じ位置に複数の象徴があり、どの結果を採用するか確認できません。位置ごとに一つの結果になっているか確認して再鑑定してください。';
+  if(rows.some(x=>x.reversed!==undefined&&typeof x.reversed!=='boolean'))return '【判定保留】\n象徴の向きを確認できません。正逆・反転の情報を確認して再鑑定してください。';
+  return '';
+ }
+ function symbolIntent(value){
+  if(/終結|手放|清算|刷新|崩壊/.test(value))return'release';
+  if(/境界|防御|守護|警戒|統率/.test(value))return'boundary';
+  if(/停止|休息|保留|内省|忍耐|停滞/.test(value))return'rest';
+  if(/選択|決断|正義|思考|不安/.test(value))return'choice';
+  if(/始まり|始動|再起|転機/.test(value))return'start';
+  return'grow';
+ }
+ const RUNE_LENSES={
+  フェフ:['資源・始動','使える時間・道具・お金を見渡し、始める用事に何を回せるか考える読みです。','使う予定の資源と残したい余力を分け、準備に抜けがないか見直す読みです。'],
+  ウルズ:['生命力・耐久','続けられるペースと、力を使いたい用事を考える読みです。','力任せに続けるより、今の余力と支援を頼める範囲を確かめる読みです。'],
+  スリサズ:['境界・防御','引き受ける役割と、守りたい条件を言葉にする読みです。','必要な境界を守りながら、相談まで断っていないか振り返る読みです。'],
+  アンスズ:['言葉・知らせ','伝えたい内容と聞きたいことを分け、対話につなぐ読みです。','聞き違いや説明の不足を想定し、受け取った内容を確認し直す読みです。'],
+  ライド:['移動・方向','目的地だけでなく、そこへ進む順序や同行者との分担を考える読みです。','予定や進め方を見直し、関わる人と同じ目的を共有できているか確かめる読みです。'],
+  ケナズ:['火・理解','分かったことを言葉や形にし、次に使える理解へつなぐ読みです。','分かったつもりの点を探し、まだ説明できないことを確かめる読みです。'],
+  ゲボ:['贈与・交換','与えることと受け取ることを、互いが無理なく続けられる形で考える読みです。','一方だけが負担を背負っていないか、頼み方や受け取り方を振り返る読みです。'],
+  ウンジョー:['喜び・調和','心地よく過ごせた場面を振り返り、残したい関わり方を選ぶ読みです。','周囲に合わせることと、自分が楽しめることの違いを確かめる読みです。'],
+  ハガラズ:['崩壊・刷新','今の方法で続けにくい点を調べ、変える部分と残す目的を分ける読みです。','一度に全部を変えず、変更の負担や引き継ぐ約束を整理する読みです。'],
+  ナウシズ:['不足・忍耐','必要なものと欲しいものを分け、限られた余力をどう使うか考える読みです。','我慢だけで続けている用事がないか、減らせる負担や頼れる先を探す読みです。'],
+  イサ:['停止・集中','いったん立ち止まり、今確かめる用件に意識を向ける読みです。','保留したままの用事について、再び判断するために必要な情報を考える読みです。'],
+  ヤラ:['収穫・周期','積み重ねた工夫と実際の手応えを比べ、次にも続ける方法を選ぶ読みです。','成果を急ぐ前に、確かめる時点や続け方が今の条件に合うか見直す読みです。'],
+  エイワズ:['転換・粘り','大切な目的を保ちながら、続ける方法を選び直す読みです。','続けたい理由と行き詰まる条件を分け、別の手段を探す読みです。'],
+  ペルソ:['秘密・偶然','まだ分からない情報を残したまま、いくつかの選択肢を比べる読みです。','憶測で説明を埋めず、確かめた事実と未確認のことを分ける読みです。'],
+  アルジズ:['守護・警戒','無理を引き受けない範囲と、困った時の相談先を確認する読みです。','警戒が必要な条件を具体的にし、安心して相談できる相手も考える読みです。'],
+  ソウェイル:['成功・明晰','目的を明確にし、準備できた部分を実際の用事に生かす読みです。','望む見通しと確認できた成果を分け、都合のよい解釈に偏らないか点検する読みです。'],
+  ティワズ:['正義・決断','判断の理由やルールを共有し、双方にとって公正な条件を考える読みです。','自分の正しさだけで決めず、相手の条件や異なる見方を聞き直す読みです。'],
+  ベルカナ:['成長・養育','育てたい用事を選び、小さく続けられる環境を整える読みです。','世話や支援の負担が偏っていないか、分担と休む時間を見直す読みです。'],
+  エワズ:['協力・移行','互いの役割と進む順序を共有し、一緒に動ける条件を考える読みです。','歩調の違いを無理に埋めず、進める速さや担当を相談し直す読みです。'],
+  マンナズ:['共同体・自己','自分の得意と周囲の助けを見渡し、関わり方を選ぶ読みです。','人からの評価と自分が大切にしたいことを分け、担いたい役割を振り返る読みです。'],
+  ラグズ:['感情・直感','気になった感覚を言葉にし、何を大切にしたいのか考える読みです。','感じたことと確かめた事実を分け、気持ちだけで答えを固定しない読みです。'],
+  イングワズ:['結実・内在','外へ出す前に必要な準備を整え、形にする時点を考える読みです。','準備を続ける目的を見直し、何が揃えば次へ進めるかを確かめる読みです。'],
+  オシラ:['継承・所有','受け継いだ経験や持ち物から、今にも役立つものを選ぶ読みです。','慣例や所有へのこだわりを振り返り、今も必要な理由を確かめる読みです。'],
+  ダガズ:['夜明け・転機','見方の違いに気づいたら、試せる方法へつなげる読みです。','急な好転を待つより、今の条件で変えられる部分を確かめる読みです。']
+ };
+ function runeDepth(symbols){
+  const groups=new Map();
+  for(const symbol of symbols){const row=Object.hasOwn(RUNE_LENSES,symbol.name)?RUNE_LENSES[symbol.name]:null;if(!row||row[0]!==symbol.meaning||typeof symbol.reversed!=='boolean')continue;const key=symbol.name+'／'+symbol.reversed,group=groups.get(key)||{symbol,roles:[]};group.roles.push(symbol.pos);groups.set(key,group);}
+  const text=[...groups.values()].map(({symbol,roles})=>`${roles.join('・')}の「${symbol.name}」の補足：${RUNE_LENSES[symbol.name][symbol.reversed?2:1]}`);
+  if(symbols.some(x=>x.reversed===true))text.push('反転の表示は、本アプリでは使い方や偏りを振り返る参考として扱います。');
+  return text.join('\n\n');
+ }
+ function spreadConnectionOf(input){
+  if(!Object.hasOwn(ORACLE_ROLES,input.methodId)||!Array.isArray(input.symbols)||sourceIssue(input))return null;
+  const roles=ORACLE_ROLES[input.methodId];
+  const symbols=roles.map(role=>(input.symbols||[]).find(x=>x?.pos===role&&typeof x.name==='string'&&x.name&&typeof x.meaning==='string'&&x.meaning));if(symbols.some(x=>!x))return null;
+  const [first,challenge,last]=symbols,meaning=String(challenge.meaning),core=meaning.replace(/(?:を素直に使う|の停滞・偏りを見直す)$/,'');
+  const known=input.methodId==='runes'?Object.hasOwn(RUNE_LENSES,challenge.name)&&RUNE_LENSES[challenge.name][0]===meaning:core!==meaning&&['始まり','実行','洞察','育成','統率','規範','選択','前進','制御','内省','転機','均衡','保留','終結','調整','執着','崩壊','希望','不安','成功','再起','完成','行動・情熱','感情・関係','思考・決断','現実・お金'].includes(core);
+  const intent=known?symbolIntent(meaning):null;
+  const checks={rest:'判断する時間や休息を確保してから、次に進める範囲を考えます。',release:'変更が必要な条件を調べ、残したい目的と変える方法を分けます。',boundary:'引き受ける範囲と守りたい条件を明らかにし、合意できるか確かめます。',choice:'分かっている事実と未確認の点を書き分け、選ぶための情報を集めます。',start:'始める勢いが負担にならないか、準備や相手の都合を先に確認します。',grow:'良さを生かそうとし過ぎていないか、量や分担に無理がないか振り返ります。'};
+  const check=!known?'課題の詳しい解釈は元の資料で確認し、次の結果だけで結論を決めないようにします。':challenge.reversed===true?'課題の象徴が反転しているため、その力を使い過ぎたり、避け過ぎたりしていないか振り返ります。':checks[intent];
+  const reading=input.methodId==='tarot'?`「${first.name}」は自分が変えられる姿勢、「${challenge.name}」は確認する条件として読みます。「${last.name}」は、その条件と合わせて考える今後の方向です。${check}`:`「${first.name}」で今のテーマを捉え、「${challenge.name}」で取り組む条件を確かめてから、「${last.name}」を次の行動へつなぎます。${check}`;
+  return {sources:symbols.map(x=>({role:x.pos,name:x.name,meaning:x.meaning,reversed:typeof x.reversed==='boolean'?x.reversed:null})),challengeIntent:intent,reading};
+ }
  function symbolicFocus(input){
   if(!['tarot','runes'].includes(input.methodId))return null;
   const symbols=Array.isArray(input.symbols)?input.symbols:[];
   const role=input.methodId==='tarot'?'自分の立場':'次の一手',symbol=symbols.find(x=>x?.pos===role&&x.name&&x.meaning);
   if(!symbol)return null;
-  function intentOf(value){
-   if(/終結|手放|清算|刷新|崩壊/.test(value))return'release';
-   if(/境界|防御|守護|警戒|統率/.test(value))return'boundary';
-   if(/停止|休息|保留|内省|忍耐|停滞/.test(value))return'rest';
-   if(/選択|決断|正義|思考|不安/.test(value))return'choice';
-   if(/始まり|始動|再起|転機/.test(value))return'start';
-   return'grow';
-  }
-  const intent=intentOf(String(symbol.meaning));
-  const caution=input.methodId==='tarot'&&symbols.some(x=>['障害','最終結果'].includes(x?.pos)&&x.name&&x.meaning&&['release','rest','boundary'].includes(intentOf(String(x.meaning))));
+  const intent=symbolIntent(String(symbol.meaning));
+  const cautionRoles=input.methodId==='tarot'?['障害','最終結果']:['現在の核','越える課題'];
+  const caution=(input.methodId==='runes'&&symbol.reversed===true)||symbols.some(x=>cautionRoles.includes(x?.pos)&&x.name&&x.meaning&&(x.reversed===true||['release','rest','boundary'].includes(symbolIntent(String(x.meaning)))));
   const bridges={
    rest:'急いで答えを出すより、いったん動きを止めて見直す場面へつなげて読めます。',
    release:'終わる出来事の予言としてではなく、続けるものと区切るものを自分で選ぶ手がかりにします。',
    boundary:'引き受ける役割や、自分が守りたい範囲を考える手がかりにします。',
    choice:'答えを人に合わせる前に、何を大切にして選ぶかを考える手がかりにします。',
-   start:caution?'始めたい気持ちを大切にしつつ、障害や最終結果に出ている注意も合わせて、進め方を確かめる場面へつなげます。':'準備ができたことを、実際に始める場面へつなげて読めます。',
+   start:caution?(input.methodId==='tarot'?'始めたい気持ちを大切にしつつ、障害や最終結果に出ている注意も合わせて、進め方を確かめる場面へつなげます。':'次の行動を選ぶ時も、反転や越える課題の注意を踏まえ、始める範囲と準備を確かめる読みです。'):'準備ができたことを、実際に始める場面へつなげて読めます。',
    grow:'象徴の言葉を、今の暮らしのどこで使えるか考える入口にします。'
   };
-  return {name:String(symbol.name),role,intent,caution,bridge:`${role}の「${symbol.name}」を生活に重ねると、${bridges[intent]}`};
+  return {name:String(symbol.name),role,intent,caution,reversed:symbol.reversed===true,bridge:`${role}の「${symbol.name}」を生活に重ねると、${bridges[intent]}`};
  }
  function timeReading(input,items){
   if(!['shichu','timing'].includes(input.methodId))return null;
@@ -105,7 +159,8 @@
    current?.kind==='caution'||caution&&!support?'protect':caution?'test':support?'forward':'test';
   // ISO dates select an application angle. Evidence and the fortune do not change.
   const match=String(input.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/),ordinal=match?Math.floor(Date.UTC(+match[1],+match[2]-1,+match[3])/86400000):0;
-  const care=focus&&Object.hasOwn(SYMBOLIC_CARE,focus.intent)?SYMBOLIC_CARE[focus.intent]:CARE[direction];
+  const careIntent=focus?.intent==='start'&&focus.caution?'choice':focus?.intent;
+  const care=careIntent&&Object.hasOwn(SYMBOLIC_CARE,careIntent)?SYMBOLIC_CARE[careIntent]:CARE[direction];
   const span=rows.length*care.length;
   let offset=0;for(const ch of String(input.methodId||''))offset=(offset+ch.charCodeAt(0))%span;
   // Preserve the scene cycle; rotate an eligible closing daily across calendar boundaries.
@@ -584,7 +639,8 @@
  function methodConversation(living,profile,focus,body){
   if(!living.example||!['work','relationship','money','overall'].includes(living.domain))return null;
   if(profile)return {body:profile.reading+'\n\n'+living.example.text,reason:body,source:'profile',basis:profile.basis};
-  if(focus&&Object.hasOwn(SYMBOL_SPOKEN,focus.intent))return {body:SYMBOL_SPOKEN[focus.intent]+'\n\n'+living.example.text,reason:body,source:'symbol',basis:focus.role+'：'+focus.name};
+  const spokenIntent=focus?.intent==='start'&&focus.caution?'choice':focus?.intent;
+  if(focus&&Object.hasOwn(SYMBOL_SPOKEN,spokenIntent))return {body:SYMBOL_SPOKEN[spokenIntent]+'\n\n'+living.example.text,reason:body,source:'symbol',basis:focus.role+'：'+focus.name};
   return null;
  }
  function storyOf(input,items){
@@ -626,6 +682,7 @@
     else if(!symbolicFocus(input))body+='もし心に残る言葉があるなら、今の相談のどこに重なるのか、そこから眺めてみてください。';
     if(self&&obstacle&&String(self.meaning).split(/の停滞|を素直/)[0]===String(obstacle.meaning).split(/の停滞|を素直/)[0])body+='同じテーマが自分の立場と障害の両方に出ています。その力を失くすより、どこまで使うかを考える並びです。';
    }
+   if(input.methodId==='runes'){const depth=runeDepth(picked);if(depth)body+='\n\n'+depth;}
    invitation=invitation||'いちばん心に残った象徴を、自分の言葉で言い直してみて。';
   }else{
    title={numerology:'今年のテーマを、自分の歩き方に',sukuyo:'人との距離を、もう一度眺めて',kyusei:'自分を変える前に、いる場所を見て',name:'名前に託すものと、今の自分',kabbalah:'人前の役割と、内側の声',rokusei:'今の季節に合う、力の使い方'}[input.methodId];
@@ -635,6 +692,7 @@
    invitation={numerology:'今年のテーマに、今の自分が重なるところを探してみて。',sukuyo:'近さだけでなく、心地よく関われる距離を考えてみて。',kyusei:'力を出しやすい場所や段取りを、思い描いてみて。',name:'名前で期待される役割と、自分が望む役割を見比べてみて。',kabbalah:'人に見せる自分と、休ませたい自分を両方言葉にしてみて。',rokusei:'この周期の言葉を、今の暮らしのどこに使うか考えてみて。'}[input.methodId];
   }
   const timeFocus=timeReading(input,items);
+  const spreadConnection=spreadConnectionOf(input);if(spreadConnection)body=spreadConnection.reading+'\n\n'+body;
   if(timeFocus){title=timeFocus.title;body=timeFocus.body+'\n\n'+body;}
   if(['shichu','timing'].includes(input.methodId)&&kind('day-fit')==='caution'&&!(timeFocus&&kind('選択日')==='support'&&!timeFocus.backgroundCautions.length))body+='\n\n選択日の相性には慎重さが残るため、勢いだけで押し切る読みにはしません。';
   const focus=symbolicFocus(input),period=cycleFocus(input),living=livingLanguage(input,items,focus,period);
@@ -668,7 +726,7 @@
   const background=body+(focus?'\n\n'+focus.bridge:'');
   const timeLife=timeLifeReading(input,items,timeFocus,living);
   const presentation=typeof opening==='string'?{title:opening,body:living.body,background:timeLife?background+'\n\n'+timeLife.text:background,example:living.example,timeLife,conversation:timeLife&&living.example?{body:timeLife.spoken+'\n\n'+living.example.text,reason:timeLife.explanation}:methodConversation(living,profile,focus,body)}:null;
-  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,periodFocus:period,profileFocus:profile,roleConnection,transitReading,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
+  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,spreadConnection,periodFocus:period,profileFocus:profile,roleConnection,transitReading,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
  }
  function relationshipOf(items,methodId){
   const kind=id=>items.find(x=>x.id===id)?.kind;
@@ -684,6 +742,7 @@
   return '';
  }
  function interpret(input={}){
+  if(sourceIssue(input))return null;
   if(input.methodId==='astrology'&&input.transitAssets&&!root.KOYOMI_ASTROLOGY_BIRTH_CONTEXT?.assess(input.transitAssets.birthContext).available)return null;
   const facts=Array.isArray(input.evidence)?input.evidence.map(String):[],items=[];
   if(input.methodId==='timing')for(const x of input.interpretationAssets||[])if(x?.basis)facts.push(String(x.basis));
@@ -702,7 +761,8 @@
    if(focus)add('transit-focus',`選択日の${focus.tp}・生まれた時の${focus.np} ${focus.name}／${focus.meaning}`,`${focus.tp}の「${TRANSIT_PLANETS[focus.tp]}」と生まれた時の${focus.np}の「${TRANSIT_PLANETS[focus.np]}」を、「${focus.meaning}」の領域に重ねて読む配置です。`);
   }else if(['tarot','runes'].includes(input.methodId)){
    const symbols=Array.isArray(input.symbols)?input.symbols:[];
-   const relevant=input.methodId==='tarot'?symbols.filter(x=>['障害','自分の立場','最終結果'].includes(x?.pos)):symbols;
+   const roles=ORACLE_ROLES[input.methodId],rank=x=>{const index=roles.indexOf(x?.pos);return index<0?roles.length:index;};
+   const relevant=(input.methodId==='tarot'?symbols.filter(x=>roles.includes(x?.pos)):symbols.slice()).sort((a,b)=>rank(a)-rank(b));
    for(const card of relevant.slice(0,3)){if(!card||!card.name||!card.meaning)continue;const role=String(card.pos||'今回の象徴');add(role,`${role}：${card.name}${card.reversed?'（反転）':''}`,`「${card.meaning}」を${role}の観点から読みます。`)}
    if(items.length)items[items.length-1].reading+='象徴は相手の気持ちや将来の出来事を確定するものではありません。';
   }else if(input.methodId==='numerology'){
@@ -736,5 +796,5 @@
   const evidenceText=period?story.readingBody:items.map(x=>`「${root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis}」から、${x.reading}`).join('\n');
   return {items,mixed,connection,story,cycleGuidance,check:`相談では、${condition}を現実の情報と照らし合わせます。`,key:JSON.stringify(items.map(x=>[x.id,x.basis,x.reading])),text:(connection?connection+'\n':'')+evidenceText+ (mixed&&!connection&&!period?'\n後押しと注意の両方があります。進められる部分と、調整が必要な部分を分けます。':'')+(limit&&!period?'\n'+limit:''),application};
  }
- root.KOYOMI_METHOD_INTERPRETATION=Object.freeze({interpret,nineStarMeaning});
+ root.KOYOMI_METHOD_INTERPRETATION=Object.freeze({interpret,nineStarMeaning,sourceIssue});
 })(typeof globalThis!=='undefined'?globalThis:this);
