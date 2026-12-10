@@ -218,10 +218,10 @@ vm.runInContext(appLines.find(x=>x.startsWith('const NINE_STAR_FULL=')),context)
 const starDictionary=vm.runInContext('NINE_STAR_FULL',context),starNames=Object.keys(starDictionary);
 assert.equal(starNames.length,9);
 context.window=context;
-const assetExpression=appSource.match(/key==='kyusei'\?\[([\s\S]*?)\]:key==='name'/)[1];
+const assetExpression=appSource.match(/interpretationAssets:(\['numerology','kyusei'\]\.includes\(key\)\?.*?):key==='timing'/)[1]+':undefined';context.key='kyusei';
 const starFixtures=starNames.map((name,index)=>{
  const basis='本命'+(index+1)+'紫白';context.method={factors:[basis]};
- const asset=vm.runInContext('['+assetExpression+']',context)[0];
+ const asset=vm.runInContext(assetExpression,context)[0];
  assert.equal(asset.meaning,starDictionary[name].join('／'),'real rendering integration uses the shipped dictionary for '+basis);
  assert.equal(context.KOYOMI_METHOD_INTERPRETATION.nineStarMeaning((index+1)+'紫白',starDictionary),asset.meaning);
  assert.equal(context.KOYOMI_METHOD_INTERPRETATION.nineStarMeaning(name,starDictionary),asset.meaning);

@@ -60,6 +60,7 @@
  };
  const ORACLE_ROLES={tarot:['自分の立場','障害','最終結果'],runes:['現在の核','越える課題','次の一手']};
  function sourceIssue(input={}){
+  if(['numerology','kyusei'].includes(input.methodId))return profilePeriodData(input).issue;
   if(!Object.hasOwn(ORACLE_ROLES,input.methodId)||!Array.isArray(input.symbols))return '';
   const rows=input.symbols.filter(x=>x&&ORACLE_ROLES[input.methodId].includes(x.pos));
   if(ORACLE_ROLES[input.methodId].some(role=>rows.filter(x=>x.pos===role).length>1))return '【判定保留】\n同じ位置に複数の象徴があり、どの結果を採用するか確認できません。位置ごとに一つの結果になっているか確認して再鑑定してください。';
@@ -194,7 +195,7 @@
   '中間距離：会話設計で変わる':['伝え方を変える余地を、残しておく','込み入った用件なら、話し始める前に「相談する時間は取れそう？」と声をかけてみて。返事が曖昧な時は、何が決まっていて、何がまだ分からないかを聞けます。伝える時間や方法を変えることも選択肢です。',['用件を伝える時は、何を相談したいかを先に添えて。','話す前に、相手が聞ける時間や方法を相談して。','返事が曖昧なら、何が決まっていて、何がまだ分からないかを聞いてみて。']]
  };
  const STAR_NAMES=['一白水星','二黒土星','三碧木星','四緑木星','五黄土星','六白金星','七赤金星','八白土星','九紫火星'];
- function nineStarName(label){const match=String(label||'').match(/^(?:本命)?([1-9])(?:紫白|（[^）]+）)$/);return match?STAR_NAMES[Number(match[1])-1]:STAR_NAMES.includes(label)?label:'';}
+ function nineStarName(label){const text=String(label||''),match=text.match(/^(?:本命)?([1-9])(?:紫白|（([^）]+)）)$/);return match?(!match[2]||match[2]===STAR_NAMES[Number(match[1])-1]?STAR_NAMES[Number(match[1])-1]:''):STAR_NAMES.includes(text)?text:'';}
  function nineStarMeaning(label,bank){const name=nineStarName(label),row=name&&bank&&Object.hasOwn(bank,name)?bank[name]:null;return Array.isArray(row)&&row.length===3&&row.every(x=>typeof x==='string'&&x.trim())?row.join('／'):'';}
  const STAR_LENSES={
   一白水星:['静かな水／観察と交渉／孤立と迷い','静かに見る力を、伝える言葉へ','気づいたことを、一人で考え続けずに確かめてみて。一白水星の観察と交渉は、「私はこう受け取ったけれど、合っています？」と話す場面に生かせます。相手の返事を聞く前に、想像だけで結論を出さなくて大丈夫。',['気づいた点を、事実と自分の受け取り方に分けて話して。','返事をする前に、自分が確かめたい条件を聞いて。','一人で決めにくい話は、判断に必要な点を添えて相談して。']],
@@ -489,7 +490,8 @@
    const distance=items.find(x=>x.id==='distance');
    if(distance&&Object.hasOwn(DISTANCE_LENSES,distance.basis)){row=DISTANCE_LENSES[distance.basis];basis=distance.basis;}
   }else if(input.methodId==='kyusei'){
-   for(const asset of input.interpretationAssets||[]){const name=nineStarName(asset?.basis);if(Object.hasOwn(STAR_LENSES,name)&&asset.meaning===STAR_LENSES[name][0]){row=STAR_LENSES[name].slice(1);basis=asset.basis;break;}}
+   const paired=profilePeriodData(input).pair;
+   for(const asset of input.interpretationAssets||[]){if(String(asset?.basis||'').startsWith('日盤')||paired&&asset?.basis!==paired.birth.basis)continue;const name=nineStarName(asset?.basis);if(Object.hasOwn(STAR_LENSES,name)&&asset.meaning===STAR_LENSES[name][0]){row=STAR_LENSES[name].slice(1);basis=asset.basis;break;}}
   }else if(input.methodId==='name'){
    for(const role of Object.keys(NAME_GRID_ROLES)){const asset=(input.interpretationAssets||[]).find(x=>new RegExp('^'+role+'[0-9]+$').test(String(x?.basis||'')));if(verifiedNameAsset(asset)){const found=NAME_LENSES[asset.meaning];row=[found[0],`「${role}」は、${NAME_GRID_ROLES[role][0]}を見る位置です。`+found[1],found[2]];basis=asset.basis;break;}}
   }else if(input.methodId==='kabbalah'){
@@ -696,13 +698,14 @@
   if(timeFocus){title=timeFocus.title;body=timeFocus.body+'\n\n'+body;}
   if(['shichu','timing'].includes(input.methodId)&&kind('day-fit')==='caution'&&!(timeFocus&&kind('選択日')==='support'&&!timeFocus.backgroundCautions.length))body+='\n\n選択日の相性には慎重さが残るため、勢いだけで押し切る読みにはしません。';
   const focus=symbolicFocus(input),period=cycleFocus(input),living=livingLanguage(input,items,focus,period);
-  const profile=profileLens(input,items,living,period),roleConnection=input.methodId==='kabbalah'&&profile?roleConnectionOf(roleFocus(input)):null,transitReading=input.methodId==='astrology'&&profile?transitReadingOf(profile.transitFocus):null;
+  const profile=profileLens(input,items,living,period),roleConnection=input.methodId==='kabbalah'&&profile?roleConnectionOf(roleFocus(input)):null,transitReading=input.methodId==='astrology'&&profile?transitReadingOf(profile.transitFocus):null,profilePeriod=profile?profilePeriodReading(input):null;
   if(profile){
    title=profile.title;body=items.map(x=>x.reading.replace('既存の解釈では','この占術では')).join('\n\n');
    if(input.methodId==='kyusei'){
     const asset=(input.interpretationAssets||[]).find(x=>x?.basis===profile.basis),parts=String(asset?.meaning||'').split('／');
     body=`「${parts[0]}」というイメージには、${parts[1]}の持ち味と、${parts[2]}への注意が重ねられています。\n\n${STAR_QUESTIONS[nineStarName(profile.basis)]}\n\n生まれた年から得たテーマで、今日の出来事や性格を決めつけるものではありません。`;
    }
+   if(profilePeriod)body=input.methodId==='numerology'?profilePeriod.reading:profilePeriod.reading+'\n\n'+body;
    if(input.methodId==='sukuyo')body='ここでいう「距離」は、生まれた日と選んだ日の宿（この占術で使う日付の分類）の組合せを指します。相手との物理的な距離や、相手の気持ちではありません。\n\n'+body+'\n\n'+DISTANCE_QUESTIONS[profile.basis.split('：')[0]];
    if(input.methodId==='kabbalah'){
     const focus=roleFocus(input);
@@ -726,7 +729,7 @@
   const background=body+(focus?'\n\n'+focus.bridge:'');
   const timeLife=timeLifeReading(input,items,timeFocus,living);
   const presentation=typeof opening==='string'?{title:opening,body:living.body,background:timeLife?background+'\n\n'+timeLife.text:background,example:living.example,timeLife,conversation:timeLife&&living.example?{body:timeLife.spoken+'\n\n'+living.example.text,reason:timeLife.explanation}:methodConversation(living,profile,focus,body)}:null;
-  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,spreadConnection,periodFocus:period,profileFocus:profile,roleConnection,transitReading,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
+  return {title,readingBody:body,body:body+'\n\n'+(focus?focus.bridge+'\n\n':'')+living.body,presentation,invitation:['tarot','runes'].includes(input.methodId)&&!useLifeAction?invitation:living.invitation,symbolicFocus:focus,spreadConnection,periodFocus:period,profileFocus:profile,profilePeriod,roleConnection,transitReading,timeFocus,livingContext:living,evidence:items.map(x=>root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis).join('／')};
  }
  function relationshipOf(items,methodId){
   const kind=id=>items.find(x=>x.id===id)?.kind;
@@ -766,11 +769,14 @@
    for(const card of relevant.slice(0,3)){if(!card||!card.name||!card.meaning)continue;const role=String(card.pos||'今回の象徴');add(role,`${role}：${card.name}${card.reversed?'（反転）':''}`,`「${card.meaning}」を${role}の観点から読みます。`)}
    if(items.length)items[items.length-1].reading+='象徴は相手の気持ちや将来の出来事を確定するものではありません。';
   }else if(input.methodId==='numerology'){
-   const year=number('個人年'),meaning=facts.find(x=>/数$|マスターナンバー$/.test(x));if(year&&meaning)add('year',year.basis,`今年のテーマは「${meaning}」です。一年の取り組み方を考える材料で、今日だけの吉凶ではありません。`);
+   const paired=profilePeriodData(input).pair,year=number('個人年'),meaning=paired?paired.period.meaning:facts.find(x=>/数$|マスターナンバー$/.test(x));
+   if(paired)add('life',paired.birth.basis,`生年月日からのテーマは「${paired.birth.meaning}」です。長く振り返るための象徴として読みます。`);
+   if(year&&meaning)add('year',year.basis,`今年のテーマは「${meaning}」です。一年の取り組み方を考える材料で、今日だけの吉凶ではありません。`);
   }else if(input.methodId==='sukuyo'){
    const rel=facts.find(x=>/^(命|業胎|栄親|友衰|危成|安壊|中間距離)：/.test(x));if(rel)add('distance',rel,`選択日との距離は「${rel.split('：')[1]}」という既存の解釈です。相手との相性や相手の意思を判定した結果ではありません。`);
   }else if(['kyusei','name','rokusei'].includes(input.methodId)){
-   for(const x of input.interpretationAssets||[]){if(x?.basis&&x?.meaning){const cycle=input.methodId==='rokusei'?cycleAsset(x):null;add(String(x.basis),String(x.basis),`既存の解釈では「${x.meaning}」を扱います。`,cycle?({forward:'support',test:'neutral',protect:'caution'})[cycle.row[1]]:x.kind||'neutral')}}
+   const paired=input.methodId==='kyusei'?profilePeriodData(input).pair:null,assets=paired?[paired.birth,paired.period].map(row=>(input.interpretationAssets||[]).find(x=>x?.basis===row.basis)):input.interpretationAssets||[];
+   for(const x of assets){if(x?.basis&&x?.meaning){const cycle=input.methodId==='rokusei'?cycleAsset(x):null;add(String(x.basis),String(x.basis),`既存の解釈では「${x.meaning}」を扱います。`,cycle?({forward:'support',test:'neutral',protect:'caution'})[cycle.row[1]]:x.kind||'neutral')}}
    if(input.methodId==='name'&&items.length)items[items.length-1].reading+='名前から求めた分類は、日付だけでは変わりません。今日起きる出来事を予測したものではありません。';
    if(input.methodId==='rokusei'&&items.length)items[items.length-1].reading+='本アプリ独自の近似周期による参考読みです。「近似」は、簡略化した計算でおおよその周期を求めている、という意味です。';
   }else if(input.methodId==='kabbalah'){
@@ -796,5 +802,61 @@
   const evidenceText=period?story.readingBody:items.map(x=>`「${root.KOYOMI_APP_NARRATIVE?.publicEvidence(x.basis)||x.basis}」から、${x.reading}`).join('\n');
   return {items,mixed,connection,story,cycleGuidance,check:`相談では、${condition}を現実の情報と照らし合わせます。`,key:JSON.stringify(items.map(x=>[x.id,x.basis,x.reading])),text:(connection?connection+'\n':'')+evidenceText+ (mixed&&!connection&&!period?'\n後押しと注意の両方があります。進められる部分と、調整が必要な部分を分けます。':'')+(limit&&!period?'\n'+limit:''),application};
  }
- root.KOYOMI_METHOD_INTERPRETATION=Object.freeze({interpret,nineStarMeaning,sourceIssue});
+ const NUMBER_SCOPE_EXAMPLES={
+  1:['選びたい方向を、人の希望と分けて言葉にする場面に重ねます。','着手する用事を選び、最初に確かめる準備を整理します。'],
+  2:['相手の希望を聞きながら、自分の都合も伝える場面に重ねます。','一緒に続ける約束について、互いが応じられる条件を相談します。'],
+  3:['感じたことを言葉や作品として伝える場面に重ねます。','伝えたい案を形にして見せ、相手の反応から磨く点を選びます。'],
+  4:['繰り返す用事の手順や、守れる約束を考える場面に重ねます。','続ける取組みの順序や道具を整え、無理なく繰り返せるか試します。'],
+  5:['違う方法を経験し、自分に合う点を比べる場面に重ねます。','変えてみる部分と残す手順を分け、試した後に見直す機会を作ります。'],
+  6:['人や用事を支える時、自分が担う範囲を考える場面に重ねます。','大切にしたい用事の分担を相談し、自分が休む時間も予定に含めます。'],
+  7:['納得するために調べたり、一人で考えたりする場面に重ねます。','知りたい問いを絞り、調べたことを実際に使う形で残します。'],
+  8:['目標と使える時間・費用を一緒に見渡す場面に重ねます。','実現したい成果を具体的にし、続けるための資源と照らして計画します。'],
+  9:['経験を振り返り、残すものと区切るものを選ぶ場面に重ねます。','終える用事があるなら、引き継ぐ内容と残る約束を確認して整理します。'],
+  11:['気にかかった感覚を、確かめられる言葉にする場面に重ねます。','浮かんだ案と確認できた根拠を分け、人に伝えて受け取り方を聞きます。'],
+  22:['大きな構想を、担える作業へ分ける場面に重ねます。','長く続けたい計画を工程に分け、担当と使える時間を相談します。'],
+  33:['人を支える思いと、自分の暮らしを両方扱う場面に重ねます。','支援や創作に回す時間を見渡し、自分が抱え込まない分担を整えます。']
+ };
+ const DAY_STAR_EXAMPLES=[
+  '連絡するなら、確認した事実と自分の受け取り方を分けて話します。',
+  '繰り返す用事を進めるなら、作業の手順と負担を分け合う方法を確かめます。',
+  '新しい案を出すなら、目的を短く伝え、着手前に必要な合意を聞きます。',
+  '予定を合わせるなら、双方の希望だけでなく難しい条件も先に共有します。',
+  '用事をまとめるなら、自分が決めることと、人に任せることを分けます。',
+  '依頼を引き受けるなら、完了の基準と途中で相談する相手を確かめます。',
+  '会話で用事が決まったら、楽しさとは別に約束した内容と費用を確認します。',
+  '方法を変えるなら、残す利点と変更する理由を比べ、試す範囲を選びます。',
+  '案や作品を示すなら、印象だけでなく、そう考えた根拠も添えて伝えます。'
+ ];
+ function profilePeriodAssets(methodId,factors,numberBank,starBank){
+  if(!Array.isArray(factors))return [];
+  if(methodId==='numerology')return factors.filter(x=>/^(ライフパス|個人年)/.test(String(x))).map(basis=>{const m=String(basis).match(/^(?:ライフパス|個人年)([1-9]|11|22|33)$/),n=m&&m[1],meaning=n&&Object.hasOwn(YEAR_LENSES,n)&&numberBank?.[n]===YEAR_LENSES[n][0]?numberBank[n]:'';return {basis:String(basis),meaning};});
+  if(methodId==='kyusei')return factors.filter(x=>/^(本命|日盤)/.test(String(x))).map(basis=>({basis:String(basis),meaning:nineStarMeaning(String(basis).replace(/^(本命|日盤)/,''),starBank)}));
+  return [];
+ }
+ function profilePeriodData(input){
+  const numeric=input.methodId==='numerology',star=input.methodId==='kyusei';if(!numeric&&!star)return {issue:'',pair:null};
+  const roles=numeric?['ライフパス','個人年']:['本命','日盤'],facts=Array.isArray(input.evidence)?input.evidence.map(String):[],assets=Array.isArray(input.interpretationAssets)?input.interpretationAssets:[];
+  const addedRole=numeric?roles[0]:roles[1];if(!facts.some(x=>x.startsWith(addedRole))&&!assets.some(x=>String(x?.basis||'').startsWith(addedRole)))return {issue:'',pair:null};
+  const invalid=()=>({issue:'【判定保留】\n生年月日・出生年の分類と、選択年・日の分類を正しく対応させられません。数や星のラベル、意味の資料、重複がないかを確認して再鑑定してください。',pair:null}),rows=[];
+  for(const role of roles){
+   const values=facts.filter(x=>x.startsWith(role)),found=assets.filter(x=>String(x?.basis||'').startsWith(role));if(values.length!==1||found.length!==1||found[0].basis!==values[0])return invalid();
+   const basis=values[0],asset=found[0];let number,name,meaning;
+   if(numeric){const m=basis.match(new RegExp('^'+role+'([1-9]|11|22|33)$'));number=m?Number(m[1]):NaN;if(!Object.hasOwn(YEAR_LENSES,number))return invalid();meaning=YEAR_LENSES[number][0];}
+   else{name=nineStarName(basis.slice(role.length));if(!Object.hasOwn(STAR_LENSES,name))return invalid();number=STAR_NAMES.indexOf(name)+1;meaning=STAR_LENSES[name][0];}
+   if(asset.meaning!==meaning)return invalid();rows.push({role,basis,number,name,meaning,scope:rows.length?'period':'birth'});
+  }
+  if(numeric&&!facts.includes(rows[1].meaning))return invalid();
+  return {issue:'',pair:{birth:rows[0],period:rows[1]}};
+ }
+ function profilePeriodIssue(methodId,factors,numberBank,starBank){return !Array.isArray(factors)?'':profilePeriodData({methodId,evidence:factors,interpretationAssets:profilePeriodAssets(methodId,factors,numberBank,starBank)}).issue;}
+ function profilePeriodReading(input){
+  const {pair}=profilePeriodData(input);if(!pair)return null;const {birth,period}=pair,same=birth.number===period.number;
+  if(input.methodId==='numerology'){
+   const themes=same?`${birth.basis}・${period.basis}に共通するテーマは「${birth.meaning}」です。`:`${birth.basis}のテーマは「${birth.meaning}」。${period.basis}のテーマは「${period.meaning}」です。`;
+   return {...pair,reading:themes+'\n\n生年月日からの数は長く振り返るテーマ、個人年は選択年の取り組み方として読みます。\n\n生年月日のテーマを使う場面：'+NUMBER_SCOPE_EXAMPLES[birth.number][0]+'\n\n選択年の使い方：'+NUMBER_SCOPE_EXAMPLES[period.number][1]+'\n\n二つの数の違いは性格の矛盾や相性の良し悪しではなく、見る期間と役割の違いです。'};
+  }
+  const parts=period.meaning.split('／'),theme=same?'同じ星のテーマを、生まれ持った分類と選択日の行動の両方から振り返る読みです。':`日盤の「${parts[0]}」は、${parts[1]}を生かす時に、${parts[2]}にも目を向けるテーマです。`;
+  return {...pair,reading:`${birth.basis}は出生年のテーマ、${period.basis}は選択日の行動を考えるテーマです。${theme}\n\nたとえば、${DAY_STAR_EXAMPLES[period.number-1]}\n\n日盤はあなたの性格が日替わりで変わる意味ではありません。`};
+ }
+ root.KOYOMI_METHOD_INTERPRETATION=Object.freeze({interpret,nineStarMeaning,sourceIssue,profilePeriodAssets,profilePeriodIssue});
 })(typeof globalThis!=='undefined'?globalThis:this);

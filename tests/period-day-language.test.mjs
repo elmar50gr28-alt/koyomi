@@ -38,7 +38,7 @@ for(const today of [0,44,45,67,68,100])for(const fit of [-5,0,5]){
 for(const patch of [{evidence:['大運85','流年30']},{evidence:['大運85','流年30','選択日101']},{evidence:['大運85','流年30','選択日55','選択日30']}])assert.equal(interpret({...inputFor(85,30,55),...patch}).story.timeFocus,null);
 const missing=interpret({...inputFor(85,30,55),evidence:['選択日55']});assert.deepEqual(Array.from(missing.story.timeFocus.backgroundCautions),[]);assert.doesNotMatch(missing.story.timeFocus.body,/今年に後押しがあります|長期には前/);
 const fromAssets=interpret({...inputFor(85,30,55,'timing'),evidence:['大運甲子','流年乙丑','選択日55'],interpretationAssets:[{basis:'大運85'},{basis:'流年30'}]});assert.equal(fromAssets.story.timeFocus.direction,'test');
-const app=await readFile('app.html','utf8'),expression=app.match(/key==='timing'&&r.luck\?(\[.+?\]):key==='kyusei'/)[1];
+const app=await readFile('app.html','utf8'),expression=app.match(/key==='timing'&&r.luck\?(\[.+?\]):key===/)[1];
 for(const today of [30,55,85]){
  const productionAssets=vm.runInNewContext(expression,{r:{luck:{current:{score:85},annual:{score:30}}},dailySignal:()=>({score:today}),selectedDate:new Date(2026,8,1)});
  const production=interpret({...inputFor(85,30,today,'timing'),evidence:['大運甲子','流年乙丑',`日付の表示${today}`],interpretationAssets:productionAssets});
