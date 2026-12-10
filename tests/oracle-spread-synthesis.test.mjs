@@ -3,12 +3,14 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
 const c={};vm.createContext(c);
-for(const file of ['src/reading/app-narrative-engine.js','src/reading/method-interpretation.js','src/persona/conversation-adapter.js','src/ui/method-reading-overview.js'])vm.runInContext(await readFile(file,'utf8'),c);
+for(const file of ['src/reading/calculation-readiness.js','src/reading/integrated-judgment-core.js','src/reading/app-narrative-engine.js','src/reading/method-interpretation.js','src/persona/conversation-adapter.js','src/ui/method-reading-overview.js'])vm.runInContext(await readFile(file,'utf8'),c);
 const app=(await readFile('app.html','utf8')).split(/\r?\n/);
 for(const name of ['RUNES','RUNE_MEAN','TAROT_MAJOR','SUITS','TAROT'])vm.runInContext(app.find(line=>line.startsWith('const '+name+'=')),c);
 const hashLine=app.find(line=>line.includes('function hash(s)'));vm.runInContext(hashLine.slice(hashLine.indexOf('function hash(s)'),hashLine.indexOf('function mod(')),c);
 for(const name of ['tarotSpread','runeSpread'])vm.runInContext(app.find(line=>line.startsWith('function '+name+'(')),c);
 const names=vm.runInContext('RUNES',c),meanings=vm.runInContext('RUNE_MEAN',c),api=c.KOYOMI_METHOD_INTERPRETATION,adapter=c.KOYOMI_PERSONA_ADAPTER;
+c.$=()=>null;c.v191zEphemerisActive=()=>false;
+vm.runInContext(app.find(line=>line.startsWith('function v191zConfidence(')),c);
 const base={domain:'work',date:'2026-12-10',confidence:80,score:80,generatedAction:true,sourceFirst:true};
 const rune=(index,pos,reversed=false)=>({pos,name:names[index],meaning:meanings[index],reversed});
 let cases=0;
@@ -20,6 +22,7 @@ for(let next=0;next<24;next++)for(let challenge=0;challenge<24;challenge++)for(l
  for(const symbol of symbols){assert.ok(parsed.story.readingBody.includes(symbol.name));assert.ok(parsed.story.readingBody.includes(symbol.meaning));}
  if(mask)assert.match(parsed.story.readingBody,/反転の表示は、本アプリでは/);
  const out=adapter.applyDivination('算出済みの象徴',input);assert.equal(out.narrative.quality.pass,true,`${next}/${challenge}/${mask}: ${out.narrative.quality.issues}`);
+ assert.equal(out.narrative.vocabulary.direction,parsed.story.livingContext.direction,'rendering direction follows the source combination, even with a high legacy score');
  assert.ok(out.text.includes(connection.reading));assert.equal(JSON.stringify(input),before);cases++;
 }
 for(let index=0;index<24;index++)for(const reversed of [false,true])for(const pos of ['現在の核','越える課題','次の一手'])for(const domain of ['work','relationship','money','overall','health']){
@@ -37,12 +40,17 @@ const roles={tarot:['自分の立場','障害','最終結果'],runes:['現在の
 for(const methodId of ['tarot','runes'])for(let day=1;day<=30;day++){
  const date=`2026-11-${String(day).padStart(2,'0')}`,all=methodId==='tarot'?c.tarotSpread('組合せ確認|'+date):c.runeSpread('組合せ確認|'+date),symbols=roles[methodId].map(role=>all.find(x=>x.pos===role));
  const input={...base,methodId,date,symbols},initial=api.interpret(input),initialText=adapter.applyDivination('元資料',input).text;
+ const model={i:{birthDate:new Date(1990,0,1)},[methodId==='tarot'?'tarot':'runes']:symbols};
+ assert.equal(c.v191zConfidence(model,methodId).available,true);assert.equal(c.v191zConfidence(model,methodId).score,50);
  assert.ok(initial.story.spreadConnection);assert.equal(initial.story.readingBody,api.interpret({...input,date:'2026-12-10'}).story.readingBody);
  for(const order of orders){const current={...input,symbols:order.map(i=>symbols[i])},parsed=api.interpret(current);assert.equal(parsed.key,initial.key);assert.equal(parsed.story.readingBody,initial.story.readingBody);assert.equal(adapter.applyDivination('元資料',current).text,initialText);}
  const view=c.KOYOMI_METHOD_READING_OVERVIEW.describe(methodId,initialText);assert.equal(view.status,'ready');assert.ok(view.preview.includes(symbols[0].name));
  for(let missing=0;missing<3;missing++)assert.equal(api.interpret({...input,symbols:symbols.filter((_,i)=>i!==missing)}).story.spreadConnection,null);
  for(const bad of [[symbols[0],symbols[0],...symbols.slice(1)],symbols.map((x,i)=>i===1?{...x,reversed:'false'}:x)]){
   const current={...input,symbols:bad};assert.equal(api.interpret(current),null);assert.match(api.sourceIssue(current),/判定保留/);
+  const conf=c.v191zConfidence({...model,[methodId==='tarot'?'tarot':'runes']:bad},methodId);assert.equal(conf.available,false);
+  const valid={id:'shichu',score:80,confidence:80,evidence:['確認済み']},unavailable={id:methodId,score:100,confidence:conf,evidence:['不整合資料']},core=c.KOYOMI_INTEGRATED_JUDGMENT;
+  assert.equal(core.build({signals:[valid,unavailable]}).score,core.build({signals:[valid]}).score);
   const out=adapter.applyDivination('古い断定的な資料',current);assert.equal(out.narrative.structure,'withheld');assert.doesNotMatch(out.text,/古い断定的|今日のお守り/);
   const medical=adapter.applyDivination('古い断定的な資料',{...current,domain:'health',psychRisk:90,action:'必要な受診を優先する'});assert.match(medical.text,/受診|医療機関/);assert.doesNotMatch(medical.text,/古い断定的/);
  }

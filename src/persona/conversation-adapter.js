@@ -73,10 +73,11 @@
     const fallback=({前進:'forward',試行:'test',防御:'protect'})[scenario.state];
     if(interpretation?.cycleGuidance)return interpretation.cycleGuidance.direction;
     const time=interpretation?.story?.timeFocus;
-    if(!time||!['forward','test','protect'].includes(time.direction))return fallback;
+    const sourceDirection=['tarot','runes'].includes(input.methodId)&&interpretation?.story?.symbolicFocus?interpretation.story.livingContext?.direction:time?.direction;
+    if(!['forward','test','protect'].includes(sourceDirection))return fallback;
     if(/受診|医療機関|専門家/.test(input.action||''))return 'protect';
     const confidence=Number(typeof input.confidence==='object'?input.confidence?.score:input.confidence);
-    return confidence<50&&time.direction==='forward'?'test':time.direction;
+    return confidence<50&&sourceDirection==='forward'?'test':sourceDirection;
   }
   function cycleInput(input,interpretation){
     if(!interpretation?.cycleGuidance||!input.generatedAction||Math.max(Number(input.psychRisk)||0,Number(input.risk)||0)>=70||/受診|医療機関|専門家/.test(input.action||''))return input;
