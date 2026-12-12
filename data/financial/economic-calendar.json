@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-24T10:01:14.120Z",
+  "generatedAt": "2026-12-11T10:54:02.280Z",
   "sources": [
     {
       "id": "estat",
-      "status": "ok",
+      "status": "error",
       "checkedAt": "2026-11-24T10:01:14.120Z"
     },
     {
       "id": "bea",
       "status": "ok",
-      "checkedAt": "2026-11-24T10:01:14.120Z"
+      "checkedAt": "2026-12-11T10:54:02.280Z"
     }
   ],
   "events": [
@@ -40,24 +40,6 @@
       "date": "2026-11-25",
       "time": "08:30",
       "url": "https://www.e-stat.go.jp/release-calendar/detail/00450071/202611250830"
-    },
-    {
-      "id": "bea-395d58c3-51cf-44ef-b5bd-d35240623299",
-      "source": "bea",
-      "country": "US",
-      "title": "GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2026",
-      "date": "2026-11-25",
-      "time": "22:30",
-      "url": "https://www.bea.gov/news/schedule"
-    },
-    {
-      "id": "bea-c6b23055-287a-4975-bcf7-026c2c6dd8e1",
-      "source": "bea",
-      "country": "US",
-      "title": "Personal Income and Outlays, October 2026",
-      "date": "2026-11-25",
-      "time": "22:30",
-      "url": "https://www.bea.gov/news/schedule"
     },
     {
       "id": "estat-https://www.e-stat.go.jp/release-calendar/detail/00100406/202611261400-景気動向指数 令和8年(9月分 速報からの改訂状況)",
@@ -150,15 +132,6 @@
       "url": "https://www.e-stat.go.jp/release-calendar/detail/00200531/202612010830"
     },
     {
-      "id": "bea-24ad66f8-b973-454d-93c1-9fd339a61d9b",
-      "source": "bea",
-      "country": "US",
-      "title": "GDP by County and Personal Income by County, 2025",
-      "date": "2026-12-02",
-      "time": "22:30",
-      "url": "https://www.bea.gov/news/schedule"
-    },
-    {
       "id": "estat-https://www.e-stat.go.jp/release-calendar/detail/00100406/202612071400-景気動向指数 令和8年(10月分 速報)",
       "source": "estat",
       "country": "JP",
@@ -193,24 +166,6 @@
       "date": "2026-12-08",
       "time": "08:50",
       "url": "https://www.e-stat.go.jp/release-calendar/detail/00100409/202612080850"
-    },
-    {
-      "id": "bea-fcb9a791-4080-4f4b-87cf-b5f189e6d1a2",
-      "source": "bea",
-      "country": "US",
-      "title": "U.S. International Trade in Goods and Services, October 2026",
-      "date": "2026-12-08",
-      "time": "22:30",
-      "url": "https://www.bea.gov/news/schedule"
-    },
-    {
-      "id": "bea-1fedfe18-0b6c-4a41-8079-5d07b8e6e6de",
-      "source": "bea",
-      "country": "US",
-      "title": "Real Personal Consumption Expenditures by State and Real Personal Income by State, 2025",
-      "date": "2026-12-10",
-      "time": "22:30",
-      "url": "https://www.bea.gov/news/schedule"
     },
     {
       "id": "estat-https://www.e-stat.go.jp/release-calendar/detail/00550300/202612141330-鉱工業生産・出荷・在庫指数 2026年(10月分 確報)",
@@ -273,6 +228,15 @@
       "title": "U.S. International Transactions and Investment Position, 3rd Quarter 2026",
       "date": "2026-12-18",
       "time": "22:30",
+      "url": "https://www.bea.gov/news/schedule"
+    },
+    {
+      "id": "bea-946ffd8f-a5d2-4328-bced-4faa95d02519",
+      "source": "bea",
+      "country": "US",
+      "title": "Experimental Quarterly Consumer Spending by State",
+      "date": "2026-12-19",
+      "time": "00:00",
       "url": "https://www.bea.gov/news/schedule"
     },
     {
@@ -1179,7 +1143,7 @@
       "id": "bea-b867e6f9-e61b-427c-822d-e6053953ffa4",
       "source": "bea",
       "country": "US",
-      "title": "Gross Domestic Product by County and Personal Income by County, 2026",
+      "title": "GDP by County and Personal Income by County, 2026",
       "date": "2027-12-01",
       "time": "22:30",
       "url": "https://www.bea.gov/news/schedule"
