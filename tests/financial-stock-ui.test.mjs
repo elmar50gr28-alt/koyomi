@@ -100,6 +100,8 @@ try{
   assert.ok(byClass(card,'period-example').textContent.length>35,'concrete document-reading examples are visible without opening details');
   assert.match(byClass(card,'period-subject').textContent,/6480.*日本トムソン/);
   assert.equal(byClass(card,'period-calculation').attributes.open,undefined);
+  assert.ok(descendants(card).some(x=>x.className==='method-symbol-reading'&&x.textContent.includes('固定のテーマ')));
+  if(period.astrologyEvidence.length)assert.ok(descendants(card).some(x=>x.className==='method-symbol-reading'&&x.textContent.includes('企業基準日')));
   for(const ground of period.grounds)assert.ok(descendants(card).some(child=>child.textContent===formatDatesInText(ground)),'all calculated grounds remain available');
  }
  assert.equal(els.stockReferenceDateDisplay.textContent,'2020-01-01（令和2年1月1日）');
@@ -118,6 +120,7 @@ try{
  assert.equal(favoriteSection.children[1].children[0].children[0].textContent,'6480');
  els.stockTarotDraw.listeners.click();
  assert.ok(els.stockTarotResult.textContent.includes('カードの意味：'));assert.match(els.stockTarotResult.textContent,/株価/);
+ assert.match(els.stockTarotResult.textContent,/この銘柄を調べる際/);assert.match(els.stockTarotResult.textContent,/確認例：/);assert.match(els.stockTarotResult.textContent,/6480 日本トムソン.*鑑定日/);
  const csv='Date,Close\n2026-11-19,100\n2026-11-20,98';
  els.stockCSV.files=[{name:'6480.csv',size:csv.length,text:async()=>csv}];
  await els.stockCSV.listeners.change();

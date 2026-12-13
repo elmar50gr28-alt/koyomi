@@ -1,4 +1,4 @@
-import {translateTarotFinancialReading} from './financial-interpretation-adapters.js';
+import {translateStockTarotDetails} from './stock-method-explanations.js';
 import {summarizeStockPeriod} from './stock-reading-summary.js';
 import {ageOfLastClose} from './market-auto-import.js';
 import {setupStockPriceOutlook} from './stock-price-outlook.js';
@@ -200,7 +200,10 @@ function renderStock(){
         elt('small',plain.subject,'period-subject'),elt('strong',plain.title),elt('p',plain.theme,'period-reading'));
       for(const section of plain.sections){
         const block=elt('section',undefined,'period-method');
-        block.append(elt('h3',section.label+'：'+section.title),elt('p',section.reading));card.append(block);
+        block.append(elt('h3',section.label+'：'+section.title),elt('p',section.reading));
+        for(const explanation of section.explanations){block.append(elt('p',explanation.text,'method-symbol-reading'),elt('p',explanation.example,'method-symbol-example'));}
+        if(section.method==='company-astrology'&&section.actions.length)block.append(elt('p','資料で確かめる一手：'+section.actions.join(' '),'method-source-action'));
+        card.append(block);
       }
       if(plain.example)card.append(elt('h3','この銘柄で確認すること'),elt('p',plain.example,'period-example'),elt('p','読み過ぎないための注意：'+plain.caution,'period-caution'));
       card.append(elt('p',plain.relationship,'period-relationship'),elt('p',plain.limitation,'period-limit'));
@@ -272,9 +275,9 @@ function drawTarot(){
   if(!selected)return;
   try{
     const card=drawCards(1)[0],reading=interpret(card,'この銘柄に向き合う視点');
-    const financial=translateTarotFinancialReading(tarotVerdict('daily',[card]),{subject:{scope:'company',key:selected.code,label:selected.code+' '+selected.name+'を調べる視点'},asOfDate:get('stockDate').value});
+    const financial=translateStockTarotDetails(tarotVerdict('daily',[card]),{subject:{scope:'company',key:selected.code,label:selected.code+' '+selected.name+'を調べる視点'},asOfDate:get('stockDate').value});
     get('stockTarotResult').textContent=reading.card.symbol+' '+reading.card.name+
-      '（'+reading.orientation+'）\n'+financial.summary+'\n'+(financial.reading||financial.body)+'\nカードの意味：'+reading.meaning+'。\n確認する一手：'+financial.actions.map(c=>c.text).join(' ')+'\nカードは独立した無作為抽選で、株価への暗示ではありません。';
+      '（'+reading.orientation+'）\n'+selected.code+' '+selected.name+' ／ 鑑定日 '+formatJapaneseDate(get('stockDate').value)+'\n'+financial.summary+'\nカードの意味：'+(financial.explanations.length?financial.explanations.map(x=>x.text+'\n'+x.example).join('\n'):reading.meaning)+'\n'+(financial.reading||financial.body)+'\n確認する条件：'+financial.checks.map(c=>c.text).join('、')+'\nカードは独立した無作為抽選で、株価への暗示ではありません。';
   }catch(e){get('stockTarotResult').textContent='カードを引けません：'+e.message;}
 }
 function saveManual(){

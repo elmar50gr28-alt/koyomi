@@ -1,4 +1,4 @@
-import {translateStockFinancialReading} from './financial-interpretation-adapters.js';
+import {translateStockMethodDetails} from './stock-method-explanations.js';
 import {CYCLE_THEMES} from './code-numerology-symbols.js';
 
 // Examples of reading public documents, not assertions about this company's
@@ -17,11 +17,11 @@ const EXAMPLES=Object.freeze({
 const STATUS=Object.freeze({supportive:'進めるための条件を確かめる読み',cautious:'負担や前提を点検する読み',mixed:'支えと注意の両方を確認する読み',neutral:'強い吉凶にまとめず、条件を整理する読み'});
 
 export function summarizeStockPeriod(reading,period){
-  const translated=translateStockFinancialReading(reading,period);
+  const translated=translateStockMethodDetails(reading,period);
   const sections=translated.sections.map(section=>({method:section.method,label:section.methodLabel,available:section.available,
     title:section.available?STATUS[section.status]||'確認する観点':'材料不足のため判定保留',
     reading:section.available?section.reading:section.body,source:section.reason||'',
-    actions:section.available?section.actions.map(x=>x.text):[]}));
+    actions:section.available?section.actions.map(x=>x.text):[],explanations:section.explanations}));
   const code=translated.sections.find(x=>x.method==='numerology'&&x.available),definition=code&&CYCLE_THEMES[period.codeCycle.number];
   return {
     subject:reading?.stock?reading.stock.code+' '+reading.stock.name:'銘柄未確認',
