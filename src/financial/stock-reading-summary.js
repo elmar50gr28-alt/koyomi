@@ -21,7 +21,7 @@ export function summarizeStockPeriod(reading,period){
   const sections=translated.sections.map(section=>({method:section.method,label:section.methodLabel,available:section.available,
     title:section.available?STATUS[section.status]||'確認する観点':'材料不足のため判定保留',
     reading:section.available?section.reading:section.body,source:section.reason||'',
-    actions:section.available?section.actions.map(x=>x.text):[],explanations:section.explanations}));
+    actions:section.available?section.actions.map(x=>x.text):[],explanations:section.explanations,documentGuides:section.documentGuides}));
   const code=translated.sections.find(x=>x.method==='numerology'&&x.available),definition=code&&CYCLE_THEMES[period.codeCycle.number];
   return {
     subject:reading?.stock?reading.stock.code+' '+reading.stock.name:'銘柄未確認',
