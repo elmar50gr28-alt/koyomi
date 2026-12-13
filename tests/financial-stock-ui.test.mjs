@@ -14,6 +14,8 @@ class Element{
  append(...elements){this.children.push(...elements);}
  replaceChildren(...elements){this.children=elements;}
  setAttribute(key,value){this.attributes[key]=value;}
+ focus(){this.focused=true;}
+ scrollIntoView(){this.scrolled=true;}
 }
 const keys=['stockOutlookResult','stockOutlookSource','stockOutlookStatus','stockOutlookRun','stockOutlookHorizon','stockOutlookHeading','stockOutlookDirection','stockOutlookReason','stockOutlookAnchor','stockOutlookIndicators','stockOutlookAnalogs','stockOutlookValidation','stockOutlookValidationDetail','stockOutlookCases','economicValuesLoad','economicValuesFrameHost','economicValuesStatus','economicValuesCountry','economicCalendarList','economicCalendarMore','economicCalendarRange','economicCalendarStatus','economicCalendarCoverage','economicCalendarCountry','economicCalendarDays','economicCalendarRefresh','stockDateDisplay','stockReferenceDateDisplay','stockQuery','stockSearchStatus','stockResults','stockManualCode','stockManualName',
  'stockManualSave','stockReading','selectedStockName','selectedStockCode','selectedStockSector',
@@ -22,6 +24,7 @@ const keys=['stockOutlookResult','stockOutlookSource','stockOutlookStatus','stoc
  'stockNumerology','stockNumerologyText','stockNumerologyReason','stockTarotDraw','stockTarotResult',
  'stockCSV','stockPriceStatus','stockPriceResult','stockLastClose','stockPriceDate','stockPriceWarning'];
 const els=Object.fromEntries(keys.map(k=>[k,new Element()]));
+els.stockSearchRead=new Element();els.stockQuickChoices=new Element();
 els.stockReferenceType.value='listing';els.stockOutlookHorizon.value='5';
 els.economicValuesCountry.value='all';els.economicCalendarCountry.value='all';els.economicCalendarDays.value='30';
 const storage=new Map(),originals=Object.fromEntries(
@@ -66,6 +69,23 @@ try{
    child.className==='market-context')),
    'universal market astrology is labeled as shared context, not a company-specific result');
  assert.equal(String(els.stockNumerology.textContent),'9','ticker-based numerology is separate');
+ assert.ok(els.stockQuickChoices.children.some(section=>section.children[0].textContent==='最近見た銘柄'));
+ assert.ok(els.stockQuickChoices.children.some(section=>section.children[0].textContent==='銘柄を選んですぐ鑑定'));
+ els.stockQuery.value='トヨタ自動車';els.stockSearchRead.listeners.click();
+ assert.equal(els.selectedStockCode.textContent,'7203');assert.equal(els.stockForecast.hidden,false);
+ assert.equal(els.selectedStockName.focused,true);assert.equal(els.stockReading.scrolled,true);
+ els.stockQuery.value='ソフトバンク';els.stockQuery.listeners.keydown({key:'Enter',isComposing:true});
+ assert.equal(els.selectedStockCode.textContent,'7203','IME confirmation does not submit');
+ els.stockQuery.value='企業13';els.stockSearchRead.listeners.click();
+ // Packaged catalog has no such names until the asynchronous online refresh.
+ assert.equal(els.selectedStockCode.textContent,'7203');
+ els.stockQuery.value='日本トム';els.stockSearchRead.listeners.click();
+ assert.equal(els.selectedStockCode.textContent,'6480','a unique partial name can be submitted directly');
+ const shortcut=els.stockQuickChoices.children.find(section=>section.children[0].textContent==='最近見た銘柄').children[1].children.find(button=>button.children[0].textContent==='7203');
+ shortcut.listeners.click();assert.equal(els.selectedStockCode.textContent,'7203');
+ els.stockQuery.value='６４８０';els.stockQuery.listeners.keydown({key:'Enter'});
+ assert.equal(els.selectedStockCode.textContent,'6480');
+ assert.deepEqual(JSON.parse(storage.get('koyomi-stock-reading-recent-v1')).slice(0,2),['6480','7203']);
  els.stockReferenceDate.value='2020-01-01';
  els.stockReferenceDate.listeners.change();
  assert.match(els.stockBasis.textContent,/企業の上場日/);
@@ -89,6 +109,8 @@ try{
  assert.match(els.stockForecastHeading.textContent,/企業占星術とコード数秘/);
  els.stockFavorite.listeners.click();
  assert.equal(els.stockFavorite.attributes['aria-pressed'],'true');
+ const favoriteSection=els.stockQuickChoices.children.find(section=>section.children[0].textContent==='お気に入り');
+ assert.equal(favoriteSection.children[1].children[0].children[0].textContent,'6480');
  els.stockTarotDraw.listeners.click();
  assert.ok(els.stockTarotResult.textContent.includes('カードの意味：'));assert.match(els.stockTarotResult.textContent,/株価/);
  const csv='Date,Close\n2026-11-19,100\n2026-11-20,98';
@@ -112,6 +134,9 @@ try{
  assert.ok(els.stockResults.children.some(b=>b.children[0].textContent==='6480'),
    '83 packaged equities remain accessible even after online catalog refresh');
  assert.ok(els.stockSearchStatus.textContent);
+ els.stockQuery.value='企業13';els.stockSearchRead.listeners.click();
+ assert.equal(els.selectedStockCode.textContent,'555A','ambiguous search never changes the selected stock');
+ assert.match(els.stockSearchStatus.textContent,/候補が複数/);assert.equal(els.stockResults.hidden,false);
  assert.match(els.economicCalendarRange.textContent,/2019-05-01/,'calendar follows changed reading date');
  const daily=[];let day=new Date('2026-11-20T00:00:00Z');
  while(daily.length<500){if(![0,6].includes(day.getUTCDay()))daily.unshift(day.toISOString().slice(0,10));day=new Date(+day-86400000);}
@@ -153,6 +178,16 @@ try{
  assert.match(els.stockDateDisplay.textContent,/令和/);
  assert.match(els.economicCalendarStatus.textContent,/保存済みデータ/,'offline calendar restores validated local snapshot');
  assert.equal(els.stockForecast.hidden,false);
+ assert.ok(els.stockQuickChoices.children.find(section=>section.children[0].textContent==='お気に入り'));
+ // A late catalog refresh must not restore the old URL stock over a new user choice.
+ storage.delete('koyomi-stock-catalog-v1');window.location.search='?code=6480';
+ let finishCatalog;const delayedCatalog=new Promise(resolve=>{finishCatalog=resolve;});
+ declare('fetch',async url=>String(url).includes('/data/financial/economic-calendar.json')?{ok:true,json:async()=>economicData}:{ok:true,headers:{get:()=>null},text:()=>delayedCatalog});
+ await import('../src/financial/stock-reading-page.js?test-late-catalog');
+ els.stockQuery.value='555A';els.stockSearchRead.listeners.click();
+ assert.equal(els.selectedStockCode.textContent,'555A');
+ finishCatalog(fakeCSV.join('\n'));await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(els.selectedStockCode.textContent,'555A');assert.match(els.stockSearchStatus.textContent,/555A/);
  console.log('Stock browser UI: query selection, company date, forecast, tarot, favorites, price isolation, cached full-list lookup passed');
 }finally{
  for(const [name,descriptor]of Object.entries(originals)){
