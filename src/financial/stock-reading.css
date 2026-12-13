@@ -35,6 +35,7 @@ input::placeholder{color:#8d9fac}button{border-radius:11px;min-height:48px}
 .secondary-action{width:100%;border:1px solid #aa8b59;background:#223c4c;color:#f5dfb3;font-weight:800;padding:10px}
 #stockTarotResult{font-size:.83rem;line-height:1.7;margin-top:10px}
 #stockTarotResult{white-space:pre-line}.period-method .method-symbol-reading{font-size:.85rem;color:#d7e1e6;margin-top:9px}.period-method .method-symbol-example,.period-method .method-source-action{font-size:.85rem;color:#edd5a9;margin-top:8px}
+.period-method .method-document-question{font-size:.9rem;color:#f1dab0;font-weight:700;margin-top:10px}.method-document-guide{border:1px solid #526b7b;border-radius:9px;padding:5px 10px;margin-top:6px}.method-document-guide summary{min-height:44px;align-content:center;cursor:pointer;font-size:.83rem;color:#ead2a7}.method-document-guide dl{margin:8px 0;font-size:.84rem;line-height:1.8}.method-document-guide dt{font-weight:750;color:#f1dab0;margin-top:8px}.method-document-guide dd{margin:3px 0;color:#d7e1e6}
 .price-section .file-pick{display:flex;justify-content:center;align-items:center;min-height:48px;border:1px solid #aa9474;border-radius:11px;background:#1b3444;color:#f0d8a9;cursor:pointer;padding:10px 14px;text-align:center}
 .file-pick input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .price-highlight{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:12px}.price-highlight strong{font-size:1.7rem;color:#f3dfab;font-variant-numeric:tabular-nums}.price-highlight span{color:#c1ccd5;font-size:.82rem}
