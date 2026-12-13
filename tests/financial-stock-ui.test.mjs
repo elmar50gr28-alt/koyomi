@@ -24,6 +24,8 @@ const keys=['stockOutlookResult','stockOutlookSource','stockOutlookStatus','stoc
  'stockNumerology','stockNumerologyText','stockNumerologyReason','stockTarotDraw','stockTarotResult',
  'stockCSV','stockPriceStatus','stockPriceResult','stockLastClose','stockPriceDate','stockPriceWarning'];
 const els=Object.fromEntries(keys.map(k=>[k,new Element()]));
+const descendants=element=>element.children.flatMap(child=>[child,...descendants(child)]);
+const byClass=(element,name)=>descendants(element).find(child=>child.className===name);
 els.stockSearchRead=new Element();els.stockQuickChoices=new Element();
 els.stockReferenceType.value='listing';els.stockOutlookHorizon.value='5';
 els.economicValuesCountry.value='all';els.economicCalendarCountry.value='all';els.economicCalendarDays.value='30';
@@ -63,9 +65,9 @@ try{
  assert.ok(els.stockMonths.children.every(card=>card.children.some(child=>child.className==='financial-translation'&&child.children.some(part=>part.textContent.includes('今回の読みでは')))));
  assert.match(els.stockBasis.textContent,/コード数秘/,'unknown founding date is not fabricated');
  assert.match(els.stockForecastHeading.textContent,/銘柄コード数秘/);
- assert.equal(els.stockMonths.children[0].children[3].className,'period-number');
- const firstCardNumerology=els.stockMonths.children[0].children[3].textContent;
- assert.ok(els.stockMonths.children.every(el=>el.children.some(child=>
+ assert.ok(byClass(els.stockMonths.children[0],'period-number'));
+ const firstCardNumerology=byClass(els.stockMonths.children[0],'period-number').textContent;
+ assert.ok(els.stockMonths.children.every(el=>descendants(el).some(child=>
    child.className==='market-context')),
    'universal market astrology is labeled as shared context, not a company-specific result');
  assert.equal(String(els.stockNumerology.textContent),'9','ticker-based numerology is separate');
@@ -92,10 +94,13 @@ try{
  const currentReading=readStockSymbolic({stock:{code:'6480',name:'日本トムソン'},asOfDate:els.stockDate.value,referenceDate:'2020-01-01',astronomy:astrology});
  for(const [i,period]of currentReading.periods.entries()){
   const card=els.stockMonths.children[i];
-  assert.match(card.children[1].textContent,/企業占星術：/);
-  assert.ok(card.children.some(child=>child.className==='period-astrology-basis'&&child.textContent===period.astrologySummary.text),'point totals and distinct-day counts are displayed');
-  assert.ok(card.children[3].textContent.includes('数秘の見立て：'+period.codeCycle.mood));
-  for(const ground of period.grounds)assert.ok(card.children.some(child=>child.textContent===formatDatesInText(ground)),'all calculated grounds are displayed');
+  assert.ok(byClass(card,'period-calculation').children.some(child=>child.textContent.startsWith('企業占星術：')));
+  assert.equal(byClass(card,'period-astrology-basis').textContent,period.astrologySummary.text,'point totals and distinct-day counts remain available');
+  assert.ok(byClass(card,'period-number').textContent.includes('数秘の見立て：'+period.codeCycle.mood));
+  assert.ok(byClass(card,'period-example').textContent.length>35,'concrete document-reading examples are visible without opening details');
+  assert.match(byClass(card,'period-subject').textContent,/6480.*日本トムソン/);
+  assert.equal(byClass(card,'period-calculation').attributes.open,undefined);
+  for(const ground of period.grounds)assert.ok(descendants(card).some(child=>child.textContent===formatDatesInText(ground)),'all calculated grounds remain available');
  }
  assert.equal(els.stockReferenceDateDisplay.textContent,'2020-01-01（令和2年1月1日）');
  els.stockReferenceDate.value='1989-01-08';
@@ -125,7 +130,7 @@ try{
  assert.equal(els.selectedStockCode.textContent,'555A');
  assert.equal(els.stockPriceResult.hidden,true,'another ticker never inherits previous close data');
  assert.match(els.stockBasis.textContent,/555A/);
- assert.notEqual(els.stockMonths.children[0].children[3].textContent,firstCardNumerology,
+ assert.notEqual(byClass(els.stockMonths.children[0],'period-number').textContent,firstCardNumerology,
   'different ticker should change visible numerological cycle evidence');
  assert.match(els.stockPriceStatus.textContent,/未取得/);
  await new Promise(r=>setTimeout(r,20));

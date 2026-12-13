@@ -1,4 +1,5 @@
-import {translateStockFinancialReading,translateTarotFinancialReading} from './financial-interpretation-adapters.js';
+import {translateTarotFinancialReading} from './financial-interpretation-adapters.js';
+import {summarizeStockPeriod} from './stock-reading-summary.js';
 import {ageOfLastClose} from './market-auto-import.js';
 import {setupStockPriceOutlook} from './stock-price-outlook.js';
 import {setupEconomicValues} from './economic-values.js';
@@ -194,18 +195,28 @@ function renderStock(){
       '90日間の企業占星術とコード数秘':'90日間の銘柄コード数秘（独自方式）';
     for(const period of reading.periods){
       const card=elt('article',undefined,'month');card.dataset.mood=period.mood;
+      const plain=summarizeStockPeriod(reading,period),translated=plain.translated;
+      card.append(elt('small',period.label+' / '+formatJapaneseDate(period.from)+'〜'+formatJapaneseDate(period.to)),
+        elt('small',plain.subject,'period-subject'),elt('strong',plain.title),elt('p',plain.theme,'period-reading'));
+      for(const section of plain.sections){
+        const block=elt('section',undefined,'period-method');
+        block.append(elt('h3',section.label+'：'+section.title),elt('p',section.reading));card.append(block);
+      }
+      if(plain.example)card.append(elt('h3','この銘柄で確認すること'),elt('p',plain.example,'period-example'),elt('p','読み過ぎないための注意：'+plain.caution,'period-caution'));
+      card.append(elt('p',plain.relationship,'period-relationship'),elt('p',plain.limitation,'period-limit'));
+      const calculation=elt('details',undefined,'period-calculation');calculation.append(elt('summary','吉凶・計算式・天体の根拠を確認'));
       const number=elt('div','コード数秘 · 基礎数 '+period.codeCycle.coreNumber+' ／ 今期 '+
         period.codeCycle.number+' · '+period.codeCycle.title+' ／ 数秘の見立て：'+period.codeCycle.mood,'period-number');
       const action=elt('p','コード数秘で確認する視点：'+period.codeCycle.focus+
         ' ／ 注意：'+period.codeCycle.caution,'period-focus');
       const codeBasis=elt('small',period.codeCycle.basis,'period-code-basis');
-      card.append(elt('small',period.label+' / '+formatJapaneseDate(period.from)+'〜'+formatJapaneseDate(period.to)),
+      calculation.append(
         elt('strong',(period.companySpecific?'企業占星術：':'コード数秘：')+(period.astrologySummary?.state==='none'?'判定保留':period.mood)),elt('span',period.message),number,
         action,elt('p',formatDatesInText(period.grounds[0])),codeBasis);
-      for(const ground of period.grounds.slice(1))card.append(elt('p',formatDatesInText(ground)));
-      if(period.astrologySummary)card.append(elt('p',period.astrologySummary.text,'period-astrology-basis'));
-      if(period.marketContext)card.append(elt('p',period.marketContext,'market-context'));
-      const translated=translateStockFinancialReading(reading,period);
+      for(const ground of period.grounds.slice(1))calculation.append(elt('p',formatDatesInText(ground)));
+      if(period.astrologySummary)calculation.append(elt('p',period.astrologySummary.text,'period-astrology-basis'));
+      if(period.marketContext)calculation.append(elt('p',period.marketContext,'market-context'));
+      card.append(calculation);
       const details=elt('details',undefined,'financial-translation');
       details.append(elt('summary','金融鑑定文と確認する一手'),elt('p',translated.summary||translated.text));
       for(const section of translated.sections){
