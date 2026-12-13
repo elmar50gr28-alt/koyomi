@@ -24,11 +24,12 @@ input::placeholder{color:#8d9fac}button{border-radius:11px;min-height:48px}
 .favorite{border:1px solid #876c49;background:transparent;color:#f0d8ac;padding:8px 12px;min-width:78px;font-size:.85rem}
 .favorite[aria-pressed="true"]{background:#3c3021;color:#ffe4aa}.date-line{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:6px;margin-top:14px}.date-line label{margin:0}
 .reference-settings{margin:10px 0}.primary-action{width:100%;background:linear-gradient(105deg,#efce8d,#dcb77c);border:0;font-weight:850;color:#202738;font-size:.96rem;padding:10px}
-.stock-forecast h2{font-size:1.25rem}.basis{font-size:.84rem;color:#eed9b1}.month-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.stock-forecast h2{font-size:1.25rem}.basis{font-size:.84rem;color:#eed9b1}.month-list{display:grid;grid-template-columns:1fr;gap:14px}
 .month{min-width:0;padding:14px 10px;border:1px solid #56708a;border-radius:13px;background:#122b40;display:grid;align-content:start;gap:7px}
 .month strong{font-size:1.25rem;font-weight:850;color:#f4d69d}.month small{font-size:.77rem;color:#cad5da;overflow-wrap:anywhere}
 .month[data-mood="慎重"]{border-color:#bb8a79;background:#302b35}.month[data-mood="吉"]{border-color:#83a490}
 .month span{font-size:.83rem;line-height:1.58}.month p{font-size:.76rem;color:#c5d2d9;margin:0;line-height:1.6}
+.month h3{font-size:.92rem;line-height:1.6;margin:7px 0 0;color:#e7d3af}.month .period-reading,.month .period-example,.period-method p{font-size:.91rem;line-height:1.85;color:#ecede6}.period-method{border-top:1px solid #536679;padding-top:6px;margin-top:5px}.month .period-relationship{font-size:.83rem;color:#edd5a9}.period-calculation{border-top:1px solid #536679;padding-top:7px;margin-top:5px}.period-calculation summary{min-height:44px;cursor:pointer;font-size:.85rem;color:#e4cba3}.period-calculation strong{display:block;font-size:1rem;margin:8px 0}.period-calculation .period-number{margin:7px 0}.month .period-limit{color:#b8c9d0;font-size:.79rem}
 .compact-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.compact-two .eye-panel+.eye-panel{border-left:1px solid #4b6070;padding-left:15px}
 .numerology-line{display:flex;gap:11px;align-items:center}.numerology-line strong{font:650 2rem Georgia,serif;color:#f0d398}
 .secondary-action{width:100%;border:1px solid #aa8b59;background:#223c4c;color:#f5dfb3;font-weight:800;padding:10px}
