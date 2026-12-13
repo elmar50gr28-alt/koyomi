@@ -16,18 +16,19 @@
   <a class="back" href="./financial-astrology.html">‹ 金融占星術へ戻る</a>
   <div class="eyebrow">KOYOMI · STOCK READING</div>
   <h1>銘柄の運勢を読む。</h1>
-  <p>証券コードまたは企業名から、90日先までの占術上のテーマを読み解きます。日次終値CSVがあれば、5・20取引日先の実価格による方向推定もできます。</p>
+  <p>銘柄を選ぶだけで、今日を基準に90日間の鑑定を表示します。追加の入力はあとから変更できます。</p>
 </header>
 <section class="panel stock-search" aria-labelledby="stockSearchHeading">
   <h2 id="stockSearchHeading">どの銘柄を占う？</h2>
   <label for="stockQuery">銘柄名・証券コード</label>
-  <div class="search-input"><span aria-hidden="true">⌕</span>
+  <div class="stock-search-row"><div class="search-input"><span aria-hidden="true">⌕</span>
     <input id="stockQuery" type="search" autocomplete="off" spellcheck="false"
       placeholder="例：日本トムソン、6480、NTT、130A" maxlength="100"
-      aria-controls="stockResults">
-  </div>
+      aria-controls="stockResults" enterkeyhint="search" aria-describedby="stockSearchStatus">
+  </div><button id="stockSearchRead" type="button" class="primary-action">検索して鑑定</button></div>
   <div id="stockResults" class="stock-results" role="group" aria-label="検索候補" hidden></div>
   <p id="stockSearchStatus" class="subnote" role="status" aria-live="polite">銘柄を検索してください。</p>
+  <div id="stockQuickChoices" class="stock-quick-choices" aria-label="銘柄のショートカット"></div>
   <details class="manual-details">
     <summary>一覧にない銘柄を登録する</summary>
     <div class="manual-form">
@@ -44,7 +45,7 @@
   <section class="panel company-identity">
     <div class="eyebrow">SELECTED SECURITY</div>
     <div class="identity-top">
-      <div><h2 id="selectedStockName">銘柄名</h2>
+      <div><h2 id="selectedStockName" tabindex="-1">銘柄名</h2>
         <p><strong id="selectedStockCode"></strong> <span id="selectedStockSector"></span></p></div>
       <button id="stockFavorite" type="button" aria-pressed="false" class="favorite">☆ 保存</button>
     </div>
@@ -54,8 +55,8 @@
       <input id="stockDate" type="date" min="1900-01-01" max="2099-09-30" required aria-describedby="stockDateDisplay">
       <span id="stockDateDisplay" class="subnote" aria-live="polite"></span>
     </div>
-    <details class="reference-settings" open>
-      <summary>企業固有の星占いにするには、設立日・上場日を登録</summary>
+    <details class="reference-settings">
+      <summary>詳しく設定する（設立日・上場日／任意）</summary>
       <div class="manual-form">
         <label for="stockReferenceType">日付の種類</label>
         <select id="stockReferenceType">
@@ -68,7 +69,7 @@
         <p class="subnote">未入力ならコードの数秘周期だけを銘柄別に表示します。市場全体の星の動きは全銘柄共通です。設立日と上場日は別の基準で、確認できた日付のみ入力してください。</p>
       </div>
     </details>
-    <button id="stockRead" type="button" class="primary-action">この銘柄の90日間を鑑定</button>
+    <button id="stockRead" type="button" class="primary-action">設定を反映して再鑑定</button>
     <p id="stockStatus" class="subnote" role="status" aria-live="polite"></p>
   </section>
   <section id="stockForecast" class="panel stock-forecast" hidden>

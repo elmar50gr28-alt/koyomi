@@ -17,10 +17,12 @@ const get=id=>document.getElementById(id);
 const elt=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;};
 const SELECTED_KEY='koyomi-stock-reading-selection-v1';
 const SAVED_KEY='koyomi-stock-reading-saved-v1';
+const RECENT_KEY='koyomi-stock-reading-recent-v1';
 const REFERENCE_KEY='koyomi-stock-reading-reference-v1-';
 const PRICE_KEY='koyomi-stock-reading-close-v1-';
 const USER_KEY='koyomi-stock-reading-user-v1-';
 let catalog=BUILTIN_STOCKS,selected=null,economicCalendar=null,stockOutlook=null;
+let selectionRevision=0;
 const priceImports=new Map();
 function readStorage(key){
   try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}
@@ -54,11 +56,42 @@ function renderResults(){
   for(const item of matches){
     const button=elt('button',undefined,'stock-result');button.type='button';
     button.append(elt('strong',item.code),elt('span',item.name+' · '+(item.sector||'業種未確認')));
-    button.addEventListener('click',()=>selectStock(item));
+    button.addEventListener('click',()=>selectStock(item,{focus:true}));
     host.append(button);
   }
   status(matches.length?matches.length+'件の候補を表示。銘柄名・コードを確認して選択してください。':
     '一致する銘柄がありません。正しい証券コードと企業名を確認の上、手動登録できます。');
+}
+function submitSearch(){
+  const query=get('stockQuery').value.trim();
+  if(!query){renderResults();get('stockQuery').focus?.();return;}
+  const list=allStocks(),exact=lookupStock(query,list);
+  const matches=stockSearch(query,list,2);
+  const item=exact||(selected&&query===selected.code+' '+selected.name?selected:null)||(matches.length===1?matches[0]:null);
+  if(item){selectStock(item,{focus:true});return;}
+  renderResults();
+  if(matches.length>1)status('候補が複数あります。銘柄名とコードを確認して、鑑定する銘柄を選んでください。');
+}
+function recentCodes(){
+  const rows=readStorage(RECENT_KEY);
+  return Array.isArray(rows)?[...new Set(rows.filter(x=>typeof x==='string').map(normalizeStockCode).filter(Boolean))].slice(0,6):[];
+}
+function renderQuickStocks(){
+  const host=get('stockQuickChoices');if(!host)return;
+  host.replaceChildren();const list=allStocks();
+  const groups=[['お気に入り',favorites()],['最近見た銘柄',recentCodes()],['銘柄を選んですぐ鑑定',['7203','9432','6758','9984','6480']]];
+  for(const [label,codes]of groups){
+    const items=[...new Set(codes)].map(code=>lookupStock(code,list)).filter(Boolean).slice(0,6);if(!items.length)continue;
+    const section=elt('section'),buttons=elt('div',undefined,'stock-quick-list');section.append(elt('h3',label),buttons);
+    for(const item of items){
+      const button=elt('button');button.type='button';
+      button.append(elt('small',item.code),elt('span',item.name));
+      button.setAttribute('aria-label',item.code+' '+item.name+'を鑑定');
+      if(selected?.code===item.code)button.setAttribute('aria-current','true');
+      button.addEventListener('click',()=>selectStock(item,{focus:true}));buttons.append(button);
+    }
+    host.append(section);
+  }
 }
 function loadReference(code){
   const r=readStorage(REFERENCE_KEY+code);
@@ -109,12 +142,14 @@ function toggleFavorite(){
   const fav=favorites(),idx=fav.indexOf(selected.code);
   if(idx>=0)fav.splice(idx,1);
   else if(fav.length<100)fav.unshift(selected.code);
-  writeStorage(SAVED_KEY,fav);renderFavorite();
+  const saved=writeStorage(SAVED_KEY,fav);renderFavorite();renderQuickStocks();
+  if(!saved)status('お気に入りを保存できませんでした。端末の保存設定を確認してください。鑑定はそのまま利用できます。');
 }
-function selectStock(item){
+function selectStock(item,{focus=false}={}){
   const code=normalizeStockCode(item.code);
   if(!code||!item.name)return;
   selected={code,name:item.name,sector:item.sector||'',source:item.source};
+  selectionRevision++;
   get('stockQuery').value=code+' '+item.name;
   get('stockResults').hidden=true;
   get('stockReading').hidden=false;
@@ -128,8 +163,11 @@ function selectStock(item){
   get('stockForecast').hidden=true;get('stockTarotResult').textContent='';
   get('stockStatus').textContent='鑑定ボタンを押すと、今後90日の象徴を計算します。';
   writeStorage(SELECTED_KEY,code);
+  writeStorage(RECENT_KEY,[code,...recentCodes().filter(x=>x!==code)].slice(0,6));
+  renderQuickStocks();
   status('選択中：'+code+' '+selected.name);
   renderStock();
+  if(focus){get('selectedStockName').focus?.({preventScroll:true});get('stockReading').scrollIntoView?.({block:'start',behavior:'instant'});}
 }
 function updateDateLabels(){
   get('stockDateDisplay').textContent=formatJapaneseDate(get('stockDate').value);
@@ -235,11 +273,11 @@ function saveManual(){
     if(fromCatalog && fromCatalog.name!==item.name){
       throw new Error('登録済みのコードが別の銘柄名と一致しています。一覧から選択してください。');
     }
-    if(fromCatalog){selectStock(fromCatalog);return;}
+    if(fromCatalog){selectStock(fromCatalog,{focus:true});return;}
     const own=userStocks().filter(x=>x.code!==item.code);
     own.push(item);
     writeStorage(USER_KEY,own);
-    selectStock(item);
+    selectStock(item,{focus:true});
   }catch(e){status('手動登録できません：'+e.message);}
 }
 function setup(){
@@ -253,11 +291,10 @@ function setup(){
   get('stockReferenceDate').addEventListener('input',updateDateLabels);
   get('stockQuery').addEventListener('input',renderResults);
   get('stockQuery').addEventListener('keydown',e=>{
-    if(e.key!=='Enter')return;
-    const q=get('stockQuery').value.trim();
-    const exact=lookupStock(q,allStocks());
-    if(exact){e.preventDefault?.();selectStock(exact);}
+    if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
+    e.preventDefault?.();submitSearch();
   });
+  get('stockSearchRead')?.addEventListener('click',submitSearch);
   get('stockManualSave').addEventListener('click',saveManual);
   get('stockRead').addEventListener('click',renderStock);
   get('stockDate').addEventListener('change',renderStock);
@@ -274,19 +311,22 @@ function setup(){
     if(found)selectStock(found);
     else get('stockQuery').value=preferred;
   }
+  renderQuickStocks();
+  const restoreRevision=selectionRevision;
   // No query terms, favorite information, or other personal data are sent to the catalog provider.
   const store=typeof localStorage==='undefined'?null:localStorage;
   void updateStockCatalog({store}).then(result=>{
     catalog=result.items;
+    renderQuickStocks();
     if(!selected)renderResults();
-    get('stockSearchStatus').textContent= result.error?
+    if(!get('stockQuery').value.trim())get('stockSearchStatus').textContent= result.error?
       'オンライン一覧を利用できません。端末内の'+catalog.length+'銘柄で検索できます。':
       '銘柄一覧 '+catalog.length+'件から検索できます。資料基準 '+STOCK_CATALOG_META.snapshotDate+'。';
-    if(preferred){
+    if(preferred&&selectionRevision===restoreRevision){
       const match=lookupStock(preferred,allStocks());
       if(match&&(!selected||selected.code!==preferred))selectStock(match);
     }
-  }).catch(()=>status('オンライン銘柄一覧を取得できません。端末内の銘柄は使えます。'));
+  }).catch(()=>{if(!selected)status('オンライン銘柄一覧を取得できません。端末内の銘柄は使えます。');});
   if('serviceWorker'in navigator){
     navigator.serviceWorker.register(new URL('../../service-worker.js',import.meta.url)).catch(()=>{});
   }
