@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<link rel="stylesheet" href="./src/financial/integrated-page.css">
+<link rel="stylesheet" href="./src/financial/integrated-page.css"><link rel="stylesheet" href="./src/financial/finance-navigation.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#24170f">
@@ -185,7 +185,7 @@ input,select,textarea{scroll-margin-top:calc(92px + env(safe-area-inset-top));sc
 <section id="page-financial" class="page" aria-labelledby="financialReadingTitle">
 <header class="financial-hero"><div class="financial-eyebrow">KOYOMI · FINANCIAL READING</div><h2 id="financialReadingTitle">財運の総合鑑定</h2><p>収入、貯蓄、大きな買い物。
 生まれ持った傾向と今の流れを、お金のテーマだけに絞って読み解きます。</p><div class="financial-links"><a href="#calendar">アプリホーム</a><a href="financial.html">財運タロットを引く</a></div></header>
-<form id="financialReadingForm"><div class="financial-fields"><label for="financialReadingFocus">見たいテーマ<select id="financialReadingFocus"><option value="income">収入・貯蓄・固定費</option><option value="purchase">大きな買い物・契約</option></select></label><label for="financialReadingDate">鑑定する日<input id="financialReadingDate" type="date" required></label></div><button id="financialReadingSubmit" type="submit">財運を総合鑑定する</button><p id="financialReadingStatus" role="status" aria-live="polite"></p><p class="financial-meta">登録済みの本人プロフィールを使います。初めての方は<a href="#ledger">人物プロフィールを登録</a>してください。</p></form>
+<div data-finance-guide="personal"></div><form id="financialReadingForm"><div class="financial-fields"><label for="financialReadingFocus">見たいテーマ<select id="financialReadingFocus"><option value="income">収入・貯蓄・固定費</option><option value="purchase">大きな買い物・契約</option></select></label><label for="financialReadingDate">鑑定する日<input id="financialReadingDate" type="date" required></label></div><button id="financialReadingSubmit" type="submit">財運を総合鑑定する</button><p id="financialReadingStatus" role="status" aria-live="polite"></p><p class="financial-meta">登録済みの本人プロフィールを使います。初めての方は<a href="#ledger">人物プロフィールを登録</a>してください。</p></form>
 <section id="financialReadingResult" hidden aria-live="polite" aria-label="財運の鑑定結果"></section>
 <p class="financial-meta">四柱推命・西洋占星術・タロットなど、入力条件を満たす占術から財運を読みます。計算できない占術は総合判定から除外します。点数はアプリ独自の象徴的な目安で、利益や資産価格の予測ではありません。実際のお金の判断は収支や契約条件も確かめてください。</p>
 </section>
@@ -470,7 +470,7 @@ input,select,textarea{scroll-margin-top:calc(92px + env(safe-area-inset-top));sc
 <script src="./src/shared/profile-normalization-core.js"></script>
 <script src="./src/shared/profile-save-core.js"></script>
 <script src="./src/shared/menu-routing-core.js"></script>
-<script src="./src/financial/integrated-page.js"></script>
+<script src="./src/financial/finance-navigation.js" defer></script><script src="./src/financial/integrated-page.js"></script>
 <script src="./src/shared/native-date-picker-core.js"></script>
 <script src="./src/mundane/western/browser-global.js"></script>
 <script src="./src/persona/sister-lexicon.js"></script>

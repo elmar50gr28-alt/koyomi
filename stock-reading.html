@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./src/financial/stock-reading.css">
 <link rel="stylesheet" href="./src/financial/market-outlook.css">
 <link rel="stylesheet" href="./src/ui/shared-navigation.css">
-</head>
+<link rel="stylesheet" href="./src/financial/finance-navigation.css"></head>
 <body>
 <main class="stock-app">
 <header class="stock-hero">
@@ -42,6 +42,7 @@
     </div>
   </details>
 </section>
+<div data-finance-guide="stock"></div>
 <section id="stockReading" hidden aria-labelledby="selectedStockName">
   <section id="stockCompanySettings" class="panel company-identity">
     <div class="eyebrow">SELECTED SECURITY</div>
@@ -194,5 +195,5 @@
 <script src="./vendor/astronomy-engine/2.1.19/astronomy.browser.min.js"></script>
 <script type="module" src="./src/financial/stock-reading-page.js"></script>
 <script type="module" src="./src/ui/shared-navigation.js"></script>
-</body>
+<script src="./src/financial/finance-navigation.js" defer></script></body>
 </html>
