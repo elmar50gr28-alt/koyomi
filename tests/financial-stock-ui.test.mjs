@@ -15,6 +15,7 @@ class Element{
  replaceChildren(...elements){this.children=elements;}
  setAttribute(key,value){this.attributes[key]=value;}
  focus(){this.focused=true;}
+ select(){this.selected=true;}
  scrollIntoView(){this.scrolled=true;}
 }
 const keys=['stockOutlookResult','stockOutlookSource','stockOutlookStatus','stockOutlookRun','stockOutlookHorizon','stockOutlookHeading','stockOutlookDirection','stockOutlookReason','stockOutlookAnchor','stockOutlookIndicators','stockOutlookAnalogs','stockOutlookValidation','stockOutlookValidationDetail','stockOutlookCases','economicValuesLoad','economicValuesFrameHost','economicValuesStatus','economicValuesCountry','economicCalendarList','economicCalendarMore','economicCalendarRange','economicCalendarStatus','economicCalendarCoverage','economicCalendarCountry','economicCalendarDays','economicCalendarRefresh','stockDateDisplay','stockReferenceDateDisplay','stockQuery','stockSearchStatus','stockResults','stockManualCode','stockManualName',
@@ -27,6 +28,8 @@ const els=Object.fromEntries(keys.map(k=>[k,new Element()]));
 const descendants=element=>element.children.flatMap(child=>[child,...descendants(child)]);
 const byClass=(element,name)=>descendants(element).find(child=>child.className===name);
 els.stockSearchRead=new Element();els.stockQuickChoices=new Element();
+for(const key of ['stockPeriodControls','stockPeriodStatus','stockChangeSelection','stockSearchPanel'])els[key]=new Element();
+for(const key of ['stockEditSettings','stockReferenceSettings','stockCompanySettings'])els[key]=new Element();
 els.stockReferenceType.value='listing';els.stockOutlookHorizon.value='5';
 els.economicValuesCountry.value='all';els.economicCalendarCountry.value='all';els.economicCalendarDays.value='30';
 const storage=new Map(),originals=Object.fromEntries(
@@ -62,9 +65,19 @@ try{
  assert.equal(els.selectedStockName.textContent,'日本トムソン');
  assert.equal(els.stockForecast.hidden,false);
  assert.equal(els.stockMonths.children.length,3);
+ assert.deepEqual(els.stockMonths.children.map(x=>x.hidden),[false,true,true]);
+ assert.deepEqual(els.stockPeriodControls.children.map(x=>x.attributes['aria-pressed']),['true','false','false']);
+ els.stockPeriodControls.children[2].listeners.click();
+ assert.deepEqual(els.stockMonths.children.map(x=>x.hidden),[true,true,false]);assert.match(els.stockPeriodStatus.textContent,/6480.*61〜90日後/);
+ assert.equal(els.stockPeriodControls.children[2].attributes['aria-controls'],els.stockMonths.children[2].id);
+ els.stockDate.listeners.change();assert.deepEqual(els.stockMonths.children.map(x=>x.hidden),[true,true,false],'date/settings updates preserve the chosen period');
+ const initialDate=els.stockDate.value;els.stockDate.value='';els.stockDate.listeners.change();
+ assert.equal(els.stockForecast.hidden,true);assert.match(els.stockStatus.textContent,/鑑定できません/);
+ els.stockQuery.value='6480';els.stockSearchRead.listeners.click();assert.equal(els.selectedStockName.focused,true,'invalid date keeps focus near editable settings instead of hidden results');
+ els.stockDate.value=initialDate;els.stockDate.listeners.change();assert.equal(els.stockForecast.hidden,false);
  assert.ok(els.stockMonths.children.every(card=>card.children.some(child=>child.className==='financial-translation'&&child.children.some(part=>part.textContent.includes('今回の読みでは')))));
  assert.match(els.stockBasis.textContent,/コード数秘/,'unknown founding date is not fabricated');
- assert.match(els.stockForecastHeading.textContent,/銘柄コード数秘/);
+ assert.match(els.stockForecastHeading.textContent,/日本トムソンの鑑定結果/);
  assert.ok(byClass(els.stockMonths.children[0],'period-number'));
  const firstCardNumerology=byClass(els.stockMonths.children[0],'period-number').textContent;
  assert.ok(els.stockMonths.children.every(el=>descendants(el).some(child=>
@@ -75,7 +88,10 @@ try{
  assert.ok(els.stockQuickChoices.children.some(section=>section.children[0].textContent==='銘柄を選んですぐ鑑定'));
  els.stockQuery.value='トヨタ自動車';els.stockSearchRead.listeners.click();
  assert.equal(els.selectedStockCode.textContent,'7203');assert.equal(els.stockForecast.hidden,false);
- assert.equal(els.selectedStockName.focused,true);assert.equal(els.stockReading.scrolled,true);
+ assert.equal(els.stockForecastHeading.focused,true);assert.equal(els.stockForecast.scrolled,true);
+ assert.deepEqual(els.stockMonths.children.map(x=>x.hidden),[false,true,true],'a new stock starts at the first period');
+ els.stockChangeSelection.listeners.click();assert.equal(els.stockQuery.focused,true);assert.equal(els.stockQuery.selected,true);assert.equal(els.stockSearchPanel.scrolled,true);
+ els.stockEditSettings.listeners.click();assert.equal(els.stockDate.focused,true);assert.equal(els.stockReferenceSettings.open,true);assert.equal(els.stockCompanySettings.scrolled,true);
  els.stockQuery.value='ソフトバンク';els.stockQuery.listeners.keydown({key:'Enter',isComposing:true});
  assert.equal(els.selectedStockCode.textContent,'7203','IME confirmation does not submit');
  els.stockQuery.value='企業13';els.stockSearchRead.listeners.click();
@@ -104,6 +120,7 @@ try{
   if(period.astrologyEvidence.length)assert.ok(descendants(card).some(x=>x.className==='method-symbol-reading'&&x.textContent.includes('企業基準日')));
   assert.ok(byClass(card,'method-document-question').textContent.includes('問い：'));
   const guide=byClass(card,'method-document-guide');assert.equal(guide.attributes.open,undefined);
+  assert.ok(byClass(card,'method-more'));assert.equal(byClass(card,'method-more').attributes.open,undefined);
   assert.deepEqual(descendants(guide).filter(x=>x.textContent==='見る資料の例'||x.textContent==='比べるポイント'||x.textContent==='言葉の意味'||x.textContent==='分からない時').length,4);
   for(const ground of period.grounds)assert.ok(descendants(card).some(child=>child.textContent===formatDatesInText(ground)),'all calculated grounds remain available');
  }
@@ -116,7 +133,7 @@ try{
  assert.equal(els.stockDateDisplay.textContent,'2019-05-01（令和元年5月1日）');
  els.stockReferenceDate.value='';els.stockReferenceDate.listeners.input();
  assert.equal(els.stockReferenceDateDisplay.textContent,'');
- assert.match(els.stockForecastHeading.textContent,/企業占星術とコード数秘/);
+ assert.match(els.stockBasis.textContent,/企業の上場日/);
  els.stockFavorite.listeners.click();
  assert.equal(els.stockFavorite.attributes['aria-pressed'],'true');
  const favoriteSection=els.stockQuickChoices.children.find(section=>section.children[0].textContent==='お気に入り');
