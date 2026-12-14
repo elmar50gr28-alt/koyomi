@@ -17,8 +17,9 @@
   <div class="eyebrow">KOYOMI · STOCK READING</div>
   <h1>銘柄の運勢を読む。</h1>
   <p>銘柄を選ぶだけで、今日を基準に90日間の鑑定を表示します。追加の入力はあとから変更できます。</p>
+  <ol class="stock-steps" aria-label="使い方"><li>1. 銘柄を選ぶ</li><li>2. 結果を読む</li><li>3. 気になる所を詳しく</li></ol>
 </header>
-<section class="panel stock-search" aria-labelledby="stockSearchHeading">
+<section id="stockSearchPanel" class="panel stock-search" aria-labelledby="stockSearchHeading">
   <h2 id="stockSearchHeading">どの銘柄を占う？</h2>
   <label for="stockQuery">銘柄名・証券コード</label>
   <div class="stock-search-row"><div class="search-input"><span aria-hidden="true">⌕</span>
@@ -42,20 +43,19 @@
   </details>
 </section>
 <section id="stockReading" hidden aria-labelledby="selectedStockName">
-  <section class="panel company-identity">
+  <section id="stockCompanySettings" class="panel company-identity">
     <div class="eyebrow">SELECTED SECURITY</div>
     <div class="identity-top">
       <div><h2 id="selectedStockName" tabindex="-1">銘柄名</h2>
         <p><strong id="selectedStockCode"></strong> <span id="selectedStockSector"></span></p></div>
-      <button id="stockFavorite" type="button" aria-pressed="false" class="favorite">☆ 保存</button>
     </div>
-    <p id="selectedStockSource" class="subnote"></p>
+    <details class="reading-method"><summary>銘柄情報の出典を見る</summary><p id="selectedStockSource" class="subnote"></p></details>
     <div class="date-line">
       <label for="stockDate">鑑定基準日</label>
       <input id="stockDate" type="date" min="1900-01-01" max="2099-09-30" required aria-describedby="stockDateDisplay">
       <span id="stockDateDisplay" class="subnote" aria-live="polite"></span>
     </div>
-    <details class="reference-settings">
+    <details id="stockReferenceSettings" class="reference-settings">
       <summary>詳しく設定する（設立日・上場日／任意）</summary>
       <div class="manual-form">
         <label for="stockReferenceType">日付の種類</label>
@@ -74,8 +74,13 @@
   </section>
   <section id="stockForecast" class="panel stock-forecast" hidden>
     <div class="eyebrow">90 DAY SYMBOLIC CALENDAR</div>
-    <h2 id="stockForecastHeading">これから90日間の象意</h2>
+    <h2 id="stockForecastHeading" tabindex="-1" aria-describedby="stockPeriodStatus">これから90日間の鑑定</h2>
+    <div class="stock-result-actions"><button id="stockChangeSelection" type="button" class="secondary-action">別の銘柄を選ぶ</button><button id="stockFavorite" type="button" aria-pressed="false" class="favorite">☆ お気に入り</button></div>
+    <button id="stockEditSettings" class="stock-edit-link" type="button">日付・設立日などの設定を変える</button>
     <p id="stockBasis" class="basis"></p>
+    <p class="subnote">基準日からの期間を選んでください。</p>
+    <nav id="stockPeriodControls" class="stock-period-controls" aria-label="読みたい期間"></nav>
+    <p id="stockPeriodStatus" class="subnote" role="status" aria-live="polite"></p>
     <div id="stockMonths" class="month-list"></div>
     <details class="reading-method">
       <summary>鑑定根拠と制約を確認</summary>
@@ -83,7 +88,7 @@
       <p>設立日・上場日が入力された場合に限り、企業基準日と天体配置の角度関係を計算します。未入力なら証券コードの数字・英字と鑑定日から数秘の周期を計算し、共通の市場星占いとは明確に区別します。コード数秘が似る別銘柄は、同じ象徴になる場合があります。どちらも実際の株価や業績を学習した予測ではありません。</p>
     </details>
   </section>
-  <section class="panel economic-calendar" aria-labelledby="economicCalendarHeading">
+  <details class="panel economic-calendar stock-optional-tool"><summary>経済指標の予定も確認する（任意）</summary><div class="stock-optional-content">
     <div class="eyebrow">ECONOMIC RELEASE CALENDAR</div>
     <h2 id="economicCalendarHeading">経済指標の発表予定</h2>
     <p>鑑定基準日からの予定を日本時間（JST）で表示します。日本の主要経済統計と米国BEAの公式日程を収録しています。</p>
@@ -128,7 +133,7 @@
       <a href="https://www.boj.or.jp/about/calendar/index.htm" target="_blank" rel="noopener noreferrer">日本銀行</a>
       <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">米国：FOMC</a>
     </nav>
-  </section>
+  </div></details>
   <section class="panel compact-two">
     <div class="eye-panel">
       <div class="eyebrow">CODE NUMEROLOGY</div>
@@ -143,6 +148,7 @@
       <div id="stockTarotResult" aria-live="polite"></div>
     </div>
   </section>
+  <details class="stock-optional-tool stock-price-tools"><summary>実際の価格を調べる（終値CSVがある方）</summary>
   <section class="panel price-section">
     <div class="eyebrow">REAL PRICE · SEPARATE EVIDENCE</div>
     <h2>実際の値動きとの照合</h2>
@@ -176,6 +182,7 @@
     </div>
     <p class="subnote">5取引日先は±0.5%、20取引日先は±1%を横ばいとします。検証8回未満または単純基準を上回れない場合は判定保留です。取引日は収録終値の件数で数え、欠測や改定により結果は変わります。業績・決算・経済指標の発表値は未反映で、将来成績や売買収益を保証しません。</p>
   </section>
+  </details>
 </section>
 <footer class="stock-footer">
   <p><strong>占術の結果は株価予想ではありません。</strong> 個別企業の占星術・数秘術・タロットは娯楽上の象徴です。実価格による方向推定も研究段階で、上昇率・暴落確率・売買時期を保証しません。</p>

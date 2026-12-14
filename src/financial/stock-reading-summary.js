@@ -27,6 +27,7 @@ export function summarizeStockPeriod(reading,period){
     subject:reading?.stock?reading.stock.code+' '+reading.stock.name:'銘柄未確認',
     asOfDate:reading?.asOfDate||null,from:period?.from||null,to:period?.to||null,
     title:definition?'コード数秘の「'+definition.title+'」を、資料を読む手掛かりに':'計算根拠を確認してください',
+    shortTitle:definition?'数字から読むテーマ：「'+definition.title+'」':'計算根拠を確認してください',
     theme:definition?definition.theme+'ための象徴的なテーマです。':'確認できる根拠が不足しているため、具体的な読みを保留します。',
     example:definition?EXAMPLES[period.codeCycle.number]:'',caution:definition?definition.caution:'',
     relationship:translated.status==='divergent'?'企業占星術とコード数秘の見立てが分かれています。一つの吉凶にまとめず、それぞれの確認点を読んでください。':translated.hasWithheld?'一部の占術は材料不足です。読める根拠だけを表示しています。':period?.companySpecific?'企業占星術とコード数秘は、別々の根拠による読みです。重なっても確実性が高まるとは限りません。':'今回はコード数秘による読みです。企業固有の占星術には、確認済みの設立日または上場日が必要です。',

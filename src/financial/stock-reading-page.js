@@ -24,6 +24,25 @@ const PRICE_KEY='koyomi-stock-reading-close-v1-';
 const USER_KEY='koyomi-stock-reading-user-v1-';
 let catalog=BUILTIN_STOCKS,selected=null,economicCalendar=null,stockOutlook=null;
 let selectionRevision=0;
+let activePeriod=0;
+function showPeriod(index){
+  const cards=Array.from(get('stockMonths').children);if(!cards.length)return;
+  activePeriod=Math.max(0,Math.min(cards.length-1,index));
+  cards.forEach((card,i)=>{card.hidden=i!==activePeriod;});
+  const controls=get('stockPeriodControls');
+  if(controls)Array.from(controls.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===activePeriod)));
+  const note=get('stockPeriodStatus');
+  if(note)note.textContent=selected.code+' '+selected.name+' ／ 鑑定日 '+formatJapaneseDate(get('stockDate').value)+' ／ '+cards[activePeriod].dataset.periodLabel+'の結果';
+}
+function changeSelection(){
+  const query=get('stockQuery');query.focus?.({preventScroll:true});query.select?.();
+  get('stockSearchPanel')?.scrollIntoView?.({block:'start',behavior:'instant'});
+  status('銘柄名・コードを入力するか、お気に入り・最近見た銘柄から選んでください。');
+}
+function editSettings(){
+  const reference=get('stockReferenceSettings');if(reference)reference.open=true;
+  get('stockDate').focus?.({preventScroll:true});get('stockCompanySettings')?.scrollIntoView?.({block:'start',behavior:'instant'});
+}
 const priceImports=new Map();
 function readStorage(key){
   try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}
@@ -150,6 +169,7 @@ function selectStock(item,{focus=false}={}){
   const code=normalizeStockCode(item.code);
   if(!code||!item.name)return;
   selected={code,name:item.name,sector:item.sector||'',source:item.source};
+  activePeriod=0;
   selectionRevision++;
   get('stockQuery').value=code+' '+item.name;
   get('stockResults').hidden=true;
@@ -168,7 +188,10 @@ function selectStock(item,{focus=false}={}){
   renderQuickStocks();
   status('選択中：'+code+' '+selected.name);
   renderStock();
-  if(focus){get('selectedStockName').focus?.({preventScroll:true});get('stockReading').scrollIntoView?.({block:'start',behavior:'instant'});}
+  if(focus){
+    const target=get('stockForecast').hidden?get('selectedStockName'):get('stockForecastHeading');
+    target.focus?.({preventScroll:true});(get('stockForecast').hidden?get('stockReading'):get('stockForecast')).scrollIntoView?.({block:'start',behavior:'instant'});
+  }
 }
 function updateDateLabels(){
   get('stockDateDisplay').textContent=formatJapaneseDate(get('stockDate').value);
@@ -189,26 +212,30 @@ function renderStock(){
     get('stockBasis').textContent=reading.basis==='company-date'?
       '企業の'+(referenceType==='listing'?'上場日':'設立日')+'を使った星の象徴と、'+
         selected.code+'のコード数秘を区別して表示。株価の騰落ではありません。':
-      '設立日・上場日が未登録です。下は'+selected.code+
-        'のコード数秘による象徴で、企業固有の星回りではありません。市場共通の天体傾向は別記しています。';
-    get('stockForecastHeading').textContent=referenceDate?
-      '90日間の企業占星術とコード数秘':'90日間の銘柄コード数秘（独自方式）';
-    for(const period of reading.periods){
+      '今回は'+selected.code+'の数字から読む占い（コード数秘）です。企業の日付は未登録です。';
+    get('stockForecastHeading').textContent=selected.name+'の鑑定結果';
+    const controls=get('stockPeriodControls');controls?.replaceChildren();
+    for(const [periodIndex,period]of reading.periods.entries()){
       const card=elt('article',undefined,'month');card.dataset.mood=period.mood;
+      card.id='stockPeriod'+periodIndex;card.dataset.periodLabel=period.label;
+      if(controls){const button=elt('button',period.label.replace(/後$/,''));button.type='button';button.setAttribute('aria-label',period.label);button.setAttribute('aria-controls',card.id);button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>showPeriod(periodIndex));controls.append(button);}
       const plain=summarizeStockPeriod(reading,period),translated=plain.translated;
       card.append(elt('small',period.label+' / '+formatJapaneseDate(period.from)+'〜'+formatJapaneseDate(period.to)),
-        elt('small',plain.subject,'period-subject'),elt('strong',plain.title),elt('p',plain.theme,'period-reading'));
+        elt('small',plain.subject,'period-subject'),elt('strong',plain.shortTitle),elt('p',plain.theme,'period-reading'));
       for(const section of plain.sections){
         const block=elt('section',undefined,'period-method');
-        block.append(elt('h3',section.label+'：'+section.title),elt('p',section.reading));
-        for(const explanation of section.explanations){block.append(elt('p',explanation.text,'method-symbol-reading'),elt('p',explanation.example,'method-symbol-example'));}
+        const label=section.method==='numerology'?'銘柄コードの数字から読む':section.method==='company-astrology'?'企業の日付と星の動きから読む':section.label;
+        block.append(elt('h3',label),elt('p',section.title,'method-reading-status'),elt('p',section.reading));
+        const more=elt('details',undefined,'method-more');more.append(elt('summary',section.label+'の意味と詳しい調べ方'));
+        for(const explanation of section.explanations){more.append(elt('p',explanation.text,'method-symbol-reading'),elt('p',explanation.example,'method-symbol-example'));}
         for(const guide of section.documentGuides){
           block.append(elt('p',(guide.kind==='counter'?'別の側面からの問い：':'調べる問い：')+guide.question,'method-document-question'));
           const how=elt('details',undefined,'method-document-guide'),list=elt('dl');
           how.append(elt('summary','資料と比べ方を見る：'+guide.label),elt('p',guide.framing));
           for(const [label,value]of [['見る資料の例',guide.document],['比べるポイント',guide.compare],['言葉の意味',guide.term],['分からない時',guide.unknown]])list.append(elt('dt',label),elt('dd',value));
-          how.append(list);block.append(how);
+          how.append(list);more.append(how);
         }
+        if(section.available)block.append(more);
         card.append(block);
       }
       if(plain.example)card.append(elt('h3','この銘柄で確認すること'),elt('p',plain.example,'period-example'),elt('p','読み過ぎないための注意：'+plain.caution,'period-caution'));
@@ -236,6 +263,7 @@ function renderStock(){
       card.append(details);
       months.append(card);
     }
+    showPeriod(activePeriod);
     get('stockReferenceExplanation').textContent=reading.referenceNote+
       ' 同じ設立日・上場日を入力すると星の位置も同じになります。数秘による銘柄別の象徴と混同しないでください。 / '+reading.meta.warning;
     get('stockNumerology').textContent=reading.numerology.number;
@@ -322,6 +350,8 @@ function setup(){
   get('stockReferenceType').addEventListener('change',renderStock);
   get('stockCSV').addEventListener('change',importPriceFile);
   get('stockFavorite').addEventListener('click',toggleFavorite);
+  get('stockChangeSelection')?.addEventListener('click',changeSelection);
+  get('stockEditSettings')?.addEventListener('click',editSettings);
   get('stockTarotDraw').addEventListener('click',drawTarot);
   const prev=readStorage(SELECTED_KEY);
   const q=typeof window!=='undefined'?new URLSearchParams(window.location?.search||'').get('code'):null;
