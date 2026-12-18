@@ -1,7 +1,7 @@
 import {FINANCIAL_THEME_PROSE} from '../src/financial/financial-interpretation-language.js';
 import assert from 'node:assert/strict';
 import {DECK,SPREADS,tarotVerdict} from '../src/financial/tarot.js';
-import {interpretEconomy} from '../src/financial/astrology-core.js';
+import {interpretEconomy,BODY_LABELS,ASPECT_DEFINITIONS} from '../src/financial/astrology-core.js';
 import {codeCycleAt,readStockSymbolic} from '../src/financial/stock-reading-core.js';
 import {interpretFinancialEvidence,combineFinancialInterpretations} from '../src/financial/financial-interpretation-core.js';
 import {translateTarotFinancialReading,translateSkyFinancialReading,translateNumerologyFinancialReading,translateStockFinancialReading} from '../src/financial/financial-interpretation-adapters.js';
@@ -191,3 +191,26 @@ assert.equal(languageSamples.size,48,'all sixteen themes have distinct supportiv
 assert.ok(mixed.claims.find(c=>c.kind==='counter').reading.startsWith('一方、'));
 for(const claim of world.claims.filter(c=>c.kind==='advice'))assert.match(claim.reading,/吉凶の集計に加えない助言/);
 console.log('Readable language: 48 theme/tone passages across 3 scopes, concise sentences, deterministic output, source traces and unchanged scoring passed');
+
+let skyCases=0;const skyPassages=new Set(),bodies=Object.keys(BODY_LABELS);
+for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)for(const aspect of ASPECT_DEFINITIONS){
+ const pair=[bodies[i],bodies[j]],verdict=interpretEconomy([{bodies:pair,type:aspect.id,orb:1,label:pair.map(b=>BODY_LABELS[b]).join('と'),aspect:aspect.label}],[],{label:''});
+ const input={...sky,verdict},before=JSON.stringify(input),result=translateSkyFinancialReading(input,ctx);
+ assert.equal(JSON.stringify(input),before);
+ if(!verdict.factors.length){assert.equal(result.available,false);continue;}
+ traceable(result);assert.match(result.reading,/配置から読む理由/);assert.match(result.reading,/具体例/);
+ for(const body of pair)assert.ok(result.reading.includes(BODY_LABELS[body]));
+ assert.ok(result.reading.includes(aspect.label));assert.match(result.reading,/実際に起きていると判断したものではありません/);
+ assert.equal(result.sourceScore,verdict.score);assert.equal(result.sourceMode,verdict.mode);
+ assert.deepEqual(result,translateSkyFinancialReading(input,ctx));skyPassages.add(result.reading);skyCases++;
+ const forged=structuredClone(input);forged.verdict.factors[0].strength+=1;
+ assert.equal(translateSkyFinancialReading(forged,ctx).available,false);
+}
+assert.equal(skyPassages.size,skyCases,'each verified planet pair and angle keeps its own explanation');
+for(const body of ['Mercury','Venus']){
+ const result=translateSkyFinancialReading({...sky,verdict:interpretEconomy([],[{body,label:BODY_LABELS[body]}],{label:''})},ctx);
+ traceable(result);assert.match(result.reading,/見かけの動き/);assert.match(result.reading,/以前の説明と現在の資料/);
+}
+const opposedSky=translateSkyFinancialReading({...sky,verdict:interpretEconomy([...aspects,{bodies:['Venus','Mars'],type:'sextile',orb:1,label:'金星と火星',aspect:'セクスタイル'},{bodies:['Mercury','Saturn'],type:'square',orb:2,label:'水星と土星',aspect:'スクエア'}],[],{label:''})},ctx);
+traceable(opposedSky);assert.ok(opposedSky.claims.some(c=>c.kind==='counter'&&c.reading.includes('水星')&&c.reading.includes('土星')));
+console.log('Sky depth: '+skyCases+' verified planet/aspect explanations, both retrogrades, counterevidence, unchanged sources and forged-factor rejection passed');

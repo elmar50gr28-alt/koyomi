@@ -5,6 +5,7 @@ import {BODY_LABELS,ASPECT_DEFINITIONS,interpretEconomy} from './astrology-core.
 import {MAJOR_MEANINGS,MINOR_MEANINGS,SPREADS,TAROT_METHOD,tarotModeForScore} from './tarot-card-meanings.js';
 import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META,codeCycleNumbers} from './code-numerology-symbols.js';
 import {financialDateKey} from './financial-time.js';
+import {skyFactorExplanation} from './financial-interpretation-language.js';
 const aspects=Object.fromEntries(ASPECT_DEFINITIONS.map(a=>[a.id,a.label]));
 const modes={'吉':'good','慎重':'caution','平':'mixed'};
 function input(method,mode,evidence,context,sourceScore,sourceMethodId){return {...context,method,mode,evidence,sourceScore,sourceMethodId};}
@@ -34,7 +35,16 @@ export function translateSkyFinancialReading(sky,context={},options){
  if(sky?.calendarTimeZone!=null){try{instantMatches=financialDateKey(new Date(sky.calculatedAt),sky.calendarTimeZone)===sky.date;}catch{instantMatches=false;}}
  const valid=instantMatches&&evidence.length===factors.length&&Number.isFinite(sky?.verdict?.score)&&sky.verdict.mode===canonical.mode&&
   (context.asOfDate==null||context.asOfDate===sky.date)&&(!context.period||(context.period.from===sky.date&&context.period.to===sky.date));
- return interpretFinancialEvidence(input('astrology',sky?.verdict?.mode,valid?evidence:[],{...context,subject:{scope:'market',key:'shared-sky',label:context.subject?.scope==='market'?context.subject.label:'市場に共通する金融の視点'},asOfDate:sky?.date,calculatedAt:sky?.calculatedAt},sky?.verdict?.score,sky?.meta?.schemaId),options);
+ const result=interpretFinancialEvidence(input('astrology',sky?.verdict?.mode,valid?evidence:[],{...context,subject:{scope:'market',key:'shared-sky',label:context.subject?.scope==='market'?context.subject.label:'市場に共通する金融の視点'},asOfDate:sky?.date,calculatedAt:sky?.calculatedAt},sky?.verdict?.score,sky?.meta?.schemaId),options);
+ if(!result.available)return result;
+ const claims=result.claims.map(claim=>{
+  if(!claim.reading)return claim;
+  const factor=factors.find(f=>claim.evidenceIds.includes(f.id));
+  const detail=factor?skyFactorExplanation(factor,BODY_LABELS,aspects):'';
+  return {...claim,reading:claim.reading+detail,text:claim.text+detail,ruleId:claim.ruleId+'.sky-depth-v1'};
+ });
+ const narrative=claims.filter(c=>c.reading),body=narrative.map(c=>c.text).join('\n\n');
+ return {...result,claims,body,reading:narrative.map(c=>c.reading).join('\n\n'),text:result.text.replace(result.body,body)};
 }
 function tarotCard(id,reversed){
  const major=/^major-(\d+)$/.exec(id||'');
