@@ -90,3 +90,34 @@ export function renderFinancialInterpretation(fact,{isCounter=false,index=0}={})
  const reading=lead+prose;
  return {reading,text:reading+'\n手がかり：「'+fact.source+'」'};
 }
+
+// Applications of the calculator's verified sky factors, not market observations.
+const SKY_SYMBOLS=Object.freeze({
+ Sun:['社会の中心的な方針','政策や事業計画の目的','発表された目標と、そのための予算を分けて読む'],
+ Moon:['生活者の気分や日々の需要','家計の支出や消費の内訳','一時的な反応と、継続する支出の変化を分けて読む'],
+ Mercury:['情報の伝達と商取引','発表資料の数字や取引条件','速報と確報、発表済みの事実と見通しを分けて読む'],
+ Venus:['価値の感じ方と消費','価格と、受け取れる商品・サービス','値引き額だけでなく、品質や利用条件も同じ表で比べる'],
+ Mars:['行動する力と競争','実行の速さと、そのための費用','着手日、担当、追加費用の有無を確かめる'],
+ Jupiter:['拡大への期待','事業を広げる計画や将来の売上目標','期待される成果と、必要な資金・回収までの期間を並べる'],
+ Saturn:['制約と継続のための規律','予算の上限、返済期限、固定的な費用','続けるための負担を、金額と期限に分けて確かめる'],
+ Uranus:['技術や仕組みの変更','新技術の導入やサービスの切り替え','変更する範囲、移行費用、従来の仕組みを続ける条件を比べる'],
+ Neptune:['期待や、まだ輪郭が定まらないもの','宣伝の印象と、確認できる提供内容','理想として語られたことと、契約や実績で確認できることを分ける'],
+ Pluto:['構造や力関係の組み替え','収益源、資金の出し手、取引先への依存','誰が費用を負担し、誰が条件を決めるかを調べる']
+});
+const SKY_RELATIONS=Object.freeze({
+ conjunction:'二つのテーマが同じ場所に重なる関係です。一方がもう一方を強める場合も、扱いにくさを増す場合もあるため、合だけで吉とは読みません。',
+ sextile:'異なるテーマをつなぐ余地として読みます。自然に成果が出るという意味ではなく、連携のために何を整えるかが焦点です。',
+ trine:'二つのテーマを生かしやすい組み合わせとして読みます。進めやすさに目が向く一方、条件の確認を省いていないかも点検します。',
+ square:'二つの要求がぶつかり、調整を要する組み合わせとして読みます。悪い出来事の予告ではなく、両立しにくい条件を見つける視点です。',
+ opposition:'向かい合う二つの立場を比較する関係です。片方を正解と決める前に、それぞれが求める条件を分けて考えます。'
+});
+export function skyFactorExplanation(factor,labels,aspectLabels){
+ const symbols=factor.bodies.map(body=>SKY_SYMBOLS[body]);
+ if(symbols.some(s=>!s))return '';
+ if(factor.kind==='retrograde')return '\n\n配置から読む理由：'+labels[factor.bodies[0]]+'は「'+symbols[0][0]+'」を表す象徴です。逆行は、地球から見た見かけの動きが通常と逆になることです。この方式では、以前の条件を読み直す視点として扱います。\n具体例：'+symbols[0][1]+'について、以前の説明と現在の資料を並べ、変更された点を確かめます。'+symbols[0][2]+'ことが確認の手がかりになります。逆行だけで通信障害や契約の失敗が起こるとは判断しません。';
+ const relation=SKY_RELATIONS[factor.aspect];if(!relation||symbols.length!==2)return '';
+ const a=labels[factor.bodies[0]],b=labels[factor.bodies[1]];
+ return '\n\n配置から読む理由：'+a+'は「'+symbols[0][0]+'」、'+b+'は「'+symbols[1][0]+'」を表す象徴です。'+aspectLabels[factor.aspect]+'は、'+relation+
+  '\n具体例：'+symbols[0][1]+'と、'+symbols[1][1]+'を一緒に確認する場面です。「'+symbols[0][2]+'」「'+symbols[1][2]+'」という二つの問いを、公表資料に当てはめてみます。'+
+  '\n読みの範囲：この配置は確認するテーマを選ぶための象徴です。ここに挙げた状況が実際に起きていると判断したものではありません。';
+}
