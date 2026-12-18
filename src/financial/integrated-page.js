@@ -14,27 +14,27 @@
   function localDate(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
   function directVerdict(judgment,focus){
     if (judgment.scoreAvailable===false || judgment.status==='insufficient') return {
-      label:'保留',title:'鑑定材料が不足。吉凶を捏造しません。',
-      reason:'計算できた占術が不足しています。',action:'入力条件を確認してください。'
+      label:'保留',title:'今回は、お金のテーマをまとめる材料が足りません。',
+      reason:'計算できた占術が不足しています。',action:'プロフィールの生年月日など、未入力の項目を確認してください。',example:'入力できない項目は不明のままにし、計算できた占術の説明を個別に読みます。',check:'生年月日と鑑定日が正しいかを確認します。出生時刻は、わからない場合に推測で埋める必要はありません。'
     };
     const mode=['forward','test','protect'].includes(judgment.state)?judgment.state:
       (judgment.score>=72?'forward':judgment.score<42?'protect':'test');
     const phrases={
       income:{
-        forward:['吉','金運は吉。収入と貯蓄を前進させる時。','収入を増やす方法を一つ具体化する。'],
-        test:['半吉半凶','金運は半吉半凶。増収より収支の整理が先。','固定費か貯蓄の条件を一つ見直す。'],
-        protect:['凶','金運は凶。今日は守りに徹せよ。','支出を増やさず、固定費を一つ点検する。']
+        forward:['吉','金運は吉。お金の計画を具体化するテーマです。','増やしたい貯蓄の目的と、使う時期を書き出します。','たとえば、旅行や家電の買い替えに向けて、必要な金額と今ある貯蓄の差を確かめます。','毎月の手取りから、生活費と決まった支払いを引いた残りを確認します。'],
+        test:['半吉半凶','金運は半吉半凶。収支を整理するテーマです。','毎月の支払いを一つ選び、使い方と料金を確かめます。','たとえば、動画サービスの利用回数と月額料金を並べ、続ける理由があるかを考えます。','月額だけでなく年間の支払額、更新日、解約条件も確認します。'],
+        protect:['凶','金運は凶。負担を点検するテーマです。','今月と来月の支払予定を書き出します。','たとえば、カードの引き落とし、家賃、年払いの費用が同じ時期に重ならないかを調べます。','支払日と金額を、請求書や利用明細で確認します。凶は損失が起こる予告ではありません。']
       },
       purchase:{
-        forward:['吉','買い物運は吉。ただし条件を揃えて進め。','総額と契約条件を確認してから決める。'],
-        test:['半吉半凶','買い物運は半吉半凶。即決は凶。','複数の候補と維持費を比較する。'],
-        protect:['凶','買い物運は凶。大きな契約は見送れ。','購入の必要性と解約費用を見直す。']
+        forward:['吉','買い物運は吉。希望と条件を具体化するテーマです。','必要な機能と予算の上限を、候補を見る前に書きます。','たとえば、家電なら本体価格に加えて設置費用や保証の条件を同じ表に並べます。','支払総額、納期、返品条件を確認します。吉だけで購入の可否は決めません。'],
+        test:['半吉半凶','買い物運は半吉半凶。条件を比べるテーマです。','候補を二つ選び、同じ項目で比較します。','たとえば、携帯電話の契約なら初回の割引価格と、割引が終わった後の料金を分けます。','利用予定期間の総額、更新条件、追加料金を確認します。'],
+        protect:['凶','買い物運は凶。負担や不明点を確かめるテーマです。','契約書や見積書で、説明がわからない項目を一つ確認します。','たとえば、途中でやめた場合の費用や、修理・交換を頼める範囲を販売元に確かめます。','必要性、支払える金額、解約条件を実際の資料で判断します。凶だけで契約を見送る必要はありません。']
       }
     };
-    const [label,title,action]=phrases[focus]?.[mode]||phrases.income.test;
-    const disagree=judgment.contradiction?'占術同士の判断は割れていますが、':'';
-    const reason=disagree+'利用可能な占術を統合した結果、'+label+'と判定しました。';
-    return {label,title,reason,action:'今日の一手：'+action};
+    const [label,title,action,example,check]=phrases[focus]?.[mode]||phrases.income.test;
+    const disagree=judgment.contradiction?'占術ごとの読みは分かれています。一つの結論に強く寄せず、それぞれの根拠も確認してください。':'';
+    const reason=disagree+'「'+label+'」は、計算できた占術をアプリ独自の基準でまとめた象徴的な目安です。実際の収入・支出を調べた結果や、利益が出る確率ではありません。';
+    return {label,title,reason,example,check,action:'今日の一手：'+action};
   }
   function createReading({legacy,methods,judgment,profile},bazi,focus,date){
     if(!legacy||!profile||!judgment)throw new Error('鑑定に必要なデータを取得できませんでした。');
@@ -82,6 +82,7 @@
           element('h3',verdict.title),element('p',verdict.action,'financial-verdict-action'),
           element('p',verdict.reason,'financial-meta'));
         output.append(verdictBox);
+        output.append(block('身近な例にすると',verdict.example),block('実際に確認すること',verdict.check));
         const summary=j.scoreAvailable===false?'判定保留：利用できる計算結果がありません。':root.KOYOMI_MEANING_EVIDENCE.translate(j).join('\n');
         output.append(block('詳しい鑑定',summary));
         const finance=reading.finance;

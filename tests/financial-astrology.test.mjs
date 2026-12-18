@@ -128,7 +128,9 @@ try {
   assert.equal(ids.marketDaily.children.length,14);
   assert.ok(['吉','平','凶'].includes(ids.astroVerdict.textContent));
   assert.match(ids.astroHeadline.textContent,/経済運は/);
-  assert.match(ids.astroAction.textContent,/今日の一手/);
+  assert.match(ids.astroAction.textContent,/今日の確認/);
+  assert.match(ids.astroAction.textContent,/同じ期間・同じ単位/);
+  assert.match(ids.astroAction.textContent,/株価の動きを断定することはできません/);
   assert.match(ids.astroSummary.textContent,/象徴|判断は保留/);
   assert.match(ids.astroInterpretation.textContent,/今回の読み|元の占術/);
   assert.ok(ids.astroMethod.children.length>8);assert.equal(ids.astroGlossary.children.length,5);

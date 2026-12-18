@@ -42,6 +42,10 @@ try {
     assert.ok(!ids.reading.textContent.includes('undefined'));
     assert.match(ids.reading.textContent,/今回の読みでは/);
     assert.match(ids.reading.textContent,/確認する条件/);
+    assert.match(ids.reading.textContent,/今回のテーマ\n/);
+    assert.match(ids.reading.textContent,/お金の場面で読むと\n/);
+    assert.match(ids.reading.textContent,/吉は利益、凶は損失を予告するものではありません/);
+    assert.ok(ids.reading.textContent.indexOf('確認する一手')<ids.reading.textContent.indexOf('判定の根拠'));
     if(type==='daily'){
       daily=ids.reading.textContent;
       assert.match(ids.evidence.children[0].textContent,/一時的な好転/);
