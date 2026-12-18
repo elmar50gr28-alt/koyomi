@@ -121,3 +121,37 @@ export function skyFactorExplanation(factor,labels,aspectLabels){
   '\n具体例：'+symbols[0][1]+'と、'+symbols[1][1]+'を一緒に確認する場面です。「'+symbols[0][2]+'」「'+symbols[1][2]+'」という二つの問いを、公表資料に当てはめてみます。'+
   '\n読みの範囲：この配置は確認するテーマを選ぶための象徴です。ここに挙げた状況が実際に起きていると判断したものではありません。';
 }
+
+const ECONOMIC_LENSES=Object.freeze([
+ {id:'activity',title:'経済活動・消費・事業の広がり',bodies:['Sun','Moon','Venus','Mars','Jupiter'],
+  support:'消費や事業を広げる構想を、実行できる条件につなげる読みです。期待の大きさだけでなく、必要な資源をどう整えるかに目を向けます。',
+  caution:'需要への期待と、費用・実行の負担の間を点検する読みです。計画の規模を大きく見せる説明より、続けられる条件を確かめます。',
+  example:'消費や設備投資の公表資料を読むなら、金額の増減と内訳を分けます。物価による金額の変化と、数量や利用件数の変化を同じものとして扱わず、比較する期間と集計範囲をそろえます。',
+  question:'期待される成長と、必要な費用・人手・実施時期は対応していますか。'},
+ {id:'funding',title:'資金の流れ・継続する負担',bodies:['Jupiter','Saturn','Pluto'],
+  support:'資金を使う目的と、長く維持する仕組みをつなげる読みです。資金があるかだけでなく、必要な時点で使える条件まで考えます。',
+  caution:'拡大への期待に対して、返済期限や固定的な支出を軽く見ていないかを点検する読みです。総額が同じでも、入金と支払の時期がずれる場合を分けて考えます。',
+  example:'公表された資金調達や投資計画を見るなら、調達額、使途、期限、継続する費用を並べます。利益の数字と手元資金を区別し、資金の出し手や特定の条件への依存も確認します。',
+  question:'資金を使う時期と、返済・支払の時期はどう組み合わされていますか。'},
+ {id:'sentiment',title:'相場の心理・期待と情報の受け止め方',bodies:['Moon','Mercury','Venus','Uranus','Neptune'],
+  support:'異なる情報や評価を照合し、期待の内容を具体化する読みです。注目される説明を、確認できる数字や条件へ結び付けます。',
+  caution:'見出しの印象や新しさだけで評価を急がず、事実と期待の境目を点検する読みです。説明の変更や食い違いがあれば、どの前提が違うのかを確認します。',
+  example:'材料となる発表を見るなら、公表済みの事実、会社や発表者の見通し、第三者の感想を分けます。発表日と対象期間を確認し、実際の値動きや売買の活発さは、別欄の価格・出来高データで確かめます。',
+  question:'その期待は何の発表に基づき、どの部分がまだ未確認ですか。'}
+]);
+// These are interpretive lenses over verified factors, never independent forecasts.
+export function economicSkyOverview(result,factors){
+ if(!result.available)return [];
+ const facts=new Map(result.evidence.map(f=>[f.id,f]));
+ return ECONOMIC_LENSES.map(lens=>{
+  const relevant=factors.filter(f=>facts.has(f.id)&&f.bodies.some(b=>lens.bodies.includes(b)));
+  const rank=(a,b)=>b.strength-a.strength;
+  const support=relevant.filter(f=>f.direction>0).sort(rank).slice(0,2),caution=relevant.filter(f=>f.direction<0).sort(rank).slice(0,2);
+  const state=support.length&&caution.length?'mixed':support.length?'supportive':caution.length?'cautious':'insufficient';
+  const sources=list=>list.map(f=>({id:f.id,text:facts.get(f.id).source}));
+  return {id:lens.id,title:lens.title,available:!!relevant.length,state,
+   reading:state==='mixed'?'支えと注意の両方の配置があります。'+lens.support+' 一方で、'+lens.caution:state==='supportive'?lens.support:state==='cautious'?lens.caution:'この観点に結び付く採点対象の配置はありません。経済や相場が穏やかだと判断した意味ではなく、この方式では詳しい読みを保留します。',
+   support:sources(support),caution:sources(caution),example:relevant.length?lens.example:'',question:relevant.length?lens.question:'',
+   limitation:'選択日の天体を経済・相場のテーマへ読み替えた象徴解釈です。実際の景気、資金量、投資家心理を観測した結果ではありません。'};
+ });
+}

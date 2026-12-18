@@ -122,6 +122,21 @@ function renderDate() {
     byId('astroVerdict').dataset.mode=result.verdict.mode;
     byId('astroHeadline').textContent=result.verdict.factors.length?result.headline:'経済運は判定保留。採点する材料がありません。';
     const financial=translateSkyFinancialReading(result,{period:{from:result.date,to:result.date}});
+    const overview=byId('astroEconomicOverview');
+    if(overview){
+      overview.replaceChildren();
+      overview.append(el('h3','経済運と相場心理を、3つの視点で読む'),el('p','対象は選択日の計算時点です。3つの視点は同じ天体配置を別の面から読むもので、独立した予測や成功率ではありません。','small'));
+      for(const lens of financial.economicOverview||[]){
+        const article=el('article',undefined,'economic-lens');
+        article.append(el('h4',lens.title),el('p',lens.reading));
+        if(lens.support.length)article.append(el('p','支えとして読む配置：'+lens.support.map(x=>x.text).join(' ／ '),'small'));
+        if(lens.caution.length)article.append(el('p','注意として読む配置：'+lens.caution.map(x=>x.text).join(' ／ '),'small'));
+        if(lens.example)article.append(el('p','現実の資料で確かめる例：'+lens.example),el('p','考える問い：'+lens.question,'astro-action'));
+        overview.append(article);
+      }
+      if(!financial.available)overview.append(el('p','計算根拠が不足しているため、詳しい総合鑑定を保留します。'));
+      overview.append(el('p','星の読みは実際の景気や相場心理を測定した結果ではありません。上昇・下落や利益の予測は、実価格による分析と区別して確認してください。','small'));
+    }
     byId('astroSummary').textContent=explanation.reading;
     byId('astroInterpretation').textContent='お金や経済の場面で読むと：'+(financial.reading||financial.body);
     byId('astroTranslation').textContent=financial.body;
