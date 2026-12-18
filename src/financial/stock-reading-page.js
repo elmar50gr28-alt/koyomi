@@ -226,6 +226,11 @@ function renderStock(){
         const block=elt('section',undefined,'period-method');
         const label=section.method==='numerology'?'銘柄コードの数字から読む':section.method==='company-astrology'?'企業の日付と星の動きから読む':section.label;
         block.append(elt('h3',label),elt('p',section.title,'method-reading-status'),elt('p',section.reading));
+        for(const highlight of section.astrologyHighlights){
+          block.append(elt('h4',(highlight.kind==='counter'?'別の側面：':'今回の焦点：')+highlight.focus),
+            elt('p',highlight.text,'method-symbol-reading'),elt('p','資料で確かめる例：'+highlight.scenario,'method-symbol-example'),
+            elt('p','考える問い：'+highlight.question,'method-document-question'));
+        }
         const more=elt('details',undefined,'method-more');more.append(elt('summary',section.label+'の意味と詳しい調べ方'));
         for(const explanation of section.explanations){more.append(elt('p',explanation.text,'method-symbol-reading'),elt('p',explanation.example,'method-symbol-example'));}
         for(const guide of section.documentGuides){

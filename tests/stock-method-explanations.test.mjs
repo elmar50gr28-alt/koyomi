@@ -6,6 +6,7 @@ import {shiftFinancialDay} from '../src/financial/financial-time.js';
 import {DECK,tarotVerdict} from '../src/financial/tarot.js';
 import {STOCK_DOCUMENT_GUIDES} from '../src/financial/stock-document-guides.js';
 import {FINANCIAL_THEMES} from '../src/financial/financial-interpretation-rules.js';
+import {summarizeStockPeriod} from '../src/financial/stock-reading-summary.js';
 assert.deepEqual(Object.keys(STOCK_DOCUMENT_GUIDES).sort(),Object.keys(FINANCIAL_THEMES).sort());
 assert.equal(new Set(Object.values(STOCK_DOCUMENT_GUIDES).map(x=>x.question)).size,16);
 const guideThemes=new Set();let guideCases=0;
@@ -22,7 +23,7 @@ const astronomy={SunPosition:()=>({elon:0}),EclipticGeoMoon:()=>({lon:0}),GeoVec
 const reading=readStockSymbolic({stock:{code:'6480',name:'日本トムソン'},asOfDate:'2026-12-13',referenceDate:'2000-01-01',astronomy}),base=reading.periods[0];
 function factor(transitBody,natalBody,aspect){const score=companyAspectScore(transitBody,natalBody,aspect);return {transitBody,natalBody,aspect,score,totalScore:score*30,days:30,date:base.from,orb:0,activeDates:Array.from({length:30},(_,i)=>shiftFinancialDay(base.from,i))};}
 function periodFor(evidence){const summary=summarizeCompanyEvidence(evidence,base.from,base.to);return {...base,astrologyEvidence:evidence,astrologySummary:summary,astrologyScore:summary.averageScore,mood:companyPeriodMood(summary.averageScore)};}
-let astroCases=0;const astroTexts=new Set();
+let astroCases=0;const astroTexts=new Set(),astroQuestions=new Set(),astroScenes=new Set();
 for(const transit of COMPANY_ASTROLOGY_POLICY.transitBodies)for(const natal of COMPANY_ASTROLOGY_POLICY.natalBodies)for(const aspect of COMPANY_ASPECTS){
  const f=factor(transit,natal,aspect.kind),period=periodFor([f]),before=JSON.stringify(period),result=translateStockMethodDetails(reading,period),section=result.sections.find(x=>x.method==='company-astrology');
  assert.equal(section.available,true);assert.equal(section.explanations.length,1);const explanation=section.explanations[0];
@@ -30,14 +31,23 @@ for(const transit of COMPANY_ASTROLOGY_POLICY.transitBodies)for(const natal of C
  assert.ok(section.evidence.some(x=>x.id===explanation.evidenceId));assert.ok(explanation.text.includes(aspect.label));assert.ok(explanation.example.length>30);
  if(f.score===0)assert.match(explanation.text,/吉凶を配点していません/);else assert.match(explanation.text,f.score>0?/支えの象徴/:/注意の象徴/);
  assert.equal(JSON.stringify(period),before);astroTexts.add(explanation.text);astroCases++;
+ assert.ok(explanation.focus.length>8);assert.ok(explanation.scenario.length>30);assert.ok(explanation.question.length>30);
+ astroQuestions.add(explanation.question);astroScenes.add(explanation.scenario);
+ const visible=summarizeStockPeriod(reading,period).sections.find(x=>x.method==='company-astrology').astrologyHighlights;
+ assert.equal(visible.length,1);assert.equal(visible[0].evidenceId,explanation.evidenceId);
+ assert.equal(visible[0].scenario,explanation.scenario);
 }
 assert.equal(astroTexts.size,60);
+assert.equal(astroQuestions.size,60);assert.equal(astroScenes.size,12);
 const mixed=periodFor([factor('Jupiter','Sun','trine'),factor('Jupiter','Jupiter','trine'),factor('Saturn','Sun','square')]);
 const counter=translateStockMethodDetails(reading,mixed).sections[0].explanations.find(x=>x.kind==='counter');assert.ok(counter);assert.match(counter.text,/異なる側面/);
 const mixedSection=translateStockMethodDetails(reading,mixed).sections[0];checkGuides(mixedSection);assert.ok(mixedSection.documentGuides.some(x=>x.kind==='counter'),'primary and counter questions both remain visible');
+const visibleMixed=summarizeStockPeriod(reading,mixed).sections[0].astrologyHighlights;
+assert.equal(visibleMixed.length,2);assert.equal(visibleMixed[1].kind,'counter');
 const bad=structuredClone(mixed);bad.astrologyEvidence[0].score=-1;
 assert.deepEqual(translateStockMethodDetails(reading,bad).sections[0].explanations,[]);
 assert.deepEqual(translateStockMethodDetails(reading,bad).sections[0].documentGuides,[]);
+assert.deepEqual(summarizeStockPeriod(reading,bad).sections[0].astrologyHighlights,[]);
 const pairs=new Set();
 for(let digit=1;digit<=9;digit++)for(let day=1;day<=27;day++){
  const code='100'+digit,date='2026-12-'+String(day).padStart(2,'0'),cycle=codeCycleAt(code,date,0),pair=cycle.coreNumber+'|'+cycle.number;
