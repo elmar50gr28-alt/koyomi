@@ -105,7 +105,7 @@ class Element {
   click(){this.listeners.click();}
 }
 const ids=Object.fromEntries(['astroStatus','astroDate','astroTime','astroTimeZone','astroPrev','astroNext','astroToday','astroHeadline',
-  'astroInterpretation','astroMethod','astroScoreBreakdown','astroFactorList','astroGlossary','astroTranslation','astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
+  'astroEconomicOverview','astroInterpretation','astroMethod','astroScoreBreakdown','astroFactorList','astroGlossary','astroTranslation','astroSummary','astroVerdict','astroReason','astroAction','astroPhase','astroPhaseTheme','astroRetrogrades','astroAspects','astroCurve',
   'astroWindow','astroResult','worldPanel','personalPanel','marketForecast','marketDirection','marketInstrument','marketHorizon','marketHeadline','marketSummary','marketEvidence','marketCounter','marketPeriod','marketDaily'].map(key=>[key,new Element()]));
 ids.astroTime.value='12:00';ids.astroTimeZone.value='Asia/Tokyo';
 const tabs=['world','personal'].map(panel=>Object.assign(new Element(),{dataset:{panel}}));
@@ -117,6 +117,10 @@ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{serviceWo
 try {
   await import('../src/financial/astrology-page.js?ui');
   assert.equal(ids.astroResult.hidden,false);
+  assert.equal(ids.astroEconomicOverview.children.filter(x=>x.className==='economic-lens').length,3);
+  const initialOverview=ids.astroEconomicOverview.children;
+  ids.astroNext.click();assert.notEqual(ids.astroEconomicOverview.children,initialOverview);
+  assert.equal(ids.astroEconomicOverview.children.filter(x=>x.className==='economic-lens').length,3,'date changes replace the overview rather than appending stale readings');
   assert.equal(ids.marketForecast.hidden,false);
   assert.ok(['上昇','下落','方向感なし'].includes(ids.marketDirection.textContent));
   assert.equal(ids.marketDaily.children.length,7);

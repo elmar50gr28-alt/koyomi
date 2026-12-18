@@ -286,4 +286,5 @@ details p {margin:6px 0 10px}
 .astro-explanation-list dt{font-weight:700}.astro-explanation-list dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
 .astro-factor-list{padding-left:1.3em;line-height:1.8}.astro-factor-list li{margin:8px 0;overflow-wrap:anywhere}
 .astro-translation{white-space:pre-line;line-height:1.8}
+.economic-lens{padding:16px 0;border-top:1px solid #ffffff30;overflow-wrap:anywhere}.economic-lens h4{font-size:1.1rem;line-height:1.65;color:var(--gold);margin:8px 0}.economic-lens p{font-size:1rem;line-height:1.85}
 @media(max-width:480px){.astro-explanation-list>div{grid-template-columns:1fr;gap:4px}}
