@@ -10,7 +10,15 @@ const verdict=api.directVerdict;
 assert.equal(verdict({scoreAvailable:true,state:'forward',contradiction:false},'income').label,'吉');
 assert.equal(verdict({scoreAvailable:true,state:'protect',contradiction:false},'income').label,'凶');
 assert.equal(verdict({scoreAvailable:true,state:'test',contradiction:true},'purchase').label,'半吉半凶');
-assert.match(verdict({scoreAvailable:true,state:'protect'},'purchase').title,/見送れ/);
+for(const focus of ['income','purchase'])for(const state of ['forward','test','protect']){
+ const result=verdict({scoreAvailable:true,state},focus);
+ assert.ok(result.example.startsWith('たとえば、'));
+ assert.ok(result.check.length>25);
+ assert.match(result.reason,/象徴的な目安/);
+ assert.doesNotMatch(result.title,/見送れ|守りに徹せよ|即決は凶/);
+}
+assert.match(verdict({scoreAvailable:true,state:'forward',contradiction:true},'income').reason,/読みは分かれています/);
+assert.match(verdict({scoreAvailable:false},'purchase').check,/推測で埋める必要はありません/);
 assert.equal(verdict({scoreAvailable:false,state:'protect'},'income').label,'保留');
 const fields=Object.fromEntries(['theme','qFocus','question','memo','consultation','qMethodPriority'].map(id=>[id,{id,value:'original-'+id}]));
 const before=JSON.stringify(fields);let date=new Date('2026-01-01T12:00:00'),original=date;
