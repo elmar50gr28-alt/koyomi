@@ -139,6 +139,25 @@ const ECONOMIC_LENSES=Object.freeze([
   example:'材料となる発表を見るなら、公表済みの事実、会社や発表者の見通し、第三者の感想を分けます。発表日と対象期間を確認し、実際の値動きや売買の活発さは、別欄の価格・出来高データで確かめます。',
   question:'その期待は何の発表に基づき、どの部分がまだ未確認ですか。'}
 ]);
+// Fictional teaching examples selected by the existing symbolic state.
+const ECONOMIC_STORIES=Object.freeze({
+ activity:{
+  supportive:{plain:'「やりたいことを、実行できる形にする」が今回のテーマです。買う人がいるか、作る人やお金を用意できるかを、一緒に考える読みです。',story:'お店が新しい商品を増やす計画を出した場面を考えます。売れそうだという期待に加え、仕入れ先、担当する人、発売日まで説明されていれば、計画を確かめる材料が増えます。',steps:['何を、いつ、どれだけ増やす計画かを探す。','材料費や人件費など、増やすために必要な費用を読む。','計画として書かれたことと、すでに実施したことを分ける。']},
+  cautious:{plain:'「にぎわって見える数字の中身を確かめる」が今回のテーマです。売上の金額が増えても、売れた数や手元に残る利益が同じように増えるとは限りません。',story:'商品を100個、1個100円で売ると売上は1万円です。同じ100個を110円で売れば売上は1万1,000円になりますが、売れた数は増えていません。材料費も上がったなら、利益は別に確かめる必要があります。',steps:['増えたのは金額、数量、利用者数のどれかを確かめる。','値上げや費用の変化についての説明を読む。','同じ長さの期間、同じ範囲の数字どうしで比べる。']},
+  mixed:{plain:'「広げたい期待と、続ける負担を両方見る」が今回のテーマです。良い面と心配な面のどちらか一つで、経済全体を決めつけない読みです。',story:'新店舗を出す計画には、来店客が増える期待と、家賃や人件費が増える負担の両方があります。出店数だけでなく、いつ費用が発生し、何をもって順調とするかまで確認します。',steps:['期待されている売上や需要を一つ書き出す。','そのために新しく増える費用や作業を一つ書き出す。','両方を同じ計画・同じ期間で照合し、不明点を残す。']}
+ },
+ funding:{
+  supportive:{plain:'「必要な時に使えるお金を整える」が今回のテーマです。お金の総額だけでなく、いつ入り、いつ支払うかをつなげて考えます。',story:'来月使う設備の代金を、今月確保した資金で払う計画を考えます。資金の使い道、代金を払う日、借りたお金なら返す日まで示されているかを確かめます。',steps:['お金を用意する方法と、入る予定日を探す。','何に使い、いつ支払うかを並べる。','借入なら返済期限と、使った後にも続く費用を読む。']},
+  cautious:{plain:'「入ってくる前に、支払いが先にならないかを見る」が今回のテーマです。収入の予定があっても、支払日に使えるお金があるかは別に確認します。',story:'月初に手元にあるお金が10万円で、10日に12万円を払い、25日に15万円が入る予定なら、月全体では入金が支払いを上回っても、10日の時点では2万円足りません。',steps:['手元のお金、入金予定日、支払予定日を日付順に並べる。','支払いが先になる期間がないかを確かめる。','不足する場合の対応が資料に書かれているかを探す。']},
+  mixed:{plain:'「成長に使うお金と、守る支払いを両立する」が今回のテーマです。投資する意欲と、返済や維持費への備えを分けて読みます。',story:'新しい設備を買う資金を用意できても、以前の借入の返済や既存設備の維持費は残る場合があります。新しい計画だけを見ず、すでに決まっている支払いも同じ予定表に置きます。',steps:['新しい計画に使う金額と時期を探す。','既存の返済や毎月続く費用を書き添える。','両方を支える資金の説明と、変更時の対応を読む。']}
+ },
+ sentiment:{
+  supportive:{plain:'「期待を、確かめられる材料に置き換える」が今回のテーマです。明るい話題に出会ったら、何が決まり、何が実行されたかまで読む視点です。',story:'新サービスの発表を見た場面を考えます。「提供を始めた」「契約件数が公表された」は確認できる事実の候補ですが、「大きな利益になるだろう」は見通しです。発表本文で分けて確かめます。',steps:['元の発表を開き、公表日を確認する。','実施済みのことと、将来の目標に印を分けて付ける。','期待を裏付ける数字と、その数字の対象期間を探す。']},
+  cautious:{plain:'「話題の強さと、根拠の強さを分ける」が今回のテーマです。同じ話を何度も見かけても、別々の証拠が増えたとは限りません。',story:'三つの記事が好材料を伝えていても、すべてが同じ会社発表を引用している場合、情報の出どころは一つです。記事の数だけで確かだと判断せず、元の発表に何が書かれているかを読みます。',steps:['記事が引用する発表元までたどる。','事実、予想、書き手の感想を分ける。','確認できない点を、悪い結果とも良い結果とも決めず残す。']},
+  mixed:{plain:'「期待する理由と、疑問が残る理由を並べる」が今回のテーマです。強気か弱気かを急いで決めるより、意見の違いがどこから生まれたかを読む視点です。',story:'同じ計画について「売上が伸びそう」と「費用が大きそう」という意見がある場面を考えます。一方は売上目標、もう一方は初期費用を見ているかもしれません。同じ期間の売上と費用を比べているか確認します。',steps:['期待する側と慎重な側が見ている数字をそれぞれ探す。','期間、単位、対象事業が一致するかを確かめる。','実際の値動きは価格データで別に確認し、星の読みと混ぜない。']}
+ }
+});
+const ECONOMIC_WORDS=Object.freeze({activity:'需要は「買いたい人や必要とする量」、設備投資は「事業に使う建物や機械などへの支出」です。',funding:'資金調達は「使うお金を借入などで用意すること」、資金繰りは「入金と支払いの時期を合わせ、お金が足りるよう管理すること」です。',sentiment:'相場心理は「参加者の期待や不安」、出来高は「一定期間に売買された数量」です。この鑑定は、それらを測定していません。'});
 // These are interpretive lenses over verified factors, never independent forecasts.
 export function economicSkyOverview(result,factors){
  if(!result.available)return [];
@@ -148,10 +167,12 @@ export function economicSkyOverview(result,factors){
   const rank=(a,b)=>b.strength-a.strength;
   const support=relevant.filter(f=>f.direction>0).sort(rank).slice(0,2),caution=relevant.filter(f=>f.direction<0).sort(rank).slice(0,2);
   const state=support.length&&caution.length?'mixed':support.length?'supportive':caution.length?'cautious':'insufficient';
+  const story=ECONOMIC_STORIES[lens.id][state];
   const sources=list=>list.map(f=>({id:f.id,text:facts.get(f.id).source}));
   return {id:lens.id,title:lens.title,available:!!relevant.length,state,
    reading:state==='mixed'?'支えと注意の両方の配置があります。'+lens.support+' 一方で、'+lens.caution:state==='supportive'?lens.support:state==='cautious'?lens.caution:'この観点に結び付く採点対象の配置はありません。経済や相場が穏やかだと判断した意味ではなく、この方式では詳しい読みを保留します。',
    support:sources(support),caution:sources(caution),example:relevant.length?lens.example:'',question:relevant.length?lens.question:'',
+   plain:story?.plain||'',story:story?'説明のための架空の例：'+story.story:'',steps:story?[...story.steps]:[],words:relevant.length?ECONOMIC_WORDS[lens.id]:'',
    limitation:'選択日の天体を経済・相場のテーマへ読み替えた象徴解釈です。実際の景気、資金量、投資家心理を観測した結果ではありません。'};
  });
 }

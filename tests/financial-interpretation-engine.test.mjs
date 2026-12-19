@@ -192,7 +192,16 @@ assert.ok(mixed.claims.find(c=>c.kind==='counter').reading.startsWith('一方、
 for(const claim of world.claims.filter(c=>c.kind==='advice'))assert.match(claim.reading,/吉凶の集計に加えない助言/);
 console.log('Readable language: 48 theme/tone passages across 3 scopes, concise sentences, deterministic output, source traces and unchanged scoring passed');
 
-let skyCases=0;const skyPassages=new Set(),bodies=Object.keys(BODY_LABELS);
+let skyCases=0;const skyPassages=new Set(),bodies=Object.keys(BODY_LABELS),overviewStories=new Map();
+function checkBeginnerOverview(lenses){
+ for(const lens of lenses){
+  if(!lens.available){assert.equal(lens.plain,'');assert.equal(lens.story,'');assert.deepEqual(lens.steps,[]);assert.equal(lens.words,'');continue;}
+  assert.match(lens.plain,/今回のテーマ/);assert.match(lens.story,/^説明のための架空の例：/);
+  assert.equal(lens.steps.length,3);assert.ok(lens.steps.every(s=>s.length>15));assert.ok(lens.words.length>30);
+  assert.doesNotMatch(lens.story,/必ず|買い推奨|売り推奨|\d\s*[%％]/);
+  overviewStories.set(lens.id+':'+lens.state,lens.story);
+ }
+}
 for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)for(const aspect of ASPECT_DEFINITIONS){
  const pair=[bodies[i],bodies[j]],verdict=interpretEconomy([{bodies:pair,type:aspect.id,orb:1,label:pair.map(b=>BODY_LABELS[b]).join('と'),aspect:aspect.label}],[],{label:''});
  const input={...sky,verdict},before=JSON.stringify(input),result=translateSkyFinancialReading(input,ctx);
@@ -203,6 +212,7 @@ for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)for(const aspe
  assert.ok(result.reading.includes(aspect.label));assert.match(result.reading,/実際に起きていると判断したものではありません/);
  assert.equal(result.sourceScore,verdict.score);assert.equal(result.sourceMode,verdict.mode);
  assert.equal(result.economicOverview.length,3);
+ checkBeginnerOverview(result.economicOverview);
  for(const lens of result.economicOverview){
   for(const source of [...lens.support,...lens.caution])assert.ok(result.evidence.some(f=>f.id===source.id&&f.source===source.text));
   assert.equal(lens.available,lens.support.length+lens.caution.length>0);
@@ -220,12 +230,18 @@ for(const body of ['Mercury','Venus']){
 }
 const opposedSky=translateSkyFinancialReading({...sky,verdict:interpretEconomy([...aspects,{bodies:['Venus','Mars'],type:'sextile',orb:1,label:'金星と火星',aspect:'セクスタイル'},{bodies:['Mercury','Saturn'],type:'square',orb:2,label:'水星と土星',aspect:'スクエア'}],[],{label:''})},ctx);
 traceable(opposedSky);assert.ok(opposedSky.claims.some(c=>c.kind==='counter'&&c.reading.includes('水星')&&c.reading.includes('土星')));
+checkBeginnerOverview(opposedSky.economicOverview);
+checkBeginnerOverview(translateSkyFinancialReading({...sky,verdict:interpretEconomy([...aspects,{bodies:['Mars','Saturn'],type:'square',orb:1,label:'火星と土星',aspect:'スクエア'}],[],{label:''})},ctx).economicOverview);
+assert.equal(overviewStories.size,9);assert.equal(new Set(overviewStories.values()).size,9);
 console.log('Sky depth: '+skyCases+' verified planet/aspect explanations, both retrogrades, counterevidence, unchanged sources and forged-factor rejection passed');
 assert.ok(opposedSky.economicOverview.some(lens=>lens.state==='mixed'&&lens.support.length&&lens.caution.length));
 const onlyFunding=translateSkyFinancialReading({...sky,verdict:interpretEconomy([{bodies:['Saturn','Pluto'],type:'trine',orb:1,label:'土星と冥王星',aspect:'トライン'}],[],{label:''})},ctx);
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='activity').available,false);
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='sentiment').available,false);
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='funding').available,true);
+checkBeginnerOverview(onlyFunding.economicOverview);
+const editableOverview=translateSkyFinancialReading(sky,ctx);editableOverview.economicOverview[0].steps[0]='書き換え';
+assert.notEqual(translateSkyFinancialReading(sky,ctx).economicOverview[0].steps[0],'書き換え');
 assert.deepEqual(translateSkyFinancialReading({...sky,prices:[999],sentiment:'強気'},ctx).economicOverview,skyText.economicOverview);
 assert.equal(translateSkyFinancialReading({...sky,verdict:{...sky.verdict,score:999}},ctx).economicOverview,undefined);
 console.log('Economic overview: three source-linked lenses across all verified sky pairs, mixed/withheld fields, unchanged scoring and no market-data inference passed');

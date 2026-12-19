@@ -128,10 +128,20 @@ function renderDate() {
       overview.append(el('h3','経済運と相場心理を、3つの視点で読む'),el('p','対象は選択日の計算時点です。3つの視点は同じ天体配置を別の面から読むもので、独立した予測や成功率ではありません。','small'));
       for(const lens of financial.economicOverview||[]){
         const article=el('article',undefined,'economic-lens');
-        article.append(el('h4',lens.title),el('p',lens.reading));
+        article.append(el('h4',lens.title));
+        if(lens.plain)article.append(el('p',lens.plain,'astro-action'));
+        article.append(el('p',lens.reading));
         if(lens.support.length)article.append(el('p','支えとして読む配置：'+lens.support.map(x=>x.text).join(' ／ '),'small'));
         if(lens.caution.length)article.append(el('p','注意として読む配置：'+lens.caution.map(x=>x.text).join(' ／ '),'small'));
-        if(lens.example)article.append(el('p','現実の資料で確かめる例：'+lens.example),el('p','考える問い：'+lens.question,'astro-action'));
+        if(lens.story){
+          const steps=el('ol');for(const step of lens.steps)steps.append(el('li',step));
+          article.append(el('p',lens.story),el('h5','確認する順番'),steps,el('p','言葉の意味：'+lens.words,'small'));
+        }
+        if(lens.example){
+          const details=el('details',undefined,'astro-explanation');
+          details.append(el('summary','公表資料で、もう少し詳しく確かめる'),el('p',lens.example));
+          article.append(el('p','考える問い：'+lens.question,'astro-action'),details);
+        }
         overview.append(article);
       }
       if(!financial.available)overview.append(el('p','計算根拠が不足しているため、詳しい総合鑑定を保留します。'));

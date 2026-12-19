@@ -118,6 +118,10 @@ try {
   await import('../src/financial/astrology-page.js?ui');
   assert.equal(ids.astroResult.hidden,false);
   assert.equal(ids.astroEconomicOverview.children.filter(x=>x.className==='economic-lens').length,3);
+  const beginnerLens=ids.astroEconomicOverview.children.find(x=>x.className==='economic-lens'&&x.children.some(n=>n.textContent.startsWith('説明のための架空の例：')));
+  assert.ok(beginnerLens,'available lenses display a labelled fictional example');
+  assert.ok(beginnerLens.children.some(n=>n.textContent==='確認する順番'));
+  assert.ok(beginnerLens.children.some(n=>n.children.length===3),'three concrete steps are visible');
   const initialOverview=ids.astroEconomicOverview.children;
   ids.astroNext.click();assert.notEqual(ids.astroEconomicOverview.children,initialOverview);
   assert.equal(ids.astroEconomicOverview.children.filter(x=>x.className==='economic-lens').length,3,'date changes replace the overview rather than appending stale readings');
