@@ -192,14 +192,20 @@ assert.ok(mixed.claims.find(c=>c.kind==='counter').reading.startsWith('一方、
 for(const claim of world.claims.filter(c=>c.kind==='advice'))assert.match(claim.reading,/吉凶の集計に加えない助言/);
 console.log('Readable language: 48 theme/tone passages across 3 scopes, concise sentences, deterministic output, source traces and unchanged scoring passed');
 
-let skyCases=0;const skyPassages=new Set(),bodies=Object.keys(BODY_LABELS),overviewStories=new Map();
+let skyCases=0;const skyPassages=new Set(),bodies=Object.keys(BODY_LABELS),overviewStories=new Map(),sourceReadings=new Map();
 function checkBeginnerOverview(lenses){
  for(const lens of lenses){
-  if(!lens.available){assert.equal(lens.plain,'');assert.equal(lens.story,'');assert.deepEqual(lens.steps,[]);assert.equal(lens.words,'');continue;}
+  if(!lens.available){assert.equal(lens.plain,'');assert.equal(lens.story,'');assert.deepEqual(lens.steps,[]);assert.equal(lens.words,'');assert.equal(lens.followup,'');continue;}
   assert.match(lens.plain,/今回のテーマ/);assert.match(lens.story,/^説明のための架空の例：/);
   assert.equal(lens.steps.length,3);assert.ok(lens.steps.every(s=>s.length>15));assert.ok(lens.words.length>30);
   assert.doesNotMatch(lens.story,/必ず|買い推奨|売り推奨|\d\s*[%％]/);
   overviewStories.set(lens.id+':'+lens.state,lens.story);
+  assert.ok(lens.followup.length>60);assert.match(lens.followup,/確認|未確認/);
+  for(const source of [...lens.support,...lens.caution]){
+   assert.ok(source.reading.length>40);assert.doesNotMatch(source.reading,/undefined|NaN|必ず|確実に/);
+   if(sourceReadings.has(source.id))assert.equal(sourceReadings.get(source.id),source.reading);
+   sourceReadings.set(source.id,source.reading);
+  }
  }
 }
 for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)for(const aspect of ASPECT_DEFINITIONS){
@@ -234,6 +240,7 @@ checkBeginnerOverview(opposedSky.economicOverview);
 checkBeginnerOverview(translateSkyFinancialReading({...sky,verdict:interpretEconomy([...aspects,{bodies:['Mars','Saturn'],type:'square',orb:1,label:'火星と土星',aspect:'スクエア'}],[],{label:''})},ctx).economicOverview);
 assert.equal(overviewStories.size,9);assert.equal(new Set(overviewStories.values()).size,9);
 console.log('Sky depth: '+skyCases+' verified planet/aspect explanations, both retrogrades, counterevidence, unchanged sources and forged-factor rejection passed');
+assert.equal(new Set([...sourceReadings.entries()].filter(([id])=>id.startsWith('aspect:')).map(([,text])=>text)).size,skyCases);
 assert.ok(opposedSky.economicOverview.some(lens=>lens.state==='mixed'&&lens.support.length&&lens.caution.length));
 const onlyFunding=translateSkyFinancialReading({...sky,verdict:interpretEconomy([{bodies:['Saturn','Pluto'],type:'trine',orb:1,label:'土星と冥王星',aspect:'トライン'}],[],{label:''})},ctx);
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='activity').available,false);
