@@ -219,6 +219,15 @@ for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)for(const aspe
  assert.equal(result.sourceScore,verdict.score);assert.equal(result.sourceMode,verdict.mode);
  assert.equal(result.economicOverview.length,3);
  checkBeginnerOverview(result.economicOverview);
+ assert.equal(result.economicSynthesis.sourceMode,verdict.mode);
+ assert.equal(result.economicSynthesis.asOfDate,sky.date);
+ assert.equal(result.economicSynthesis.calculatedAt,result.calculatedAt);
+ assert.ok(result.economicSynthesis.paragraphs.length>=2);
+ for(const paragraph of result.economicSynthesis.paragraphs){
+  assert.ok(paragraph.text.length>60);
+  for(const id of paragraph.evidenceIds)assert.ok(result.evidence.some(f=>f.id===id));
+  assert.doesNotMatch(paragraph.text,/undefined|NaN|必ず|確実に|\d\s*[%％]/);
+ }
  for(const lens of result.economicOverview){
   for(const source of [...lens.support,...lens.caution])assert.ok(result.evidence.some(f=>f.id===source.id&&f.source===source.text));
   assert.equal(lens.available,lens.support.length+lens.caution.length>0);
@@ -246,9 +255,14 @@ const onlyFunding=translateSkyFinancialReading({...sky,verdict:interpretEconomy(
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='activity').available,false);
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='sentiment').available,false);
 assert.equal(onlyFunding.economicOverview.find(x=>x.id==='funding').available,true);
+assert.match(onlyFunding.economicSynthesis.paragraphs.find(x=>x.title==='経済と資金を合わせて読む範囲').text,/保留/);
+assert.ok(!onlyFunding.economicSynthesis.paragraphs.some(x=>x.title==='相場運としての受け止め方'));
 checkBeginnerOverview(onlyFunding.economicOverview);
 const editableOverview=translateSkyFinancialReading(sky,ctx);editableOverview.economicOverview[0].steps[0]='書き換え';
 assert.notEqual(translateSkyFinancialReading(sky,ctx).economicOverview[0].steps[0],'書き換え');
 assert.deepEqual(translateSkyFinancialReading({...sky,prices:[999],sentiment:'強気'},ctx).economicOverview,skyText.economicOverview);
 assert.equal(translateSkyFinancialReading({...sky,verdict:{...sky.verdict,score:999}},ctx).economicOverview,undefined);
+assert.equal(translateSkyFinancialReading({...sky,verdict:{...sky.verdict,score:999}},ctx).economicSynthesis,undefined);
+assert.deepEqual(translateSkyFinancialReading({...sky,prices:[999],sentiment:'強気'},ctx).economicSynthesis,skyText.economicSynthesis);
+assert.match(opposedSky.economicSynthesis.paragraphs.find(x=>x.title==='経済の動きと、お金の条件をつなぐと').text,/計画の魅力.*続けられる条件/);
 console.log('Economic overview: three source-linked lenses across all verified sky pairs, mixed/withheld fields, unchanged scoring and no market-data inference passed');
