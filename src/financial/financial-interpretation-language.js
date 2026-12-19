@@ -158,6 +158,18 @@ const ECONOMIC_STORIES=Object.freeze({
  }
 });
 const ECONOMIC_WORDS=Object.freeze({activity:'需要は「買いたい人や必要とする量」、設備投資は「事業に使う建物や機械などへの支出」です。',funding:'資金調達は「使うお金を借入などで用意すること」、資金繰りは「入金と支払いの時期を合わせ、お金が足りるよう管理すること」です。',sentiment:'相場心理は「参加者の期待や不安」、出来高は「一定期間に売買された数量」です。この鑑定は、それらを測定していません。'});
+function explainEconomicSource(factor){
+ const meanings=factor.bodies.map(body=>SKY_SYMBOLS[body]?.[0]);
+ if(meanings.some(x=>!x))return '';
+ if(factor.kind==='retrograde')return '「'+meanings[0]+'」を、いったん読み直すテーマです。以前の発表や約束と現在の説明を照合する視点であり、失敗が起こる予告ではありません。';
+ const relation={conjunction:'二つのテーマが重なる所に目を向けます。良さも負担も強め合う場合があるため、合という角度だけで良い結果とは決めません。',sextile:'二つをつなぐために、どんな準備や協力が必要かを考えます。',trine:'二つを組み合わせて生かせる条件を考えます。進めやすそうに見えても、費用や前提の確認は残ります。',square:'二つの要求を同時に満たしにくい所を探します。どちらを先に整えるかが確認点です。',opposition:'二つの立場を並べ、一方を優先するともう一方に何が残るかを考えます。'}[factor.aspect];
+ return relation?'「'+meanings[0]+'」と「'+meanings[1]+'」の関係です。'+relation:'';
+}
+const ECONOMIC_FOLLOWUP=Object.freeze({
+ supportive:'資料で実施時期や費用まで確かめられたら、「条件を確認できた」と記録します。数字や説明が見つからない部分は、うまくいくと補わず「未確認」として残します。',
+ cautious:'気になる条件が見つかったら、金額・時期・情報源を具体的に記録します。確認できないことだけを理由に、悪化や損失が起きると結論づける必要はありません。',
+ mixed:'期待する理由と注意する理由を別々に記録します。どちらも確認できた場合は両方を残し、片方が未確認なら、結論を急がず追加の説明を待つ視点で読みます。'
+});
 // These are interpretive lenses over verified factors, never independent forecasts.
 export function economicSkyOverview(result,factors){
  if(!result.available)return [];
@@ -168,11 +180,12 @@ export function economicSkyOverview(result,factors){
   const support=relevant.filter(f=>f.direction>0).sort(rank).slice(0,2),caution=relevant.filter(f=>f.direction<0).sort(rank).slice(0,2);
   const state=support.length&&caution.length?'mixed':support.length?'supportive':caution.length?'cautious':'insufficient';
   const story=ECONOMIC_STORIES[lens.id][state];
-  const sources=list=>list.map(f=>({id:f.id,text:facts.get(f.id).source}));
+  const sources=list=>list.map(f=>({id:f.id,text:facts.get(f.id).source,reading:explainEconomicSource(f)}));
   return {id:lens.id,title:lens.title,available:!!relevant.length,state,
    reading:state==='mixed'?'支えと注意の両方の配置があります。'+lens.support+' 一方で、'+lens.caution:state==='supportive'?lens.support:state==='cautious'?lens.caution:'この観点に結び付く採点対象の配置はありません。経済や相場が穏やかだと判断した意味ではなく、この方式では詳しい読みを保留します。',
    support:sources(support),caution:sources(caution),example:relevant.length?lens.example:'',question:relevant.length?lens.question:'',
    plain:story?.plain||'',story:story?'説明のための架空の例：'+story.story:'',steps:story?[...story.steps]:[],words:relevant.length?ECONOMIC_WORDS[lens.id]:'',
+   followup:story?ECONOMIC_FOLLOWUP[state]:'',
    limitation:'選択日の天体を経済・相場のテーマへ読み替えた象徴解釈です。実際の景気、資金量、投資家心理を観測した結果ではありません。'};
  });
 }

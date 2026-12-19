@@ -130,16 +130,19 @@ function renderDate() {
         const article=el('article',undefined,'economic-lens');
         article.append(el('h4',lens.title));
         if(lens.plain)article.append(el('p',lens.plain,'astro-action'));
-        article.append(el('p',lens.reading));
-        if(lens.support.length)article.append(el('p','支えとして読む配置：'+lens.support.map(x=>x.text).join(' ／ '),'small'));
-        if(lens.caution.length)article.append(el('p','注意として読む配置：'+lens.caution.map(x=>x.text).join(' ／ '),'small'));
+        if(!lens.available)article.append(el('p',lens.reading));
+        for(const [label,sources]of [['支えの配置をやさしく読む',lens.support],['注意の配置をやさしく読む',lens.caution]]){
+          if(!sources.length)continue;
+          article.append(el('h5',label),el('p',sources[0].text,'small'),el('p',sources[0].reading));
+        }
         if(lens.story){
           const steps=el('ol');for(const step of lens.steps)steps.append(el('li',step));
-          article.append(el('p',lens.story),el('h5','確認する順番'),steps,el('p','言葉の意味：'+lens.words,'small'));
+          article.append(el('p',lens.story),el('h5','確認する順番'),steps,el('h5','確かめた後、どう受け止める？'),el('p',lens.followup),el('p','言葉の意味：'+lens.words,'small'));
         }
         if(lens.example){
           const details=el('details',undefined,'astro-explanation');
-          details.append(el('summary','公表資料で、もう少し詳しく確かめる'),el('p',lens.example));
+          details.append(el('summary','ほかの根拠と、公表資料の詳しい見方'),el('p',lens.reading),el('p',lens.example));
+          for(const source of [...lens.support.slice(1),...lens.caution.slice(1)])details.append(el('p',source.text,'small'),el('p',source.reading));
           article.append(el('p','考える問い：'+lens.question,'astro-action'),details);
         }
         overview.append(article);
