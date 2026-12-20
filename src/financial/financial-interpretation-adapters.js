@@ -5,7 +5,7 @@ import {BODY_LABELS,ASPECT_DEFINITIONS,interpretEconomy} from './astrology-core.
 import {MAJOR_MEANINGS,MINOR_MEANINGS,SPREADS,TAROT_METHOD,tarotModeForScore} from './tarot-card-meanings.js';
 import {CYCLE_THEMES,NUMEROLOGY_CYCLE_META,codeCycleNumbers} from './code-numerology-symbols.js';
 import {financialDateKey} from './financial-time.js';
-import {skyFactorExplanation,economicSkyOverview} from './financial-interpretation-language.js';
+import {skyFactorExplanation,economicSkyOverview,synthesizeEconomicSky} from './financial-interpretation-language.js';
 const aspects=Object.fromEntries(ASPECT_DEFINITIONS.map(a=>[a.id,a.label]));
 const modes={'吉':'good','慎重':'caution','平':'mixed'};
 function input(method,mode,evidence,context,sourceScore,sourceMethodId){return {...context,method,mode,evidence,sourceScore,sourceMethodId};}
@@ -44,7 +44,8 @@ export function translateSkyFinancialReading(sky,context={},options){
   return {...claim,reading:claim.reading+detail,text:claim.text+detail,ruleId:claim.ruleId+'.sky-depth-v1'};
  });
  const narrative=claims.filter(c=>c.reading),body=narrative.map(c=>c.text).join('\n\n');
- return {...result,claims,body,reading:narrative.map(c=>c.reading).join('\n\n'),text:result.text.replace(result.body,body),economicOverview:economicSkyOverview(result,factors)};
+ const economicOverview=economicSkyOverview(result,factors);
+ return {...result,claims,body,reading:narrative.map(c=>c.reading).join('\n\n'),text:result.text.replace(result.body,body),economicOverview,economicSynthesis:synthesizeEconomicSky(result,economicOverview)};
 }
 function tarotCard(id,reversed){
  const major=/^major-(\d+)$/.exec(id||'');

@@ -125,6 +125,12 @@ function renderDate() {
     const overview=byId('astroEconomicOverview');
     if(overview){
       overview.replaceChildren();
+      if(financial.economicSynthesis){
+        const synthesis=financial.economicSynthesis,section=el('section',undefined,'economic-synthesis');
+        section.append(el('h3','経済運・相場運の総合鑑定'),el('p',synthesis.headline,'astro-action'));
+        for(const paragraph of synthesis.paragraphs)section.append(el('h4',paragraph.title),el('p',paragraph.text));
+        section.append(el('p',synthesis.limitation,'small'));overview.append(section);
+      }
       overview.append(el('h3','経済運と相場心理を、3つの視点で読む'),el('p','対象は選択日の計算時点です。3つの視点は同じ天体配置を別の面から読むもので、独立した予測や成功率ではありません。','small'));
       for(const lens of financial.economicOverview||[]){
         const article=el('article',undefined,'economic-lens');

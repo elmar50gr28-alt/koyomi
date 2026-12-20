@@ -189,3 +189,32 @@ export function economicSkyOverview(result,factors){
    limitation:'選択日の天体を経済・相場のテーマへ読み替えた象徴解釈です。実際の景気、資金量、投資家心理を観測した結果ではありません。'};
  });
 }
+
+export function synthesizeEconomicSky(result,lenses){
+ if(!result.available)return null;
+ const [activity,funding,sentiment]=['activity','funding','sentiment'].map(id=>lenses.find(x=>x.id===id));
+ if(!activity||!funding||!sentiment)return null;
+ const ids=lens=>[...lens.support,...lens.caution].map(x=>x.id);
+ const allIds=[...new Set(lenses.flatMap(ids))];
+ const both=lens=>lens.support.length&&lens.caution.length;
+ const mode=result.sourceMode;
+ const headline={good:'広げる意欲を、実行できる条件へつなぐ経済運',caution:'期待の前提と、続ける負担を見直す経済運',mixed:result.status==='mixed'?'前進の材料と調整の課題を、分けて読む経済運':'一方向に決めず、条件を整理する経済運'}[mode];
+ const overview={good:'全体の採点では、支えとして読む配置が優勢です。経済運としては、構想や期待を具体的な段取りへ落とし込むことが中心のテーマになります。大きな目標を掲げるだけでなく、需要・費用・実施時期がつながっているかを見る読みです。',caution:'全体の採点では、注意として読む配置が優勢です。経済運としては、広げることよりも、前提や負担の確認に意識を向ける読みになります。悪い出来事を待つという意味ではなく、支出、期限、説明の食い違いを一つずつ明らかにすることがテーマです。',mixed:result.status==='mixed'?'全体には、支えと注意の配置が併存しています。「すべて順調」「すべて悪い」とまとめず、進める条件と調整する条件を分ける読みです。期待できる説明があっても、費用や実行の条件を別に確かめる必要があります。':'全体を強い吉凶にまとめるだけの偏りはありません。経済や相場が動かないという意味ではなく、星の読みでは方向を強く決めず、確認できる条件を整理することがテーマです。'}[mode];
+ const paragraphs=[{title:'全体の見立て',text:overview,evidenceIds:allIds}];
+ if(activity.available&&funding.available){
+  let text;
+  if(activity.support.length&&funding.caution.length)text='事業や消費を広げる支えと、資金や継続費用への注意が同時にあります。経済の読みでは「計画の魅力」と「続けられる条件」を切り離さないことが要点です。たとえば新規事業なら、売上目標と一緒に、開始時の費用・毎月の負担・資金を用意する時期を並べます。';
+  else if(activity.caution.length&&funding.support.length)text='資金や仕組みを整える支えがあっても、事業や消費の面には調整の象徴があります。「お金を用意できること」と「必要とされる商品や計画であること」は別の確認点として読む場面です。資金の説明だけで安心せず、需要や実施段階の資料も確かめます。';
+  else if(activity.support.length&&funding.support.length)text='事業の広げ方と、それを支える資金の条件を結び付ける読みです。経済運の支えを生かす観点は、計画・費用・資金の予定が同じ対象と期間にそろっているかを確かめることです。別々に良く見える数字も、対象事業や時期が違えば一つの根拠としては扱いません。';
+  else text='経済活動と資金の両面で、見直しを要する象徴が見られます。売上や需要の前提と、支払いや維持費の予定を同じ表で点検する読みです。実際の景気後退を判定したわけではありません。資料にある事実と、まだ分からない条件を分けて残します。';
+  if(both(activity)||both(funding))text+=' 同じ分野の中にも支えと注意があるため、ここで挙げた一面だけで全体を決めません。';
+  paragraphs.push({title:'経済の動きと、お金の条件をつなぐと',text,evidenceIds:[...new Set([...ids(activity),...ids(funding)])]});
+ }else paragraphs.push({title:'経済と資金を合わせて読む範囲',text:'経済活動または資金の分野に、十分な配置の根拠がありません。両者をつないだ詳しい読みは保留し、下の各分野で計算できた範囲だけを読みます。',evidenceIds:[...new Set([...ids(activity),...ids(funding)])]});
+ if(sentiment.available){
+  let text=sentiment.state==='supportive'?'相場運は、話題への期待を具体的な根拠につなげる姿勢として読みます。明るい見出しを見たときほど、実施済みの内容と将来目標を分け、何が新しく確認できたかを本文で確かめます。':sentiment.state==='cautious'?'相場運は、目立つ情報にすぐ結論を合わせず、出どころと前提を読み直す姿勢として読みます。同じ発表を引用する記事が増えても、独立した証拠が増えたとは限りません。発表日、対象期間、未確認の説明を区別します。':'相場運には、期待を整理する支えと、受け止め方を見直す注意が重なります。強気と弱気を一つに決めるより、双方が何を根拠にしているかを比べる読みです。売上目標を見ている意見と、費用を見ている意見は、同じ話題でも違う面を評価している場合があります。';
+  if(activity.available||funding.available)text+=' 経済の計画、使える資金、参加者の期待は同じものではありません。星の配置だけで、これらが現実に同じ方向へ動いているとは判断しません。';
+  paragraphs.push({title:'相場運としての受け止め方',text,evidenceIds:ids(sentiment)});
+ }
+ return {headline,paragraphs,asOfDate:result.asOfDate,calculatedAt:result.calculatedAt,sourceMode:mode,evidenceIds:allIds,
+  limitation:'選択日の計算時点における象徴的な総合鑑定です。景気・株価・金利・為替の今後の動きや、売買の適否を判定したものではありません。'};
+}

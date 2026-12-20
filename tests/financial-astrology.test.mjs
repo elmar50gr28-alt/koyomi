@@ -118,6 +118,9 @@ try {
   await import('../src/financial/astrology-page.js?ui');
   assert.equal(ids.astroResult.hidden,false);
   assert.equal(ids.astroEconomicOverview.children.filter(x=>x.className==='economic-lens').length,3);
+  const synthesisSection=ids.astroEconomicOverview.children.find(x=>x.className==='economic-synthesis');
+  assert.ok(synthesisSection);assert.equal(ids.astroEconomicOverview.children[0],synthesisSection,'the overall reading appears before the three detailed fields');
+  assert.ok(synthesisSection.children.some(x=>x.textContent==='経済運・相場運の総合鑑定'));
   const beginnerLens=ids.astroEconomicOverview.children.find(x=>x.className==='economic-lens'&&x.children.some(n=>n.textContent.startsWith('説明のための架空の例：')));
   assert.ok(beginnerLens,'available lenses display a labelled fictional example');
   assert.ok(beginnerLens.children.some(n=>n.textContent==='確認する順番'));
