@@ -60,7 +60,7 @@ try{
  for(let i=0;i<60 && keys.some(k=>!storage.has(k));i++)
   await new Promise(resolve=>setTimeout(resolve,10));
  assert.ok(keys.every(k=>storage.has(k)),'all four markets should import on startup without taps');
- assert.equal(calls.length,4,'one request per market when primary source succeeds');
+ assert.equal(calls.length,6,'compare all three Nikkei sources and fetch the other three markets');
  assert.equal(elements.marketAutoStatuses.children.length,4);
  assert.match(elements.historyAutoStatus.textContent,/基準日 2026-11-20/);
  assert.match(elements.historySource.textContent,/Yahoo Finance/);

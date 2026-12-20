@@ -89,13 +89,20 @@ const nikkei=await fetchAutomaticMarket('nikkei',{now:date,fetcher:async(uri)=>{
 }});
 assert.equal(calls.length,3,'try new Nikkei API, then FRED, then archival mirror');
 const freshNikkei=await fetchAutomaticMarket('nikkei',{now:date,fetcher:async(uri)=>{
- assert.ok(uri.includes('feargreedchart.com'),'fresh API must be selected first');
+ if(!uri.includes('feargreedchart.com'))throw new Error('secondary unavailable');
  return response(JSON.stringify(fgJson));
 }});
 assert.equal(freshNikkei.sourceId,'fg-nikkei225');
 assert.equal(freshNikkei.stale,false);
 assert.equal(freshNikkei.asOf,'2026-11-20');
 assert.equal(freshNikkei.rows.at(-1).close,56436.65);
+const newerNikkei=await fetchAutomaticMarket('nikkei',{now:date,fetcher:async(uri)=>{
+ if(uri.includes('feargreedchart.com'))return response(JSON.stringify({...fgJson,history:fgJson.history.filter(x=>x.date<'2026-11-20')}));
+ if(uri.includes('fred.stlouisfed.org'))return response('DATE,NIKKEI225\n2026-11-19,56000\n2026-11-20,56436.65');
+ throw new Error('archive unavailable');
+}});
+assert.equal(newerNikkei.asOf,'2026-11-20','a non-stale but delayed primary must not hide a newer secondary close');
+assert.equal(newerNikkei.sourceId,'fred-nikkei225');
 assert.equal(nikkei.stale,true);
 assert.equal(nikkei.asOf,'2026-04-13');
 assert.equal(nikkei.rows.at(-1).close,56502.77, 'the correct published CLOSE, never the LOW');

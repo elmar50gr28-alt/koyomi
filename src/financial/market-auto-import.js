@@ -182,7 +182,9 @@ export async function fetchAutomaticMarket(market,{fetcher=fetch,now=new Date(),
       const value=await readSource(source,fetcher,now,timeoutMs);
       if(!best||value.asOf>best.asOf)best=value;
       // Prefer fresh verified primary sources. Never silently claim a stale mirror is current.
-      if(!value.stale)break;
+      // "Not stale" permits several weekdays of lag. For Nikkei, compare
+      // all available feeds rather than letting a delayed primary hide newer closes.
+      if(!value.stale&&market!=='nikkei')break;
     }catch(error){errors.push(source.id+': '+(error?.message||String(error)));}
   }
   if(!best)throw new Error(errors.join(' / ')||'自動取得できるデータがありません。');
