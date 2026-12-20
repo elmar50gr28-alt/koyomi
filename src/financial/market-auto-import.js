@@ -7,6 +7,10 @@ const MS_DAY=86400000;
 export const AUTO_REFRESH_INTERVAL_MS=6*60*60*1000;
 export const AUTO_STALE_AFTER_DAYS=5; // weekdays without a new published daily close
 export const AUTO_MARKET_SOURCES=Object.freeze({
+  sox:Object.freeze([
+    Object.freeze({id:'fred-sox',format:'csv',url:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQSOX',label:'FRED / Nasdaq PHLX Semiconductor SOX（日次終値）',class:'official-series',instrument:'SOX'}),
+    Object.freeze({id:'kuthy9-sox',format:'sox-archive',url:'https://raw.githubusercontent.com/kuthy9/korea-market-data/main/sox.csv',label:'kuthy9/korea-market-data SOX第三者アーカイブ（更新遅延に注意）',class:'third-party-archive',instrument:'SOX'})
+  ]),
   nikkei: Object.freeze([
     Object.freeze({
       id:'fg-nikkei225',format:'fg-nikkei',
@@ -152,7 +156,11 @@ async function readSource(source,fetcher,now,timeoutMs){
     const body=await Promise.race([response.text(),timeout]);
     if(typeof body!=='string'||body.length>MAX_BYTES)throw new Error('取得データが大きすぎます。');
     let rows,upstreamStale=false;
-    if(source.id==='ganase-nikkei225')rows=parseGanaseNikkeiCSV(body);
+    if(source.format==='sox-archive'){
+      if(!/^date,close\r?\n/.test(body))throw new Error('SOXアーカイブの列構造が変更されました。');
+      const normalized=body.replace(/^(\d{4})(\d{2})(\d{2}),/gm,'$1-$2-$3,');
+      rows=parseMarketCSV(normalized);
+    }else if(source.id==='ganase-nikkei225')rows=parseGanaseNikkeiCSV(body);
     else if(source.format==='csv')rows=parseMarketCSV(body);
     else {
       let parsed;

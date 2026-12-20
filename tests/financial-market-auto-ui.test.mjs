@@ -60,8 +60,12 @@ try{
  for(let i=0;i<60 && keys.some(k=>!storage.has(k));i++)
   await new Promise(resolve=>setTimeout(resolve,10));
  assert.ok(keys.every(k=>storage.has(k)),'all four markets should import on startup without taps');
- assert.equal(calls.length,6,'compare all three Nikkei sources and fetch the other three markets');
- assert.equal(elements.marketAutoStatuses.children.length,4);
+ assert.equal(calls.length,7,'compare Nikkei sources and fetch the four other markets');
+ assert.equal(elements.marketAutoStatuses.children.length,5);
+ assert.match(elements.marketAutoStatuses.children[4].children[0].textContent,/SOX/);
+ const beforeSoxSelection=elements.marketInstrument.value;
+ elements.marketAutoStatuses.children[4].listeners.click();
+ assert.equal(elements.marketInstrument.value,beforeSoxSelection,'SOX remains a display-only index');
  assert.match(elements.marketAutoStatuses.children[2].children[3].textContent,/参考レート/);
  assert.doesNotMatch(elements.marketAutoStatuses.children[2].children[3].textContent,/終値/);
  assert.match(elements.marketAutoStatuses.children[2].children[4].textContent,/参考レート/);
