@@ -114,7 +114,7 @@ function renderAutoStatuses(){
     const headline=stale?'更新が遅れています':
       state==='checking'?'データ確認中':
       state==='unavailable'||state==='offline'?'保存データを表示':
-      last?'直近の公表終値':'データ取得中';
+      last?(market==='usdjpy'?'直近の公表参考レート':'直近の公表終値'):'データ取得中';
     const card=node('button','');
     card.type='button';card.className='market-price-card';
     card.setAttribute('aria-pressed',String(market===selected));
@@ -124,7 +124,7 @@ function renderAutoStatuses(){
       last.close.toLocaleString('ja-JP',{minimumFractionDigits:market==='nikkei'?0:2,maximumFractionDigits:label.digits}):
       '—');amount.className='market-price-value';
     const unit=node('span',label.unit);unit.className='market-price-unit';
-    const date=node('span',last?last.date.replaceAll('-','/')+' 終値':'取得待ち');
+    const date=node('span',last?last.date.replaceAll('-','/')+(market==='usdjpy'?' 参考レート':' 終値'):'取得待ち');
     date.className='market-price-date';
     const status=node('span',headline);status.className='market-price-status';
     card.append(name,amount,unit,date,status);

@@ -45,6 +45,10 @@ const gold={schema:'xaudaily.readings/v1',readings:{gold:{unit:'USD/oz',asOf:'20
  rows:[{d:'2026-11-19',c:3600},{d:'2026-11-20',c:3500}]}}};
 assert.equal(parseGoldReadings(gold).upstreamStale,true);
 assert.equal(parseGoldReadings(gold).rows.at(-1).close,3500);
+const localizedGold={...gold,units:{gold:'USD/oz（COMEX GC 连续；live 为其后的实时 tick）'},readings:{gold:{...gold.readings.gold,unit:'美元/盎司',label:'COMEX GC 连续'}}};
+assert.deepEqual(parseGoldReadings(localizedGold),parseGoldReadings(gold));
+for(const change of [{unit:'CNY/g'},{label:'Spot gold'},{label:'SGE Au99.99'}])assert.throws(()=>parseGoldReadings({...localizedGold,readings:{gold:{...localizedGold.readings.gold,...change}}}),/形式/);
+assert.throws(()=>parseGoldReadings({...localizedGold,units:{gold:'CNY/g'}}),/形式/);
 assert.throws(()=>parseGoldReadings({readings:{gold:{rows:[]}}}),/形式/);
 assert.throws(()=>parseGoldReadings({...gold,readings:{gold:{...gold.readings.gold,asOf:'2026-11-19'}}}),/一致/);
 

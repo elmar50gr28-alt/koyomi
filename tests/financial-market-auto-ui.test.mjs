@@ -62,6 +62,10 @@ try{
  assert.ok(keys.every(k=>storage.has(k)),'all four markets should import on startup without taps');
  assert.equal(calls.length,6,'compare all three Nikkei sources and fetch the other three markets');
  assert.equal(elements.marketAutoStatuses.children.length,4);
+ assert.match(elements.marketAutoStatuses.children[2].children[3].textContent,/参考レート/);
+ assert.doesNotMatch(elements.marketAutoStatuses.children[2].children[3].textContent,/終値/);
+ assert.match(elements.marketAutoStatuses.children[2].children[4].textContent,/参考レート/);
+ assert.equal(elements.marketAutoStatuses.children[3].children[0].textContent,'金先物');
  assert.match(elements.historyAutoStatus.textContent,/基準日 2026-11-20/);
  assert.match(elements.historySource.textContent,/Yahoo Finance/);
  assert.equal(elements.marketAutoStatuses.children[0].children[1].textContent,'56,436.65');

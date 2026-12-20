@@ -115,7 +115,8 @@ export function parseFrankfurterRates(payload) {
 }
 export function parseGoldReadings(payload){
   const gold=payload?.readings?.gold;
-  if(!payload||payload.schema!=='xaudaily.readings/v1'||gold?.unit!=='USD/oz'||!Array.isArray(gold?.rows)){
+  const knownUnit=gold?.unit==='USD/oz'||(gold?.unit==='美元/盎司'&&gold.label==='COMEX GC 连续'&&typeof payload?.units?.gold==='string'&&/^USD\/oz（COMEX GC /.test(payload.units.gold));
+  if(!payload||payload.schema!=='xaudaily.readings/v1'||!knownUnit||!Array.isArray(gold?.rows)){
     throw new Error('金先物のデータ形式が変わりました。');
   }
   const rows=gold.rows
