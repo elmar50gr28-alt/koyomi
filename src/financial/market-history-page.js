@@ -14,7 +14,7 @@ const KEY='koyomi-financial-market-prices-v1-';
 const datasets=new Map();
 const autoStates=new Map();
 const activeSync=new Map();
-const MARKET_NAMES={nikkei:'日経平均',nasdaq:'NASDAQ100',gold:'金先物',usdjpy:'ドル／円'};
+const MARKET_NAMES={nikkei:'日経平均',nasdaq:'NASDAQ100',gold:'金先物',usdjpy:'ドル／円',sox:'SOX指数'};
 const LAST_ATTEMPT_KEY='koyomi-financial-market-attempt-v2-'; // recheck immediately after switching to the fresh Nikkei source
 const get=id=>document.getElementById(id);
 const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=String(text);return e;};
@@ -94,6 +94,7 @@ function showMarketRisk(){
   }
 }
 const MARKET_LABELS={
+  sox:{title:'SOX指数（半導体株）',unit:'ポイント',digits:2},
   nikkei:{title:'日経平均',unit:'ポイント',digits:2},
   nasdaq:{title:'NASDAQ100',unit:'ポイント',digits:2},
   usdjpy:{title:'ドル／円',unit:'円 / USD',digits:2},
@@ -103,7 +104,7 @@ function renderAutoStatuses(){
   const host=get('marketAutoStatuses');
   host.replaceChildren();
   const selected=selectedMarket();
-  for(const market of ['nikkei','nasdaq','usdjpy','gold']){
+  for(const market of ['nikkei','nasdaq','usdjpy','gold','sox']){
     const info=autoStates.get(market),cached=datasets.get(market);
     const last=cached?.rows?.at(-1);
     const age=last?ageOfLastClose(cached.rows):null;
@@ -115,9 +116,9 @@ function renderAutoStatuses(){
       state==='checking'?'データ確認中':
       state==='unavailable'||state==='offline'?'保存データを表示':
       last?(market==='usdjpy'?'直近の公表参考レート':'直近の公表終値'):'データ取得中';
-    const card=node('button','');
-    card.type='button';card.className='market-price-card';
-    card.setAttribute('aria-pressed',String(market===selected));
+    const card=node(market==='sox'?'article':'button','');
+    card.className='market-price-card';
+    if(market!=='sox'){card.type='button';card.setAttribute('aria-pressed',String(market===selected));}
     card.dataset.status=stale?'stale':state;
     const name=node('span',displayName);name.className='market-price-name';
     const amount=node('strong',last?
@@ -129,6 +130,7 @@ function renderAutoStatuses(){
     const status=node('span',headline);status.className='market-price-status';
     card.append(name,amount,unit,date,status);
     card.addEventListener('click',()=>{
+      if(market==='sox')return; // Display only; do not silently extend the existing forecast model.
       if(market===selectedMarket())return;
       const select=get('marketInstrument');
       select.value=market;
@@ -185,7 +187,7 @@ function save(market,rows,source){
     instrument:null,downloadedAt:new Date().toISOString()});
 }
 function restore(){
-  for(const market of Object.keys(OFFICIAL_CSV_LINKS)){
+  for(const market of Object.keys(AUTO_MARKET_SOURCES)){
     try{
       const raw=JSON.parse(localStorage.getItem(KEY+market)||'null');
       if(!raw||!Array.isArray(raw.rows)||raw.rows.length<2)continue;

@@ -12,7 +12,13 @@ const prices=[
 ];
 assert.equal(AUTO_REFRESH_INTERVAL_MS,6*3600*1000);
 assert.equal(AUTO_STALE_AFTER_DAYS,5);
-assert.deepEqual(Object.keys(AUTO_MARKET_SOURCES).sort(),['gold','nasdaq','nikkei','usdjpy']);
+assert.deepEqual(Object.keys(AUTO_MARKET_SOURCES).sort(),['gold','nasdaq','nikkei','sox','usdjpy']);
+const sox=await fetchAutomaticMarket('sox',{now:date,fetcher:async uri=>{
+ if(uri.includes('stlouisfed'))throw new Error('CORS');
+ return {ok:true,headers:{get:()=>null},text:async()=> 'date,close\n20261119,9000.25\n20261120,9012.5\n'};
+}});
+assert.equal(sox.instrument,'SOX');assert.equal(sox.asOf,'2026-11-20');assert.equal(sox.rows[1].close,9012.5);
+assert.equal(sox.sourceId,'kuthy9-sox');
 const nikkeiArchiveFixture=[
  'index_id,date,open,high,low,close,source,fetched_at',
  'nikkei225,2026-04-10,56924.11,56265.77,57012.77,56251.18,public,2026-04-11',
