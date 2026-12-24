@@ -19,6 +19,21 @@ const sox=await fetchAutomaticMarket('sox',{now:date,fetcher:async uri=>{
 }});
 assert.equal(sox.instrument,'SOX');assert.equal(sox.asOf,'2026-11-20');assert.equal(sox.rows[1].close,9012.5);
 assert.equal(sox.sourceId,'kuthy9-sox');
+const sourceCalls=[];
+const currentSox=await fetchAutomaticMarket('sox',{now:date,fetcher:async uri=>{
+ sourceCalls.push(uri);
+ if(uri.includes('SANGMOLEE'))return {ok:true,headers:{get:()=>null},text:async()=> 'date,open,high,low,close,adj_close,volume,source\n2026-11-19,8000,9100,7900,9000,8999,0,yahoo\n2026-11-20,9000,9200,8900,9100,9099,0,yahoo\n'};
+ if(uri.includes('stlouisfed'))throw new Error('HTTP403');
+ return {ok:true,headers:{get:()=>null},text:async()=> 'date,close\n20261022,8000\n20261023,8100\n'};
+}});
+assert.equal(currentSox.sourceId,'sangmolee-sox');assert.equal(currentSox.asOf,'2026-11-20');assert.equal(currentSox.rows.at(-1).close,9100,'use Close, not adjusted close or an ETF');
+assert.equal(currentSox.stale,false);assert.equal(sourceCalls.length,3);
+const newestSox=await fetchAutomaticMarket('sox',{now:date,fetcher:async uri=>{
+ if(uri.includes('SANGMOLEE'))return {ok:true,headers:{get:()=>null},text:async()=> 'Date,Close\n2026-11-18,8900\n2026-11-19,9000\n'};
+ if(uri.includes('stlouisfed'))return {ok:true,headers:{get:()=>null},text:async()=> 'DATE,NASDAQSOX\n2026-11-19,9000\n2026-11-20,9100\n'};
+ throw new Error('archive unavailable');
+}});
+assert.equal(newestSox.asOf,'2026-11-20');assert.equal(newestSox.sourceId,'fred-sox','a delayed primary must not conceal a newer secondary');
 const nikkeiArchiveFixture=[
  'index_id,date,open,high,low,close,source,fetched_at',
  'nikkei225,2026-04-10,56924.11,56265.77,57012.77,56251.18,public,2026-04-11',

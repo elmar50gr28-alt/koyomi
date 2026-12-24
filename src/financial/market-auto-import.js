@@ -8,6 +8,7 @@ export const AUTO_REFRESH_INTERVAL_MS=6*60*60*1000;
 export const AUTO_STALE_AFTER_DAYS=5; // weekdays without a new published daily close
 export const AUTO_MARKET_SOURCES=Object.freeze({
   sox:Object.freeze([
+    Object.freeze({id:'sangmolee-sox',format:'csv',url:'https://raw.githubusercontent.com/SANGMOLEE/soxl-data/main/data/prices/SOX.csv',label:'SOX指数 / SANGMOLEE/soxl-data（Yahoo等の第三者履歴、ETFではない）',class:'third-party-archive',instrument:'SOX'}),
     Object.freeze({id:'fred-sox',format:'csv',url:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQSOX',label:'FRED / Nasdaq PHLX Semiconductor SOX（日次終値）',class:'official-series',instrument:'SOX'}),
     Object.freeze({id:'kuthy9-sox',format:'sox-archive',url:'https://raw.githubusercontent.com/kuthy9/korea-market-data/main/sox.csv',label:'kuthy9/korea-market-data SOX第三者アーカイブ（更新遅延に注意）',class:'third-party-archive',instrument:'SOX'})
   ]),
@@ -193,7 +194,7 @@ export async function fetchAutomaticMarket(market,{fetcher=fetch,now=new Date(),
       // Prefer fresh verified primary sources. Never silently claim a stale mirror is current.
       // "Not stale" permits several weekdays of lag. For Nikkei, compare
       // all available feeds rather than letting a delayed primary hide newer closes.
-      if(!value.stale&&market!=='nikkei')break;
+      if(!value.stale&&sources.length===1)break;
     }catch(error){errors.push(source.id+': '+(error?.message||String(error)));}
   }
   if(!best)throw new Error(errors.join(' / ')||'自動取得できるデータがありません。');

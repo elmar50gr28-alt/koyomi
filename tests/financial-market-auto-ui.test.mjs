@@ -56,11 +56,11 @@ declare('fetch',async(uri,options)=>{
 });
 try{
  await import('../src/financial/market-history-page.js?auto-ui');
- const keys=['nasdaq','nikkei','usdjpy','gold'].map(m=>'koyomi-financial-market-prices-v1-'+m);
+ const keys=['nasdaq','nikkei','usdjpy','gold','sox'].map(m=>'koyomi-financial-market-prices-v1-'+m);
  for(let i=0;i<60 && keys.some(k=>!storage.has(k));i++)
   await new Promise(resolve=>setTimeout(resolve,10));
  assert.ok(keys.every(k=>storage.has(k)),'all four markets should import on startup without taps');
- assert.equal(calls.length,7,'compare Nikkei sources and fetch the four other markets');
+ assert.equal(calls.length,9,'compare every Nikkei and SOX source and fetch the other three markets');
  assert.equal(elements.marketAutoStatuses.children.length,5);
  assert.match(elements.marketAutoStatuses.children[4].children[0].textContent,/SOX/);
  const beforeSoxSelection=elements.marketInstrument.value;
@@ -79,6 +79,9 @@ try{
  assert.equal(events.intervalMs,6*3600*1000,'refresh only every six hours while page visible');
  assert.equal(typeof events['window:online'],'function');
  assert.equal(typeof events['document:visibilitychange'],'function');
+ const callsBeforeManual=calls.length;
+ await elements.historyAuto.listeners.click();
+ assert.equal(calls.length-callsBeforeManual,9,'manual update refreshes all five markets despite the freshness interval');
  const copy=storage.get(keys[0]);
  globalThis.navigator.onLine=false;
  events['window:online']();
