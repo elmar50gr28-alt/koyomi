@@ -244,9 +244,9 @@ async function refreshMarket(market,{force=false}={}){
   activeSync.set(market,work);
   return work;
 }
-async function refreshAllMarkets(){
+async function refreshAllMarkets({force=false}={}){
   const preferred=selectedMarket(),markets=[preferred,...Object.keys(AUTO_MARKET_SOURCES).filter(x=>x!==preferred)];
-  for(const market of markets)await refreshMarket(market);
+  await Promise.all(markets.map(market=>refreshMarket(market,{force})));
 }
 function showCrashResults(data){
   const section=get('historyCrashes'),host=get('historyCrashList');
@@ -294,7 +294,7 @@ function showBacktest(result){
 }
 async function loadOnline(){
   const button=get('historyAuto');button.disabled=true;
-  try{await refreshMarket(selectedMarket(),{force:true});}
+  try{await refreshAllMarkets({force:true});}
   finally{button.disabled=false;}
 }
 async function loadFile(){

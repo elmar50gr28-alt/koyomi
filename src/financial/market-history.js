@@ -3,7 +3,7 @@ import {MARKET_PERIODS, forecastMarketDirection} from './market-direction.js';
 
 const DAY_MS = 86400000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const HEADERS = ['close','adj close','adj_close','price','value','nikkei225','nasdaq100','dexjpus','goldamgbd228nlbm','goldpmgbd228nlbm'];
+const HEADERS = ['close','adj close','adj_close','price','value','nikkei225','nasdaq100','nasdaqsox','dexjpus','goldamgbd228nlbm','goldpmgbd228nlbm'];
 const LIMIT_BYTES = 3500000;
 export const MARKET_PRICE_SOURCE = Object.freeze({
   nasdaq: {
