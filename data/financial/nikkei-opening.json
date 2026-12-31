@@ -1,10 +1,10 @@
 {
   "schema": "koyomi-opening/v1",
-  "updatedAt": "2026-12-30T12:28:20.079249+09:00",
+  "updatedAt": "2026-12-31T12:39:28.912538+09:00",
   "policy": "futures-change-v1",
   "current": {
     "status": "hold",
-    "targetDate": "2026-12-30",
+    "targetDate": "2026-12-31",
     "reason": "更新条件外、欠測、または取得先の応答を確認できないため判定保留です。次の朝の更新をお待ちください。"
   },
   "history": [],
